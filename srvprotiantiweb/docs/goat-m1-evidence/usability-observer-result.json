@@ -1,0 +1,13 @@
+{
+  "room": "goat#1795699725416",
+  "actions": [
+    "all external card art blocked: named cards remain playable and summon succeeds",
+    "late observer receives history and sees no private hand identities even without art",
+    "observer reconnect replays public history without deck uploads or duel responses",
+    "rejected native recovery shows retry and retries the frozen session without replaying operations",
+    "observer refresh returns to join form; original spectator link restores the read-only siding wait",
+    "rejoined side observer continues into game 2 with both hands hidden",
+    "player refresh returns saved form with warning; nickname-only rejoin is clearly read-only without seat takeover"
+  ],
+  "productionVerified": false
+}

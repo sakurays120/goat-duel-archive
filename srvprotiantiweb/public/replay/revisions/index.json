@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "base": "706-v1",
+  "environments": [
+    {
+      "id": "706-20260907",
+      "effectiveFromUnix": null,
+      "profileSha256": "245f0c61ab996fefbf59714da7321ea2632fc2334dac905268aeff82120cc2ff"
+    },
+    {
+      "id": "706-20261110",
+      "effectiveFromUnix": 1794252902,
+      "profileSha256": "1b65fbc4f46f4ae6203f3b87e2ca50b0f4dbf6d5658101ff4e822a7ccfbaeb63"
+    },
+    {
+      "id": "706-20261110-2",
+      "effectiveFromUnix": 1794276814,
+      "profileSha256": "271a7ff19b43dd064e5feda510c74c5da9b791c33d1b9a816a5ed8bc181bec67"
+    },
+    {
+      "id": "706-20261110-3",
+      "effectiveFromUnix": 1794295259,
+      "profileSha256": "e5c0737188099c8baa8ae043bff23ba60d74d499dc22e69e5936ae4ca986bf5d"
+    },
+    {
+      "id": "706-20261110-4",
+      "effectiveFromUnix": 1794303979,
+      "profileSha256": "6f2a5ed9a91fb6fe1026c936f7545cc5b215d3233462b6bd1380ecae86f05aaf"
+    },
+    {
+      "id": "706-20261112",
+      "effectiveFromUnix": 1794432616,
+      "profileSha256": "86a9c49d249333e7c7885c8f785ea2d7c616fd6e0588cbd68ccdc298e2eebe0c"
+    }
+  ]
+}

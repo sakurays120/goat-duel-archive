@@ -1,0 +1,90 @@
+.container {
+  position: fixed;
+  top: calc(var(--header-height) + 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  max-height: calc(100dvh - var(--header-height) - 2rem);
+  overflow-y: auto;
+}
+
+.fieldHeading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pageHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.roomDirectory {
+  font-size: 14px;
+  line-height: 1.6;
+
+  a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.copyButton {
+  min-height: 32px;
+  min-width: 64px;
+}
+
+@media (pointer: coarse) {
+  .copyButton {
+    min-height: 44px;
+    min-width: 72px;
+  }
+}
+
+.roomRulesLink {
+  color: #91caff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: #c4e2ff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #91caff;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+}
+
+// "TT" in the room hint: a chip that fills the room name for the ladder queue.
+.fillLadderRoom {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 1px 10px;
+  border: 1px solid #ffd98a;
+  border-radius: 6px;
+  background: #3a2f16;
+  color: #ffe6a8;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fillLadderRoom:hover { background: #4d3e1c; }
+.fillLadderRoom:focus-visible { outline: 2px solid #8bddff; outline-offset: 2px; }

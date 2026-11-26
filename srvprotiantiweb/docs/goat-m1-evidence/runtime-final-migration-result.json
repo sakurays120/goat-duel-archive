@@ -1,0 +1,11 @@
+{
+  "actions": [
+    "invalid runtime schema prevents app and WebSocket startup",
+    "runtime update connects new pages to an independent GOAT process and starts a real duel without rebuilding",
+    "original page keeps its frozen instance and ignores later config edits",
+    "restoring the previous config returns new pages to the original process without rebuilding",
+    "maintenance mode prevents joining without any duel connection"
+  ],
+  "independentLocalProcesses": true,
+  "productionVerified": false
+}

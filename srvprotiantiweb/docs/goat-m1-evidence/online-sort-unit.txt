@@ -1,0 +1,1 @@
+PASS online sort: native destination ranks, non-involutive permutations and invalid index rejection

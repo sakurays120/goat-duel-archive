@@ -1,0 +1,5 @@
+
+> neos-ts@0.1.0 test:smoke
+> node scripts/smoke_ui.mjs
+
+Desktop/mobile smoke passed: home, fixed room form, 1103 sample deck

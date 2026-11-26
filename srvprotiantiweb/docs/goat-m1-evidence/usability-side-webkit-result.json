@@ -1,0 +1,20 @@
+{
+  "room": "goat#1795699710278",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browserEngine": "webkit",
+  "browserVersion": "26.4",
+  "inputMethod": "tap",
+  "actions": [
+    "portrait/landscape rotation preserves the side draft without submission",
+    "unsubmitted side draft restored without automatic submission",
+    "submitted side stays waiting without duplicate deck upload",
+    "turn-order chooser recovers without replaying a selection",
+    "opponent awaiting turn-order choice recovers without resubmission",
+    "both players enter game 2 after recovered side submission"
+  ],
+  "productionVerified": false,
+  "realDeviceVerified": false
+}

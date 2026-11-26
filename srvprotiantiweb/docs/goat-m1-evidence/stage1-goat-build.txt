@@ -1,0 +1,75 @@
+
+> neos-ts@0.1.0 build:goat
+> node scripts/build_goat_client.mjs
+
+Verified goat-200504-v1: {"poolCount":1740,"playableCount":1718,"tokenCount":152,"metadataCount":1892,"poolSha256":"19113888697a2d780c231877adb76475225b283fd425692bdd7d66952a6c49af"}
+vite v4.5.3 building for production...
+transforming...
+[plugin:vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/sql.js/dist/sql-wasm.js". See http://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin:vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/sql.js/dist/sql-wasm.js". See http://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin:vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/sql.js/dist/sql-wasm.js". See http://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+node_modules/google-protobuf/google-protobuf.js (27:206) Use of eval in "node_modules/google-protobuf/google-protobuf.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+node_modules/google-protobuf/google-protobuf.js (29:315) Use of eval in "node_modules/google-protobuf/google-protobuf.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+node_modules/google-protobuf/google-protobuf.js (48:475) Use of eval in "node_modules/google-protobuf/google-protobuf.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+✓ 5487 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-goat/index.html                                 0.52 kB │ gzip:   0.32 kB
+dist-goat/assets/favicon-c9b540c3.ico               15.41 kB
+dist-goat/assets/worker-a13060bf.js                 24.14 kB
+dist-goat/assets/noise-light-635250de.webp          30.74 kB
+dist-goat/assets/worker-692b88ec.js                 32.99 kB
+dist-goat/assets/index-e4f6803c.css                  0.53 kB │ gzip:   0.32 kB
+dist-goat/assets/Chat-8fc7de5f.css                   0.61 kB │ gzip:   0.29 kB
+dist-goat/assets/SceneBoard-294615c1.css             1.21 kB │ gzip:   0.52 kB
+dist-goat/assets/index-2ac0465a.css                  1.25 kB │ gzip:   0.54 kB
+dist-goat/assets/index-4fdc6046.css                  1.36 kB │ gzip:   0.63 kB
+dist-goat/assets/index-02497505.css                  1.63 kB │ gzip:   0.68 kB
+dist-goat/assets/index-4efeca77.css                  1.69 kB │ gzip:   0.77 kB
+dist-goat/assets/Main-7714e7e7.css                   2.34 kB │ gzip:   0.86 kB
+dist-goat/assets/PhaseBar-f2f76ffa.css               3.13 kB │ gzip:   1.15 kB
+dist-goat/assets/index-41e43477.css                  3.22 kB │ gzip:   1.12 kB
+dist-goat/assets/index-56054ca5.css                  3.87 kB │ gzip:   1.22 kB
+dist-goat/assets/index-236ea65e.css                  7.27 kB │ gzip:   2.06 kB
+dist-goat/assets/style-ad4d2b9d.css                  7.33 kB │ gzip:   2.08 kB
+dist-goat/assets/MenuFrame-235671b2.css              8.08 kB │ gzip:   2.20 kB
+dist-goat/assets/index-3cf3a970.css                  8.37 kB │ gzip:   2.12 kB
+dist-goat/assets/index-e1ce045e.css                 10.57 kB │ gzip:   2.60 kB
+dist-goat/assets/index-fdb0c6ca.css                 66.06 kB │ gzip:  13.47 kB
+dist-goat/assets/session-a6146a5b.js                 0.25 kB │ gzip:   0.19 kB
+dist-goat/assets/deckSelection-5105f06b.js           0.30 kB │ gzip:   0.22 kB
+dist-goat/assets/index-5328be73.js                   0.48 kB │ gzip:   0.33 kB
+dist-goat/assets/SwapOutlined-4a7276f4.js            0.63 kB │ gzip:   0.46 kB
+dist-goat/assets/RetweetOutlined-f0c33c83.js         0.80 kB │ gzip:   0.53 kB
+dist-goat/assets/Chat-290394bd.js                    0.90 kB │ gzip:   0.44 kB
+dist-goat/assets/links-e40fafd4.js                   0.91 kB │ gzip:   0.63 kB
+dist-goat/assets/index-cca3e159.js                   0.92 kB │ gzip:   0.62 kB
+dist-goat/assets/FileSearchOutlined-b4e637ab.js      0.97 kB │ gzip:   0.56 kB
+dist-goat/assets/LogoutOutlined-30f531ad.js          1.08 kB │ gzip:   0.66 kB
+dist-goat/assets/index-5f920043.js                   1.59 kB │ gzip:   0.70 kB
+dist-goat/assets/PhaseBar-d3b52e5f.js                1.61 kB │ gzip:   0.78 kB
+dist-goat/assets/utils-c80869ff.js                   1.65 kB │ gzip:   0.91 kB
+dist-goat/assets/index-3307b264.js                   3.37 kB │ gzip:   1.66 kB
+dist-goat/assets/deckImport-c68c9260.js              3.94 kB │ gzip:   3.03 kB
+dist-goat/assets/index-dc59ca44.js                   5.71 kB │ gzip:   3.70 kB
+dist-goat/assets/index-cd2999f9.js                   5.94 kB │ gzip:   2.54 kB
+dist-goat/assets/index-885484ae.js                   6.05 kB │ gzip:   3.37 kB
+dist-goat/assets/index-ccc04f1c.js                   6.73 kB │ gzip:   2.77 kB
+dist-goat/assets/MenuFrame-c50ccb2a.js               7.38 kB │ gzip:   3.18 kB
+dist-goat/assets/localizedText-7d41cec4.js           7.87 kB │ gzip:   4.68 kB
+dist-goat/assets/index-38733f4c.js                   8.31 kB │ gzip:   4.22 kB
+dist-goat/assets/index-1b9ba9fe.js                  12.32 kB │ gzip:   5.08 kB
+dist-goat/assets/SceneBoard-a7100f94.js             19.16 kB │ gzip:   7.48 kB
+dist-goat/assets/index-d1a4df99.js                  19.97 kB │ gzip:   6.80 kB
+dist-goat/assets/Main-33cdb4e2.js                   24.64 kB │ gzip:   9.55 kB
+dist-goat/assets/index-f8f472ab.js                  28.06 kB │ gzip:  11.25 kB
+dist-goat/assets/index-0fa20d2c.js                  32.06 kB │ gzip:  11.76 kB
+dist-goat/assets/index-5935443d.js                  44.61 kB │ gzip:  17.93 kB
+dist-goat/assets/index-b0c26ac7.js                  64.93 kB │ gzip:  19.30 kB
+dist-goat/assets/index-3b64b4d2.js               2,684.36 kB │ gzip: 750.22 kB
+
+(!) Some chunks are larger than 500 kBs after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 20.44s

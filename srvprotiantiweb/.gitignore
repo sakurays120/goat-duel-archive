@@ -1,0 +1,26 @@
+# Local source inspection and build inputs
+.audit-upstream/
+.audit-tmp/
+node_modules/
+dist/
+dist-goat/
+releases/
+/deployment/windows/runtime/
+/deployment/windows/cloudflared.exe
+/deployment/windows/*.download
+coverage/
+playwright-report/
+test-results/
+vendor-local/
+# Legacy optional protocol checkout; fixed IDL is tracked in protocol-source.
+/neos-protobuf/
+.env.local
+.env.*.local
+__pycache__/
+public/environment/
+
+# Never publish player credentials or private duel recordings
+*.har
+*.pcap
+*.pcapng
+private-fixtures/

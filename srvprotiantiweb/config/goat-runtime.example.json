@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "revision": "goat-runtime-v1",
+  "selectedInstanceId": "goat-main",
+  "environment": {
+    "id": "goat",
+    "name": "GOAT 2005.04",
+    "resourceRevision": "goat-200504-v1",
+    "cardPoolSha256": "19113888697a2d780c231877adb76475225b283fd425692bdd7d66952a6c49af",
+    "databaseSha256": "204b2844e0077bf509d13872529b321fa1506c722428bfb5f19a40cc6a29c5c6",
+    "lflistSha256": "f88e9af4902777f48d8037a5f80536a007bb9d335cd8595995941cd1fe475c46",
+    "images": {
+      "cn": "https://cdn02.moecube.com:444/images/ygopro-images-zh-CN",
+      "en": "https://cdn02.moecube.com:444/images/ygopro-images-en-US"
+    }
+  },
+  "instances": [
+    {
+      "id": "goat-main",
+      "name": "GOAT",
+      "environmentId": "goat",
+      "protocol": "ygopro",
+      "protocolVersion": 4962,
+      "webSocketUrl": "wss://game.example.com/duel",
+      "resourceVersionUrl": "https://game.example.com/api/resources/version",
+      "maintenance": false,
+      "features": {
+        "match": true,
+        "spectating": true,
+        "replays": false,
+        "ladder": false,
+        "practice": false
+      }
+    }
+  ]
+}

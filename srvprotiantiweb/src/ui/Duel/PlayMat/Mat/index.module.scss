@@ -1,0 +1,53 @@
+body {
+  // background-image: url(/neos-assets/play-mat.png);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+section.mat {
+  position: absolute;
+  width: var(--board-width, 1000px);
+  left: 50%;
+  top: 50%;
+  height: var(--board-height, 920px);
+  transform: translate(-50%, -50%) scale(var(--duel-board-scale, 1));
+  transform-origin: center;
+  .camera {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    perspective: var(--perspective);
+  }
+  .camera,
+  .camera * {
+    // 所有元素加入同一个三维渲染上下文：https://acgtofe.com/posts/2013/09/css-3d-transform
+    transform-style: preserve-3d;
+  }
+  .plane {
+    transform: translateX(0) translateY(0) translateZ(0)
+      rotateX(var(--plane-rotate-x)) rotateZ(var(--duel-view-rotation, 0deg));
+    width: fit-content;
+  }
+}
+
+.container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.portraitPhase { display:none; }
+@media (orientation: portrait) and (max-width:1024px) {
+  .portraitPhase {
+    position:absolute; left:50%;top:var(--goat-phase-top,50%); transform:translate(-50%,calc(-50% - 28px));
+    z-index:10;pointer-events:none;display:flex;flex-direction:row;align-items:center;justify-content:center;
+    width:130px;min-height:34px;gap:10px;color:#dbe8f5;background:#0b1425ed;
+    border:1px solid #a88844;border-radius:12px;box-shadow:0 4px 16px #0005;
+    span {font-size:12px;letter-spacing:1px;} strong {font-size:20px;}
+  }
+}

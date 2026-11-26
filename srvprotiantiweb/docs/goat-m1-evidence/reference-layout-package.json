@@ -1,0 +1,9 @@
+{
+  "archive": "/Users/mr.chiang/Documents/ChatGPT/Goat\u670d\u52a1\u5668\u642d\u5efa/srvprotiantiweb/.audit-tmp/goat-release/goat-candidate-f1d27ae50beb.tar.gz",
+  "fingerprint": "f1d27ae50beb22c2d7c3094410559ead72509ca11c68851bb9429974bda10ca6",
+  "configRevision": "goat-runtime-v1",
+  "productionVerified": false,
+  "deviceVerified": false,
+  "archiveSha256": "d877ffbe178ffc83cbeb20de5c74edf0657d504962d977e8189708d54ffea68a",
+  "verifiedFiles": 130
+}

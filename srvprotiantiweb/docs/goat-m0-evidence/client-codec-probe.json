@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-11-24T14:55:10.539Z",
+  "scope": "resource identity and two-player WS admission",
+  "room": "goat#1795532110529",
+  "protocolVersion": "0x1362",
+  "codec": "existing-browser-PlayerInfo-and-JoinGame",
+  "resources": {
+    "lockSha256": "0539ea6faa04ccbe934a5a938dcb4ea96d6c737200581fefed918a2826fe2a1f",
+    "cardPool": {
+      "count": 1740,
+      "cardIdsSha256": "19113888697a2d780c231877adb76475225b283fd425692bdd7d66952a6c49af"
+    },
+    "lflistHash": 2979475014,
+    "lflistSha256": "09c792196c54ec6c93df5d067f000d42f59174b2c666253c3347a37a924b37ea"
+  },
+  "players": [
+    {
+      "host": {
+        "lflist": 2979475014,
+        "rule": 1,
+        "mode": 1,
+        "duelRule": 1,
+        "startLp": 8000
+      },
+      "seat": 0
+    },
+    {
+      "host": {
+        "lflist": 2979475014,
+        "rule": 1,
+        "mode": 1,
+        "duelRule": 1,
+        "startLp": 8000
+      },
+      "seat": 1
+    }
+  ],
+  "fullBrowserDuelVerified": false
+}

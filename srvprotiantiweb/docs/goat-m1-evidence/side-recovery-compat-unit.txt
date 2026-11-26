@@ -1,0 +1,13 @@
+✔ accepts the native siding override only after a verified game's result (1.046ms)
+✔ accepts GOAT HostInfo and rejects other rules or unchecked decks (0.192167ms)
+✔ requires the pinned server deployment resources before connecting (0.205417ms)
+✔ resolves pinned resource digests on root, subpath and relative deployments (0.203125ms)
+✔ siding override transfers only after native acceptance of a verified session (0.23375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6.122958

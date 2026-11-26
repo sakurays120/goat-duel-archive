@@ -1,0 +1,19 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: damage 1800 from 600
+
+-1200 !== 0
+
+    at file:///Users/mr.chiang/Documents/ChatGPT/Goat%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%90%AD%E5%BB%BA/srvprotiantiweb/scripts/test_online_life_points.mjs:16:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: -1200,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.2

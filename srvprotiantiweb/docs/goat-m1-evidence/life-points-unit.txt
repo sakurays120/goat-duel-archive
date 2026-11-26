@@ -1,0 +1,1 @@
+PASS real online HP handler: overkill and exact lethal stop at zero; full damage history and recovery preserved

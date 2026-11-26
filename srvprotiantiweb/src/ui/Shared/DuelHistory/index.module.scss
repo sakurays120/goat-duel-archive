@@ -1,0 +1,229 @@
+.container {
+  position: relative;
+  height: 100%;
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1rem;
+    gap: 0.5rem;
+
+    .history {
+      display: flex;
+      font-family: var(--theme-font);
+      font-size: 1rem;
+
+      .card-container {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+
+        .card {
+          width: 4rem;
+          height: auto;
+        }
+
+        .location {
+          margin-top: 3rem;
+          margin-left: 1rem;
+          color: #8484ff;
+        }
+      }
+
+      .op-container {
+        display: flex;
+        flex-direction: column;
+        margin: 0 0.8rem;
+
+        .op-text {
+          display: flex;
+          flex: 1;
+          align-items: flex-end;
+          justify-content: center;
+          margin-bottom: 0.2rem;
+          color: #48faf0;
+        }
+
+        .op-icon {
+          display: flex;
+          flex: 1;
+          width: 3rem;
+          height: auto;
+        }
+      }
+
+      .target {
+        margin-top: 3rem;
+        color: #f16b3f;
+      }
+    }
+  }
+}
+
+.announcement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid #537eaa;
+  border-radius: 8px;
+  background: #223247;
+  overflow-wrap: anywhere;
+  strong { display: block; color: #a8d4ff; margin-bottom: 4px; }
+}
+
+.resultText {
+  min-width: 0;
+  white-space: pre-wrap;
+}
+
+.container.embedded {
+  height: auto;
+  .timeline { margin-top: 0; gap: 10px; }
+  .timeline .history { align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .timeline .history .card-container { align-items: center; gap: 6px; }
+  .timeline .history .card-container .card { width: 40px; }
+  .timeline .history .card-container .location { margin: 0; }
+  .timeline .history .op-container { margin: 0; gap: 4px; align-items: center; }
+  .timeline .history .op-container .op-text { margin: 0; }
+  .timeline .history .op-container .op-icon { width: 24px; }
+  .timeline .history .target { margin: 0; }
+  .announcement { padding: 6px; gap: 6px; font-size: 12px; }
+}
+
+@media (max-width: 1024px),
+  (max-height: 600px) and (pointer: coarse),
+  (hover: none) and (pointer: coarse) {
+  .container .timeline {
+    margin-top: 0;
+    gap: 12px;
+    .history {
+      font-size: 14px;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history .card-container {
+      align-items: center;
+      gap: 8px;
+    }
+    .history .card-container .card {
+      width: 56px;
+    }
+    .history .card-container .location {
+      margin: 0;
+    }
+    .history .op-container {
+      margin: 0;
+      gap: 4px;
+      align-items: center;
+    }
+    .history .op-container .op-text {
+      margin: 0;
+    }
+    .history .op-container .op-icon {
+      width: 32px;
+    }
+    .history .target {
+      margin: 0;
+    }
+  }
+}
+
+// Shared rows added for replays and the hand test: turn/phase tag, turn and
+// battle-phase separators, and text-only rows (LP, draws).
+.entry { display: flex; flex-direction: column; gap: 2px; }
+.tag {
+  display: flex;
+  gap: 0.35em;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #9fb3c8;
+}
+.tagText { flex: none; white-space: nowrap; }
+.tagId {
+  min-width: 0;
+  overflow: hidden;
+  color: #c9dcf0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.divider {
+  padding: 3px 8px;
+  border-left: 3px solid #8bddff;
+  background: #1c2b3d;
+  color: #d8eeff;
+  font-size: 13px;
+  font-weight: bold;
+}
+.gameHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #537eaa;
+  border-radius: 6px;
+  background: #223247;
+  color: #a8d4ff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.divider.gap { border-left-color: #ff9b8a; font-weight: normal; }
+.divider.phase { border-left-color: #ffb86b; font-weight: normal; }
+.note { font-size: 13px; color: #e7eef7; overflow-wrap: anywhere; }
+.note.damage { color: #ff9b8a; }
+.note.recover { color: #9cf0b0; }
+// Zone names never break per character in narrow rails.
+.container .timeline .history .location,
+.container .timeline .history .target { white-space: nowrap; }
+
+// Text mode: one compact line per action, card names as links to the detail.
+.container.text .timeline { gap: 4px; }
+.textEntry {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 0;
+  padding: 2px 0;
+  border-bottom: 1px solid #ffffff12;
+}
+.textEntry .tag { flex: none; }
+.textRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #e7eef7;
+  overflow-wrap: anywhere;
+  strong { color: #a8d4ff; }
+}
+.cardName {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffd98a;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted #ffd98a80;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  // A comfortable tap target without making the line taller.
+  touch-action: manipulation;
+}
+.cardName:focus-visible { outline: 2px solid #8bddff; outline-offset: 1px; }
+.facedown { color: #b9c6d4; font-style: italic; }
+.textOp { color: #48faf0; }
+.textTarget { color: #f16b3f; }
+.container.text .announcement { padding: 4px 6px; }

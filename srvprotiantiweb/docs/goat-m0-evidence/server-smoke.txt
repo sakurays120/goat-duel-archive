@@ -1,0 +1,6 @@
+
+> nostalgia-duel-server@2.14.0 smoke:duel
+> node scripts/smoke-duel.mjs 17706
+
+OK format goat: players dueled, spectator admitted and watched (seats unchanged)
+SMOKE PASS

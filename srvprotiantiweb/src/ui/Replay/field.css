@@ -1,0 +1,178 @@
+.replay-field-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.replay-field-action {
+  min-height: 30px;
+  padding: 8px 12px;
+  background: #263247;
+  border-radius: 8px;
+  color: #ffe2a1;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.replay-field-player {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  color: #cbe8e7;
+}
+.replay-field-viewport {
+  /* Card moves follow the playback speed. */
+  --scene-board-motion: var(--replay-motion-ms, 300ms);
+  width: 100%;
+  border: 1px solid #43516b;
+  border-radius: 10px;
+  box-sizing: border-box;
+  background: #141f30;
+}
+/* Board, zones and cards come from the shared duel board; replay only adds
+   playback cues: focus, arrive/depart motion, status marks and the arrow. */
+.replay-field-focus {
+  box-shadow: 0 0 18px 7px #eccf70;
+  z-index: 35 !important;
+}
+.replay-field-enter {
+  animation: replay-field-arrive var(--replay-motion-ms, 300ms) ease;
+}
+.replay-field-leave {
+  animation: replay-field-depart var(--replay-motion-ms, 300ms) ease forwards;
+  pointer-events: none;
+}
+.replay-field-reveal {
+  animation: replay-field-reveal var(--replay-step-ms, 600ms) ease both;
+  pointer-events: none;
+}
+.replay-field-reveal-brief {
+  animation-duration: calc(var(--replay-step-ms, 600ms) / 4);
+}
+/* Paused or stepping: stay lifted so the card can be read. */
+[data-paused] .replay-field-reveal {
+  animation: none;
+  translate: 0 var(--replay-reveal-y, -120px);
+}
+@keyframes replay-field-reveal {
+  0% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  25%,
+  75% {
+    translate: 0 var(--replay-reveal-y, -120px);
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes replay-field-arrive {
+  from {
+    translate: var(--replay-from-x, 0) var(--replay-from-y, 0);
+    opacity: 0.6;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes replay-field-depart {
+  from {
+    translate: var(--replay-from-x, 0) var(--replay-from-y, 0);
+    opacity: 1;
+  }
+  to {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+.replay-field-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: #802d3a;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.replay-field-materials {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 24px;
+  padding: 2px 4px;
+  border: 1px solid #ffd978;
+  border-radius: 5px;
+  background: #29231af5;
+  color: #fff0bb;
+  font: bold 17px/20px sans-serif;
+  pointer-events: none;
+}
+.replay-field-pile-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.replay-field-desktop .replay-field-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.replay-field-desktop .replay-field-heading .replay-field-player {
+  display: contents;
+}
+.replay-field-desktop .replay-field-heading strong {
+  order: 1;
+  max-width: 24%;
+  overflow-wrap: anywhere;
+}
+.replay-field-desktop .replay-field-heading .replay-field-player > span {
+  order: 3;
+  white-space: nowrap;
+}
+.replay-field-desktop .replay-field-toolbar {
+  order: 2;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.replay-field-desktop .replay-field-tools {
+  flex-shrink: 0;
+  margin: 4px 0;
+}
+.replay-field-desktop .replay-field-action {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.replay-field-desktop > .replay-field-player {
+  padding: 4px 0;
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  .replay-player-field {
+    padding: 12px 20px;
+  }
+  .replay-player-field .replay-header {
+    margin-bottom: 8px;
+  }
+  .replay-player-field .replay-progress {
+    padding: 4px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay-field-card {
+    animation: none;
+  }
+}

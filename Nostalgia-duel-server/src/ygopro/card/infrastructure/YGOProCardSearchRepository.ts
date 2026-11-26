@@ -1,0 +1,22 @@
+import { searchYGOProResource } from "koishipro-core.js";
+
+import {
+	CdbCardSearchRepository,
+	CdbFile,
+} from "@shared/card/infrastructure/cdb/CdbCardSearchRepository";
+import { config } from "src/config";
+import { resolvePools } from "src/ygopro/ygopro/ResourcePoolResolver";
+import LoggerFactory from "src/shared/logger/infrastructure/LoggerFactory";
+
+export class YGOProCardSearchRepository extends CdbCardSearchRepository {
+	protected async *cdbFiles(): AsyncIterable<CdbFile> {
+		const { base } = resolvePools({
+			resourcesDir: config.resources.dir,
+			logger: LoggerFactory.getLogger(),
+		});
+
+		for await (const file of searchYGOProResource(base)) {
+			yield { path: file.path, read: () => file.read() };
+		}
+	}
+}

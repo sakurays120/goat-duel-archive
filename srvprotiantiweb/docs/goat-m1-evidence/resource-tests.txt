@@ -1,0 +1,19 @@
+
+> neos-ts@0.1.0 test:goat-resources
+> node --test scripts/test_goat_resources.mjs scripts/test_goat_compatibility.mjs && node scripts/test_goat_banlist.mjs
+
+✔ accepts the native siding override only after a verified game's result (0.626291ms)
+✔ accepts GOAT HostInfo and rejects other rules or unchecked decks (0.121708ms)
+✔ requires the pinned server deployment resources before connecting (0.138084ms)
+✔ resolves pinned resource digests on root, subpath and relative deployments (0.137041ms)
+✔ matches the server pool, excludes tokens and prohibits Exarion Universe (22.724ms)
+✔ rejects duplicate IDs, wrong quantities and missing text (14.076ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.032
+PASS GOAT first-line title, canonical alias, excluded and unknown cards

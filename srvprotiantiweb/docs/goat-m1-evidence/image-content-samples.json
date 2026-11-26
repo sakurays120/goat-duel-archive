@@ -1,0 +1,270 @@
+{
+  "checkedAt": "2026-11-25T15:41:55.171Z",
+  "scope": "representative image decode and visual review samples; no full-pool art identity claim",
+  "results": [
+    {
+      "id": 11091375,
+      "name": "蓝宝石龙",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "7d61fbd459590470d87bbc1a9527ba389f920e6f4d0f7f72a84a50fbe0f74059",
+      "bytes": 78559,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 11091375,
+      "name": "蓝宝石龙",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "9c586369d39021aa6e62e8235b5605206c6b67aa8843362497f923f851a8262d",
+      "bytes": 86603,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 41420027,
+      "name": "神之宣告",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "fce266981a3fbe89fcfe7a5f8be4ca9da532fa3188adb2b929b8dbae998f2888",
+      "bytes": 68157,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 41420027,
+      "name": "神之宣告",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "7d5f2ff0caf7361c3279b9335f4c2d764efd6a83cde5fbb64910a8229eaac14b",
+      "bytes": 72363,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 99597615,
+      "name": "恶魔之吻",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "45499f549a33c85c32f04dd2b244970b6e8b84d145d0d691e002e348a5e90926",
+      "bytes": 61186,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 99597615,
+      "name": "恶魔之吻",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "16d8cbfc4b2fff54e3b55528ab90eacc8f914a1616796db22a91e758c2c3e942",
+      "bytes": 68029,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 16768387,
+      "name": "眼球大王",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "cef7ef12579e97b90ce872cc3ea8ff3f8dcff30aef174682e72e320d03edf95a",
+      "bytes": 70862,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 16768387,
+      "name": "眼球大王",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "aa10b3986fc4595ebd1e29c1e9b84411532a26eb6481529d1206556bb25a52fa",
+      "bytes": 78939,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 40619825,
+      "name": "恶魔之斧",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "ad3ab21f4b8f16c6d27cdeacf440052ae820f0670db9c232c820df59b15a3a01",
+      "bytes": 73439,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 40619825,
+      "name": "恶魔之斧",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "9ba918c773b6fcb49d01ffd963f40517a96e88a19fa9b75f4cba3b43cfbfc38e",
+      "bytes": 84359,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 70046172,
+      "name": "突进",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "370c6560183fabaf4168fcfa471bdd7ef4c7cc88e494c8a34f88438841c5a4a3",
+      "bytes": 55278,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 70046172,
+      "name": "突进",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "a89a3ee6d2e162c0fba215a0b5811fbf98a7ac75279711b5d40af10a4448e20c",
+      "bytes": 61758,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 73915051,
+      "name": "替罪羊",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "6513b2e9ed0eadb53d64782893ac679b2dbf9c5770b3c218f1a233d9bc90aad5",
+      "bytes": 64033,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 73915051,
+      "name": "替罪羊",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "772054564e3627a2e412b3a3d95bd2ff5f79561ac9bc69f29f31aefbe5a1b6fc",
+      "bytes": 71292,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 63749102,
+      "name": "宇宙人马兽",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "1203b470da46f863018ac7d27e5f9acdbc551da33f90be9120325f2dcca711a2",
+      "bytes": 84159,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 63749102,
+      "name": "宇宙人马兽",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "4a54ef98231364448335846482fcf48d28fdfb84040e18a1cb9bdbcba4b93931",
+      "bytes": 93505,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 73915052,
+      "name": "羊衍生物",
+      "alias": 0,
+      "token": true,
+      "locale": "zh-CN",
+      "sha256": "2d27d95babe3257248abfaddef2998a82db8136fc01d03157cfd7eee3ff56568",
+      "bytes": 50615,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 73915052,
+      "name": "羊衍生物",
+      "alias": 0,
+      "token": true,
+      "locale": "en-US",
+      "sha256": "471966a98c139e63b407c9cb78ea17794423a7a21a12b204a24001f5f982ad69",
+      "bytes": 52149,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 73915055,
+      "name": "羊衍生物",
+      "alias": 73915052,
+      "token": true,
+      "locale": "zh-CN",
+      "sha256": "8c8202cd563a9d9a3d5291475e8e8569738de78c1d5c5c94c718510e91c40660",
+      "bytes": 50396,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 73915055,
+      "name": "羊衍生物",
+      "alias": 73915052,
+      "token": true,
+      "locale": "en-US",
+      "sha256": "533d9d89176a87176773cdb26c06336c5caf586fd20d2a1b9b3fcc72b5610c36",
+      "bytes": 51112,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 14898067,
+      "name": "血腥魔兽人",
+      "alias": 14898066,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "316f82f609daa95fb1dba3b67b77c6f2b4a0cb8212b3529a5a7cd2f53c652d10",
+      "bytes": 71783,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 14898067,
+      "name": "血腥魔兽人",
+      "alias": 14898066,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "62076fafb87c805c5912893c4b7bc35a28515c94cef4e48eba1dd5c88b4d48ff",
+      "bytes": 78236,
+      "width": 320,
+      "height": 464
+    },
+    {
+      "id": 14898066,
+      "name": "血腥魔兽人",
+      "alias": 0,
+      "token": false,
+      "locale": "zh-CN",
+      "sha256": "a4a252420178b83ddf0d9e2fddb8085e0d7060025c06981e20bc770ea23f08a3",
+      "bytes": 72701,
+      "width": 400,
+      "height": 580
+    },
+    {
+      "id": 14898066,
+      "name": "血腥魔兽人",
+      "alias": 0,
+      "token": false,
+      "locale": "en-US",
+      "sha256": "192084c8a25494d823d34d8f6447d407c8f2de652fb421a86b7e7692971e51b2",
+      "bytes": 80974,
+      "width": 320,
+      "height": 464
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "environment": "goat",
+  "revision": "goat-200504-v1",
+  "protocolVersion": 4962,
+  "cardTextLocale": "zh-CN",
+  "serverLockSha256": "0539ea6faa04ccbe934a5a938dcb4ea96d6c737200581fefed918a2826fe2a1f",
+  "serverLflistSha256": "09c792196c54ec6c93df5d067f000d42f59174b2c666253c3347a37a924b37ea",
+  "metadataCount": 1892,
+  "cardPool": {
+    "count": 1740,
+    "cardIdsSha256": "19113888697a2d780c231877adb76475225b283fd425692bdd7d66952a6c49af"
+  },
+  "lflistHash": 2979475014,
+  "files": {
+    "zh-CN/cards.cdb": {
+      "source": "resources-staging/goat/cards.cdb",
+      "sha256": "204b2844e0077bf509d13872529b321fa1506c722428bfb5f19a40cc6a29c5c6"
+    },
+    "lflist.conf": {
+      "source": "resources-staging/goat/lflist.conf",
+      "sha256": "f88e9af4902777f48d8037a5f80536a007bb9d335cd8595995941cd1fe475c46"
+    },
+    "zh-CN/strings.conf": {
+      "source": "resources-staging/1103/zh-CN/strings.conf",
+      "sha256": "f387fb5904f9e2c6977470f1240bf2ef68bf1d453b9cffa4b4f7711767a08191"
+    },
+    "en-US/strings.conf": {
+      "source": "resources-staging/1103/en-US/strings.conf",
+      "sha256": "726f9467495e8ed271035d712f2584b6e981539690cbf4237f50229d9b0bc823"
+    },
+    "ja-JP/strings.conf": {
+      "source": "resources-staging/1103/ja-JP/strings.conf",
+      "sha256": "54718ad6eb701f2bbe1ec07fb0a52c09c4378a050a877857af555a1a1c77ef67"
+    },
+    "ko-KR/strings.conf": {
+      "source": "resources-staging/1103/ko-KR/strings.conf",
+      "sha256": "2e7f725d7a6ba9db978a70cb738559a47de6a6f8e7bad11cc33fc9e1bfa2cf44"
+    }
+  }
+}

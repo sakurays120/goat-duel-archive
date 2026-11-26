@@ -1,0 +1,428 @@
+.container {
+  height: var(--neos-adaptive-height, 100dvh);
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+.container[data-control-side="right"] { flex-direction: row-reverse; }
+.sider {
+  flex: 0 0 280px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #171e2be8;
+  border-right: 1px solid #ffffff12;
+  h2 {
+    font-size: 16px;
+    padding: 16px;
+    margin: 0;
+  }
+}
+.collapsed .sider {
+  display: none;
+}
+.chatPanelBody {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+}
+.content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 12px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+.titleGroup {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+.sideButtons {
+  display: flex;
+  gap: 8px;
+  button {
+    min-height: 44px;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+}
+.scrollViewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.wrap {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 0 24px;
+}
+.hostInfo {
+  padding: 12px 16px;
+  border: 1px solid #ffffff16;
+  border-radius: 12px;
+  background: #131b28cc;
+  font-size: 13px;
+  color: #becbdc;
+  details {
+    margin-top: 0;
+    font-size: 12px;
+    color: #9eacbf;
+  }
+  summary {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+}
+.ruleValues {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 0 10px 18px;
+  gap: 8px 16px;
+  list-style: none;
+  color: #e1e7ef;
+  &::marker {
+    content: "";
+  }
+  &::-webkit-details-marker {
+    display: none;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+}
+.hostInfo details[open] > .ruleValues::before {
+  transform: translateY(-50%) rotate(45deg);
+}
+.warning {
+  color: #ffcc66;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+.controller {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  button {
+    min-height: 44px;
+    flex: none;
+  }
+}
+.deckSelection {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  label {
+    color: #e1e7ef;
+    font-size: 14px;
+  }
+  small {
+    color: #9eacbf;
+  }
+  :global(.ant-select) {
+    width: 100%;
+  }
+}
+.players {
+  display: grid;
+  gap: 12px;
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  background: #202a3ae8;
+  &.me {
+    border-color: #4c8fe06b;
+    background: #1c2b42ed;
+  }
+  &.ready {
+    border-color: #54c39a70;
+  }
+  &.empty {
+    background: #1821309e;
+    border-style: dashed;
+  }
+  :global(.ant-avatar) {
+    flex: none;
+  }
+}
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+.playerLabel {
+  color: #9eacbf;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.name {
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #c6d0df;
+  font-size: 13px;
+}
+.readyStatus {
+  color: #70dfb2;
+}
+.actionBar {
+  flex: none;
+  width: min(100%, 720px);
+  align-self: center;
+  padding: 14px 0 max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid #ffffff16;
+}
+.hint {
+  color: #b9c7da;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.actionButtons {
+  display: flex;
+  gap: 10px;
+  button {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    height: auto;
+    padding: 12px;
+    white-space: normal;
+    line-height: 1.4;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+.readyButton:global(.ant-btn-primary) {
+  background: #146add;
+  border-color: #4c9cff;
+  box-shadow: 0 4px 18px #146add40;
+  &:not(:disabled):hover {
+    background: #2780ed;
+    border-color: #76b2ff;
+  }
+}
+.startButton:disabled {
+  color: #91a0b5;
+  background: #1b2433;
+  border-color: #ffffff10;
+}
+@media (max-width: 1024px),
+  (max-height: 600px) and (pointer: coarse),
+  (hover: none) and (pointer: coarse) {
+  .content {
+    padding: max(10px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right)) 0
+      max(12px, env(safe-area-inset-left));
+  }
+  .toolbar {
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+  .titleGroup h1 {
+    font-size: 19px;
+  }
+  .titleGroup :global(.ant-select-selector),
+  .deckSelection :global(.ant-select-selector) {
+    min-height: 44px;
+    align-items: center;
+  }
+  .wrap {
+    padding: 4px 0 16px;
+    gap: 12px;
+  }
+  .players {
+    order: 1;
+    gap: 8px;
+  }
+  .controller {
+    order: 2;
+    padding: 12px;
+    border: 1px solid #ffffff16;
+    border-radius: 12px;
+    background: #131b28cc;
+  }
+  .hostInfo {
+    order: 3;
+  }
+  .warning {
+    order: 4;
+  }
+  .hostInfo {
+    padding: 10px 12px;
+  }
+  .controller {
+    gap: 10px;
+  }
+  .player {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .actionBar {
+    padding-top: 10px;
+  }
+  .actionButtons {
+    gap: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .titleGroup {
+    flex-basis: 100%;
+  }
+  .sideButtons {
+    width: 100%;
+    button {
+      flex: 1;
+    }
+  }
+  .controller {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    > button {
+      grid-column: 2;
+      grid-row: 3;
+      height: 44px;
+      font-size: 13px;
+    }
+  }
+  .deckSelection {
+    display: contents;
+    label,
+    :global(.ant-select) {
+      grid-column: 1 / -1;
+    }
+    small {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: center;
+    }
+  }
+  .status {
+    max-width: 38%;
+    white-space: normal;
+    text-align: right;
+  }
+}
+@media (min-width: 540px) and (max-height: 600px) {
+  .content {
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  .toolbar {
+    padding-bottom: 6px;
+  }
+  .titleGroup {
+    flex-basis: auto;
+  }
+  .sideButtons {
+    width: auto;
+    button {
+      flex: none;
+    }
+  }
+  .controller {
+    display: flex;
+    flex-wrap: nowrap;
+    > button {
+      width: auto;
+    }
+  }
+  .wrap {
+    gap: 8px;
+    padding: 0 0 8px;
+  }
+  .hostInfo {
+    padding: 6px 12px;
+    details {
+      margin-top: 0;
+    }
+  }
+  .deckSelection {
+    display: flex;
+    flex-basis: auto;
+    gap: 4px;
+    label {
+      display: none;
+    }
+  }
+  .player {
+    padding: 10px 12px;
+  }
+  .players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .actionBar {
+    padding-top: 6px;
+  }
+  .hint {
+    margin-bottom: 6px;
+  }
+  .actionButtons button {
+    padding: 8px;
+    min-height: 44px;
+  }
+}
+@media (min-width: 540px) and (max-height: 360px) {
+  .wrap {
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .hostInfo {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .deckSelection small {
+    display: none;
+  }
+  .player {
+    padding: 8px 10px;
+  }
+}

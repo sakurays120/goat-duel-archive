@@ -1,0 +1,15 @@
+
+> neos-ts@0.1.0 test:goat-probe
+> node --test scripts/test_goat_probe.mjs
+
+✔ decodes an independently fixed GOAT HostInfo sample (1.407042ms)
+✔ rejects 1103 resources and unknown resource schema (0.138625ms)
+✔ requires a lock digest, pool and banlist identity together (0.502792ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.645583

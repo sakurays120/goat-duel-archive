@@ -1,0 +1,7 @@
+
+> neos-ts@0.1.0 test:goat-browser
+> node scripts/goat_browser_smoke.mjs
+
+GOAT browser game 1: matching results, side decks accepted
+GOAT browser game 2: matching results, side decks accepted
+GOAT browser game 3: matching results

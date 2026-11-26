@@ -1,0 +1,1129 @@
+
+> nostalgia-duel-server@2.14.0 test
+> jest --runInBand
+
+FAIL src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts (6.943 s)
+  ● Console
+
+    console.log
+      [dotenv@17.3.1] injecting env (0) from .env -- tip: ⚙️  suppress all logs with { quiet: true }
+
+      at _log (node_modules/dotenv/lib/main.js:139:11)
+
+  ● DirectNostalgiaRankedJoin › rejects GOAT ranked entry in the 2011 profile before creating an account
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"STARTING_TURN": 0, "_cardRepository": {"formatId": "goat"}, "_clientWhoChoosesTurn": undefined, "_currentDuelRecord": undefined, "_deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 1, "sideMax": 15, "sideMin": 0}, "_duelRecords": [], "_firstToPlay": undefined, "_hostInfo": {"best_of": 3, "draw_count": 1, "duel_rule": 1, "lflist": 12345, "max_deck_points": 100, "mode": 1, "no_check_deck": 0, "no_shuffle_deck": 0, "rule": 1, "start_hand": 5, "start_lp": 8000, "time_limit": 300}, "_isPositionSwapped": false, "_logger": {}, "_match": undefined, "_messageRepository": {"errorMessage": [Function mockConstructor], "joinGameMessage": [Function mockConstructor], "playerChangeMessage": [Function mockConstructor], "playerEnterMessage": [Function mockConstructor], "typeChangeMessage": [Function mockConstructor], "typeChangeMessageFromType": [Function mockConstructor], "watchChangeMessage": [Function mockConstructor]}, "_playerDisconnectTimers": Map {}, "_players": [{"_captain": false, "_connectedToCore": false, "_credential": {"kind": "verified", "userId": "54b2dd6c-6659-4d87-b77c-38a282b94ba7"}, "_deck": undefined, "_host": true, "_ipAddress": "127.0.0.1", "_isInternal": false, "_isReady": false, "_lastEmoteAt": -Infinity, "_lastMessage": null, "_needSpectatorMessages": false, "_position": 0, "_reconnecting": false, "_reconnectionToken": null, "_roomMessageEmitter": {"client": [Circular], "messageProcessor": {"_command": undefined, "_data": {"data": [], "type": "Buffer"}, "_previousMessage": undefined, "_previousRawMessage": undefined, "_raw": undefined, "_size": undefined, "buffer": {"data": [], "type": "Buffer"}}, "room": [Circular]}, "_rpsChosen": undefined, "_socket": {"close": [Function mockConstructor], "closed": false, "destroy": [Function mockConstructor], "id": "socket-yj1pvi", "onClose": [Function mockConstructor], "onMessage": [Function mockConstructor], "remoteAddress": "127.0.0.1", "removeAllListeners": [Function mockConstructor], "resolvedUserId": "54b2dd6c-6659-4d87-b77c-38a282b94ba7", "roomId": 3329, "send": [Function mockConstructor], "transport": "tcp"}, "_team": 0, "id": "54b2dd6c-6659-4d87-b77c-38a282b94ba7", "logger": {}, "name": "GoatPlayer"}], "_reconnectGraceExpiry": undefined, "_reconnectGraceTimer": undefined, "_roomState": {"_rankedReadyTimer": undefined, "_rankedStartTimer": undefined, "admitToRoom": {"admission": {}, "logger": {}, "resolver": {"logger": {}, "userAuth": {"userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}, "userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}}, "deckCreator": {"cardRepository": {"formatId": "goat"}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 1, "sideMax": 15, "sideMin": 0}, "logger": {}}, "deckValidator": {"banList": {"_hash": 2113728106, "_name": null, "_whitelisted": false, "all": [], "forbidden": [], "limited": [], "points": Map {}, "semiLimited": []}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 1, "sideMax": 15, "sideMin": 0}}, "eventEmitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "logger": {}}, "_spectatorCache": [], "_spectators": [], "_state": "waiting", "admissionKey": "goat#TT", "banListHash": 12345, "bestOf": 3, "createdBySocketId": "socket-yj1pvi", "currentDuel": null, "emitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "eventBus": {"subscribers": Map {}}, "externalRoomId": "TT", "finalizing": false, "formatId": "goat", "gameId": "58855eb4-16c3-46df-bd99-43367952edc2", "id": 3329, "isDirectRanked": true, "isStart": "waiting", "league": {"kind": "external"}, "mutex": {"_semaphore": {"_cancelError": [Error: request for lock canceled], "_queue": [], "_value": 1, "_weightedWaiters": []}}, "name": "goat#TT", "noHost": false, "noReconnect": false, "notes": "", "password": "", "ranked": true, "rankedReadyWindowMs": 15000, "rankedStartWindowMs": 15000, "reconnectGraceMs": 90000, "roomType": "mercury", "startLp": 8000, "t0Positions": [0], "t1Positions": [1], "team0": 1, "team1": 1, "windbot": undefined}
+
+      189 |
+      190 | 	it("rejects GOAT ranked entry in the 2011 profile before creating an account", async () => {
+    > 191 | 		await expect(useCase.run(makeRequest("goat#TT", "GoatPlayer", "1234"))).rejects.toBeInstanceOf(
+          | 		      ^
+      192 | 			JoinRejectionError,
+      193 | 		);
+      194 | 		expect(mockCreate).not.toHaveBeenCalled();
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts:191:9)
+
+  ● DirectNostalgiaRankedJoin › ranked format and authentication rejection handling › rejects player with 5-digit PIN with format error prompt
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"STARTING_TURN": 0, "_cardRepository": {"formatId": "1109"}, "_clientWhoChoosesTurn": undefined, "_currentDuelRecord": undefined, "_deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "_duelRecords": [], "_firstToPlay": undefined, "_hostInfo": {"best_of": 3, "draw_count": 1, "duel_rule": 2, "lflist": 12345, "max_deck_points": 100, "mode": 1, "no_check_deck": 0, "no_shuffle_deck": 0, "rule": 0, "start_hand": 5, "start_lp": 8000, "time_limit": 300}, "_isPositionSwapped": false, "_logger": {}, "_match": undefined, "_messageRepository": {"errorMessage": [Function mockConstructor], "joinGameMessage": [Function mockConstructor], "playerChangeMessage": [Function mockConstructor], "playerEnterMessage": [Function mockConstructor], "typeChangeMessage": [Function mockConstructor], "typeChangeMessageFromType": [Function mockConstructor], "watchChangeMessage": [Function mockConstructor]}, "_playerDisconnectTimers": Map {}, "_players": [{"_captain": false, "_connectedToCore": false, "_credential": {"kind": "verified", "userId": "fe1cef3c-2002-40a0-bf83-fc6bdcbcd717"}, "_deck": undefined, "_host": true, "_ipAddress": "127.0.0.1", "_isInternal": false, "_isReady": false, "_lastEmoteAt": -Infinity, "_lastMessage": null, "_needSpectatorMessages": false, "_position": 0, "_reconnecting": false, "_reconnectionToken": null, "_roomMessageEmitter": {"client": [Circular], "messageProcessor": {"_command": undefined, "_data": {"data": [], "type": "Buffer"}, "_previousMessage": undefined, "_previousRawMessage": undefined, "_raw": undefined, "_size": undefined, "buffer": {"data": [], "type": "Buffer"}}, "room": [Circular]}, "_rpsChosen": undefined, "_socket": {"close": [Function mockConstructor], "closed": false, "destroy": [Function mockConstructor], "id": "socket-1uf3ti", "onClose": [Function mockConstructor], "onMessage": [Function mockConstructor], "remoteAddress": "127.0.0.1", "removeAllListeners": [Function mockConstructor], "resolvedUserId": "fe1cef3c-2002-40a0-bf83-fc6bdcbcd717", "roomId": 6865, "send": [Function mockConstructor], "transport": "tcp"}, "_team": 0, "id": "fe1cef3c-2002-40a0-bf83-fc6bdcbcd717", "logger": {}, "name": "Player"}], "_reconnectGraceExpiry": undefined, "_reconnectGraceTimer": undefined, "_roomState": {"_rankedReadyTimer": undefined, "_rankedStartTimer": undefined, "admitToRoom": {"admission": {}, "logger": {}, "resolver": {"logger": {}, "userAuth": {"userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}, "userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}}, "deckCreator": {"cardRepository": {"formatId": "1109"}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "logger": {}}, "deckValidator": {"banList": {"_hash": 2113728106, "_name": null, "_whitelisted": false, "all": [], "forbidden": [], "limited": [], "points": Map {}, "semiLimited": []}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}}, "eventEmitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "logger": {}}, "_spectatorCache": [], "_spectators": [], "_state": "waiting", "admissionKey": "1109#TT", "banListHash": 12345, "bestOf": 3, "createdBySocketId": "socket-1uf3ti", "currentDuel": null, "emitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "eventBus": {"subscribers": Map {}}, "externalRoomId": "TT", "finalizing": false, "formatId": "1109", "gameId": "6c44794e-8ec4-4262-8ccc-fcb582ed070e", "id": 6865, "isDirectRanked": true, "isStart": "waiting", "league": {"kind": "external"}, "mutex": {"_semaphore": {"_cancelError": [Error: request for lock canceled], "_queue": [], "_value": 1, "_weightedWaiters": []}}, "name": "1109#TT", "noHost": false, "noReconnect": false, "notes": "", "password": "", "ranked": true, "rankedReadyWindowMs": 15000, "rankedStartWindowMs": 15000, "reconnectGraceMs": 90000, "roomType": "mercury", "startLp": 8000, "t0Positions": [0], "t1Positions": [1], "team0": 1, "team1": 1, "windbot": undefined}
+
+      600 | 		it("rejects player with 5-digit PIN with format error prompt", async () => {
+      601 | 			const req = makeRawRequest("1109#TT", "Player$12345");
+    > 602 | 			await expect(useCase.run(req)).rejects.toMatchObject({
+          | 			      ^
+      603 | 				name: "JoinRejectionError",
+      604 | 				clientMessage: FORMAT_ERROR_PROMPT,
+      605 | 			});
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts:602:10)
+
+  ● DirectNostalgiaRankedJoin › ranked format and authentication rejection handling › rejects player with non-digit PIN with format error prompt
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"STARTING_TURN": 0, "_cardRepository": {"formatId": "1109"}, "_clientWhoChoosesTurn": undefined, "_currentDuelRecord": undefined, "_deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "_duelRecords": [], "_firstToPlay": undefined, "_hostInfo": {"best_of": 3, "draw_count": 1, "duel_rule": 2, "lflist": 12345, "max_deck_points": 100, "mode": 1, "no_check_deck": 0, "no_shuffle_deck": 0, "rule": 0, "start_hand": 5, "start_lp": 8000, "time_limit": 300}, "_isPositionSwapped": false, "_logger": {}, "_match": undefined, "_messageRepository": {"errorMessage": [Function mockConstructor], "joinGameMessage": [Function mockConstructor], "playerChangeMessage": [Function mockConstructor], "playerEnterMessage": [Function mockConstructor], "typeChangeMessage": [Function mockConstructor], "typeChangeMessageFromType": [Function mockConstructor], "watchChangeMessage": [Function mockConstructor]}, "_playerDisconnectTimers": Map {}, "_players": [{"_captain": false, "_connectedToCore": false, "_credential": {"kind": "verified", "userId": "1551b9b6-b6e1-4626-ae59-23dfbaa11430"}, "_deck": undefined, "_host": true, "_ipAddress": "127.0.0.1", "_isInternal": false, "_isReady": false, "_lastEmoteAt": -Infinity, "_lastMessage": null, "_needSpectatorMessages": false, "_position": 0, "_reconnecting": false, "_reconnectionToken": null, "_roomMessageEmitter": {"client": [Circular], "messageProcessor": {"_command": undefined, "_data": {"data": [], "type": "Buffer"}, "_previousMessage": undefined, "_previousRawMessage": undefined, "_raw": undefined, "_size": undefined, "buffer": {"data": [], "type": "Buffer"}}, "room": [Circular]}, "_rpsChosen": undefined, "_socket": {"close": [Function mockConstructor], "closed": false, "destroy": [Function mockConstructor], "id": "socket-e7p7s", "onClose": [Function mockConstructor], "onMessage": [Function mockConstructor], "remoteAddress": "127.0.0.1", "removeAllListeners": [Function mockConstructor], "resolvedUserId": "1551b9b6-b6e1-4626-ae59-23dfbaa11430", "roomId": 8384, "send": [Function mockConstructor], "transport": "tcp"}, "_team": 0, "id": "1551b9b6-b6e1-4626-ae59-23dfbaa11430", "logger": {}, "name": "Player"}], "_reconnectGraceExpiry": undefined, "_reconnectGraceTimer": undefined, "_roomState": {"_rankedReadyTimer": undefined, "_rankedStartTimer": undefined, "admitToRoom": {"admission": {}, "logger": {}, "resolver": {"logger": {}, "userAuth": {"userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}, "userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}}, "deckCreator": {"cardRepository": {"formatId": "1109"}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "logger": {}}, "deckValidator": {"banList": {"_hash": 2113728106, "_name": null, "_whitelisted": false, "all": [], "forbidden": [], "limited": [], "points": Map {}, "semiLimited": []}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}}, "eventEmitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "logger": {}}, "_spectatorCache": [], "_spectators": [], "_state": "waiting", "admissionKey": "1109#TT", "banListHash": 12345, "bestOf": 3, "createdBySocketId": "socket-e7p7s", "currentDuel": null, "emitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "eventBus": {"subscribers": Map {}}, "externalRoomId": "TT", "finalizing": false, "formatId": "1109", "gameId": "3c74652d-2081-4314-8a81-49a2b0d2ad3a", "id": 8384, "isDirectRanked": true, "isStart": "waiting", "league": {"kind": "external"}, "mutex": {"_semaphore": {"_cancelError": [Error: request for lock canceled], "_queue": [], "_value": 1, "_weightedWaiters": []}}, "name": "1109#TT", "noHost": false, "noReconnect": false, "notes": "", "password": "", "ranked": true, "rankedReadyWindowMs": 15000, "rankedStartWindowMs": 15000, "reconnectGraceMs": 90000, "roomType": "mercury", "startLp": 8000, "t0Positions": [0], "t1Positions": [1], "team0": 1, "team1": 1, "windbot": undefined}
+
+      609 | 		it("rejects player with non-digit PIN with format error prompt", async () => {
+      610 | 			const req = makeRawRequest("1109#TT", "Player$abcd");
+    > 611 | 			await expect(useCase.run(req)).rejects.toMatchObject({
+          | 			      ^
+      612 | 				name: "JoinRejectionError",
+      613 | 				clientMessage: FORMAT_ERROR_PROMPT,
+      614 | 			});
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts:611:10)
+
+FAIL src/socket-server/YGOProRoomLifecycle.test.ts (24.87 s)
+  ● Console
+
+    console.log
+      [dotenv@17.3.1] injecting env (0) from .env -- tip: 🤖 agentic secret storage: https://dotenvx.com/as2
+
+      at _log (node_modules/dotenv/lib/main.js:139:11)
+
+  ● YGOProRoom · two-socket lifecycle contract › 1103#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket
+
+    thrown: "Exceeded timeout of 10000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      748 | 		"1103",
+      749 | 		"1109",
+    > 750 | 	] as const)("%s#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket", async (formatId) => {
+          | 	           ^
+      751 | 		const { port } = await waitForListening();
+      752 | 		const roomName = `${formatId}#1001`;
+      753 | 		const { host, guest } = await createRoomAtPhase(port, "dueling", roomName);
+
+      at eachBind (node_modules/jest-each/build/index.js:54:13)
+      at src/socket-server/YGOProRoomLifecycle.test.ts:750:13
+      at Object.<anonymous> (src/socket-server/YGOProRoomLifecycle.test.ts:278:1)
+
+  ● YGOProRoom · two-socket lifecycle contract › 1109#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket
+
+    thrown: "Exceeded timeout of 10000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      748 | 		"1103",
+      749 | 		"1109",
+    > 750 | 	] as const)("%s#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket", async (formatId) => {
+          | 	           ^
+      751 | 		const { port } = await waitForListening();
+      752 | 		const roomName = `${formatId}#1001`;
+      753 | 		const { host, guest } = await createRoomAtPhase(port, "dueling", roomName);
+
+      at eachBind (node_modules/jest-each/build/index.js:54:13)
+      at src/socket-server/YGOProRoomLifecycle.test.ts:750:13
+      at Object.<anonymous> (src/socket-server/YGOProRoomLifecycle.test.ts:278:1)
+
+FAIL src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts
+  ● NostalgiaResourceGenerator › writes a lock and rejects missing or drifted fixed resources
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-k5KPng/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:138:3)
+
+  ● NostalgiaResourceGenerator › rejects a missing lock file and a missing base database
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-4N00os/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:154:3)
+
+  ● NostalgiaResourceGenerator › rejects CDB and Lua script drift after the lock is written
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-Vnmbsb/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:167:3)
+
+  ● NostalgiaResourceGenerator › rejects script token references missing from the base CDB
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "script token references missing from base CDB: 44330099"
+    Received message:   "ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-xi3F7H/ygopro/formats/goat/script'"
+
+          63 | 	const codes = new Set<number>();
+          64 | 	async function walk(directory: string): Promise<void> {
+        > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+             | 		                    ^
+          66 | 			const entryPath = path.join(directory, entry.name);
+          67 | 			if (entry.isDirectory()) {
+          68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:199:3)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:199:76)
+
+  ● NostalgiaResourceGenerator › rejects base CDB tokens not referenced by any script
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "base CDB token cards not referenced by scripts: 44330099"
+    Received message:   "ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-KW0r4w/ygopro/formats/goat/script'"
+
+          63 | 	const codes = new Set<number>();
+          64 | 	async function walk(directory: string): Promise<void> {
+        > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+             | 		                    ^
+          66 | 			const entryPath = path.join(directory, entry.name);
+          67 | 			if (entry.isDirectory()) {
+          68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:208:3)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:208:76)
+
+  ● NostalgiaResourceGenerator › accepts script token references backed by base CDB token cards
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-sd94bZ/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:220:3)
+
+  ● NostalgiaResourceGenerator › rejects EDOPro trees, unknown formats, extra card pools and repo caches
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-way9gV/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:228:3)
+
+  ● NostalgiaResourceGenerator › accepts only inactive GOAT placeholders outside the resource lock
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-W2gDvp/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:273:4)
+
+  ● NostalgiaResourceGenerator › rejects external script trees and non-lua files anywhere in the layout
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-nzz6aY/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:334:3)
+
+(node:2321) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 uncaughtException listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2321) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 unhandledRejection listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+FAIL src/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts
+  ● Test suite failed to run
+
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m127[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m127[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m145[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m145[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m162[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m162[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m180[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m180[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m196[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m196[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m217[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m217[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m247[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m247[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m291[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m291[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m306[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m306[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+
+FAIL src/ygopro/ygopro/NostalgiaSetcodeCompatibility.test.ts
+  ● nostalgia setcode compatibility patch › keeps the 1103 and 1109 whitelist card pools at 5197 / 5310 with locked ID sets
+
+    Whitelist marker missing: /Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/nostalgia-resources/ygopro/formats/goat/lflist.conf
+
+      265 | 	const whitelistIndex = lines.findIndex((line) => line.trim() === "$whitelist");
+      266 | 	if (whitelistIndex === -1) {
+    > 267 | 		throw new Error(`Whitelist marker missing: ${lflistPath}`);
+          | 		      ^
+      268 | 	}
+      269 |
+      270 | 	const cardIds = new Set<number>();
+
+      at parseWhitelistCardIds (src/ygopro/ygopro/YGOProResourceLoader.ts:267:9)
+      at readWhitelistCardIds (src/ygopro/ygopro/YGOProResourceLoader.ts:260:9)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaSetcodeCompatibility.test.ts:184:20)
+
+FAIL src/ygopro/ygopro/historical-rulings/coverage.test.ts
+  ● historical card rulings coverage › contains exactly the fixed card script counts plus special.lua per format, byte-identical across formats
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: undefined
+    Received: 381
+
+      40 | 			const files = fs.readdirSync(formatScriptDir(formatId));
+      41 | 			const ids = listCardScriptIds(formatId);
+    > 42 | 			expect(ids.length).toBe(COUNT_BY_FORMAT[formatId]);
+         | 			                   ^
+      43 | 			// exactly one special.lua and no other non-card files
+      44 | 			expect(files.filter((name) => name === "special.lua").length).toBe(1);
+      45 | 			expect(files.filter((name) => /^c\d+\.lua$/.test(name)).length).toBe(ids.length);
+
+      at Object.<anonymous> (src/ygopro/ygopro/historical-rulings/coverage.test.ts:42:23)
+
+[22:43:44.109] [32mINFO[39m (2321): [36mRedis is not enabled or URI is not set.[39m
+FAIL src/http-server/controllers/GetResourceVersionController.test.ts
+  ● GetResourceVersionController › reports fixed resource lock and two format summaries
+
+    TypeError: Cannot read properties of null (reading 'schemaVersion')
+
+      140 | 		};
+      141 |
+    > 142 | 		expect(body.fixedNostalgia.schemaVersion).toBe(1);
+          | 		                           ^
+      143 | 		expect(body.fixedNostalgia.lock.sha256).toHaveLength(64);
+      144 | 		expect(body.fixedNostalgia.baseDatabase).toEqual({ count: 5120, cardIdsSha256: "base-pool" });
+      145 | 		expect(body.fixedNostalgia.formats["1103"].cardPool.count).toBe(5002);
+
+      at Object.<anonymous> (src/http-server/controllers/GetResourceVersionController.test.ts:142:30)
+
+  ● GetResourceVersionController › reports only the app-bundled lock with exactly the 1103/1109 summaries
+
+    TypeError: Cannot convert undefined or null to object
+        at Object.keys (<anonymous>)
+
+      158 |
+      159 | 		const fixedNostalgia = body.fixedNostalgia;
+    > 160 | 		expect(Object.keys(fixedNostalgia).sort()).toEqual([
+          | 		              ^
+      161 | 			"baseDatabase",
+      162 | 			"formats",
+      163 | 			"lock",
+
+      at Object.<anonymous> (src/http-server/controllers/GetResourceVersionController.test.ts:160:17)
+
+  ● GetResourceVersionController › ignores external source or release keys in the lock file
+
+    expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has value: null
+
+      194 | 				fixedNostalgia: Record<string, unknown>;
+      195 | 			};
+    > 196 | 			expect(body.fixedNostalgia).toMatchObject({
+          | 			                            ^
+      197 | 				schemaVersion: 1,
+      198 | 				baseDatabase: { count: 5120, cardIdsSha256: "base-pool" },
+      199 | 			});
+
+      at Object.<anonymous> (src/http-server/controllers/GetResourceVersionController.test.ts:196:32)
+
+[WORKER] Setting player 0 info - LP: 8000, Hand: 5, Draw: 1
+[WORKER] Setting player 1 info - LP: 8000, Hand: 5, Draw: 1
+[22:43:55.542] [31mERROR[39m (2321): [36mFailed to read card database /folders/broken.cdb: Error: file is not a database[39m
+FAIL src/ygopro/messages/client-to-server/PlayerInfoMessage.test.ts
+  ● PlayerInfoMessage › rankedPin parsing and fixed samples › returns null rankedPin when PIN is not exactly 4 digits
+
+    expect(received).toBeNull()
+
+    Received: "12345"
+
+      82 | 				const message = new PlayerInfoMessage(buffer, buffer.length);
+      83 | 				expect(message.name).toBe("Duelist");
+    > 84 | 				expect(message.rankedPin).toBeNull();
+         | 				                          ^
+      85 | 			}
+      86 | 		});
+      87 |
+
+      at Object.<anonymous> (src/ygopro/messages/client-to-server/PlayerInfoMessage.test.ts:84:31)
+
+FAIL src/ygopro/room/application/join-strategies/NostalgiaJoinStrategy.test.ts
+  ● Console
+
+    console.log
+      [dotenv@17.3.1] injecting env (0) from .env -- tip: ⚡️ secrets for agents: https://dotenvx.com/as2
+
+      at _log (node_modules/dotenv/lib/main.js:139:11)
+
+  ● NostalgiaJoinStrategy › admits only GOAT identifiers in the GOAT profile
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Unsupported nostalgia format"
+
+    Received function did not throw
+
+      48 |
+      49 | 	it("admits only GOAT identifiers in the GOAT profile", () => {
+    > 50 | 		expect(() => parseNostalgiaRoomId("goat#1001")).toThrow("Unsupported nostalgia format");
+         | 		                                                ^
+      51 | 		const original = config.resources.profile;
+      52 | 		try {
+      53 | 			config.resources.profile = "goat";
+
+      at Object.<anonymous> (src/ygopro/room/application/join-strategies/NostalgiaJoinStrategy.test.ts:50:51)
+
+FAIL src/ygopro/ygopro/NostalgiaWasmDuel.test.ts
+  ● fixed nostalgia WASM duels › starts one stock-WASM duel per format and rejects a 1109-only card from 1103
+
+    No unrestricted scripted card in /Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/nostalgia-resources/ygopro/formats/goat
+
+      30 | 	);
+      31 | 	if (!cardId) {
+    > 32 | 		throw new Error(`No unrestricted scripted card in ${formatPath}`);
+         | 		      ^
+      33 | 	}
+      34 | 	return cardId;
+      35 | }
+
+      at allowedScriptedCard (src/ygopro/ygopro/NostalgiaWasmDuel.test.ts:32:9)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaWasmDuel.test.ts:59:19)
+
+========================================
+Starting Usage Statistics Rebuild...
+[SUCCESS] Format: 1103 | Period: 2026H2 | Cutoff: 2026-09-28 | Decks: 2 | SideKnown: 1 (10ms)
+[SUCCESS] Format: 1109 | Period: 2026H2 | Cutoff: 2026-09-28 | Decks: 100 | SideKnown: 80 (25ms)
+========================================
+========================================
+Starting Usage Statistics Rebuild...
+[SUCCESS] Format: 1103 | Period: 2026H1 | Cutoff: 2026-07-01 | Decks: 0 | SideKnown: 0 (5ms)
+========================================
+========================================
+Starting Usage Statistics Rebuild...
+[FAILED] Format: 1109 | Period: 2026H2 | Error: Database error
+========================================
+FAIL src/ygopro/ygopro/ResourcePoolResolver.test.ts
+  ● ResourcePoolResolver › derives the fixed base and both 1103/1109 format directories from a single resource root
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Object {
+        "base": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/base",
+        "formats": Object {
+          "1103": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/formats/1103",
+          "1109": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/formats/1109",
+    +     "goat": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/formats/goat",
+        },
+      }
+
+      31 | 		const pools = resolvePools({ resourcesDir: tmpDir, logger });
+      32 |
+    > 33 | 		expect(pools).toEqual({
+         | 		              ^
+      34 | 			base: path.join(tmpDir, "ygopro", "base"),
+      35 | 			formats: {
+      36 | 				"1103": path.join(tmpDir, "ygopro", "formats", "1103"),
+
+      at Object.<anonymous> (src/ygopro/ygopro/ResourcePoolResolver.test.ts:33:17)
+
+  ● ResourcePoolResolver › rejects any format outside the fixed 1103/1109 registry
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Unknown YGOPro format"
+
+    Received function did not throw
+
+      66 | 		expect(() => resolveFormatPath(pools, "1104")).toThrow("Unknown YGOPro format");
+      67 | 		expect(() => resolveFormatPath(pools, "1110")).toThrow("Unknown YGOPro format");
+    > 68 | 		expect(() => resolveFormatPath(pools, "goat")).toThrow("Unknown YGOPro format");
+         | 		                                               ^
+      69 | 	});
+      70 | });
+      71 |
+
+      at Object.<anonymous> (src/ygopro/ygopro/ResourcePoolResolver.test.ts:68:50)
+
+[22:44:45.852] [32mINFO[39m (2321): [36mTicket consumed[39m
+    [35mfile[39m: [34mRedisTicketRepository[0m
+    [35mkey[39m: "ticket:550e8400-e29b-41d4-a716-446655440000"
+    [35muserId[39m: "user-abc"
+[22:44:45.856] [33mWARN[39m (2321): [36mTicket consume rejected: key not found (expired, already consumed, or issued against a different Redis)[39m
+    [35mfile[39m: [34mRedisTicketRepository[0m
+    [35mkey[39m: "ticket:550e8400-e29b-41d4-a716-446655440000"
+[22:44:45.856] [33mWARN[39m (2321): [36mTicket consume rejected: token is not a valid UUID v4[39m
+    [35mfile[39m: [34mRedisTicketRepository[0m
+    [35muuidPreview[39m: "not-a-uu"
+[22:44:45.857] [33mWARN[39m (2321): [36mTicket consume rejected: no Redis instance available[39m
+    [35mfile[39m: [34mRedisTicketRepository[0m
+[22:44:45.857] [32mINFO[39m (2321): [36mTicket consumed[39m
+    [35mfile[39m: [34mRedisTicketRepository[0m
+    [35mkey[39m: "ticket:550e8400-e29b-41d4-a716-446655440000"
+    [35muserId[39m: "user-789"
+[22:44:45.861] [31mERROR[39m (2321): [36mTicket consume rejected: Redis error (fail-closed)[39m
+    [35mfile[39m: [34mRedisTicketRepository[0m
+    error: "ECONNREFUSED"
+    err: "Error: Ticket consume rejected: Redis error (fail-closed)\n    at Pino.error (/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/src/shared/logger/infrastructure/Pino.ts:62:51)\n    at RedisTicketRepository.consume (/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/src/shared/ticket/infrastructure/redis/RedisTicketRepository.ts:51:16)\n    at Object.<anonymous> (/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/src/shared/ticket/infrastructure/redis/RedisTicketRepository.test.ts:76:19)"
+FAIL src/ygopro/ygopro/token-creation.test.ts
+  ● gorz emissary of darkness token (goat) › creates the token with the battle damage stats after a direct attack
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      46 | 		const mzone = duel.queryFieldCards(0, C.LOCATION_MZONE);
+      47 | 		const token = mzone.cards.find((card) => card.code === GORZ_TOKEN);
+    > 48 | 		expect(token).toBeDefined();
+         | 		              ^
+      49 | 		expect(token?.attack).toBe(2100);
+      50 | 		expect(token?.defense).toBe(2100);
+      51 |
+
+      at Object.<anonymous> (src/ygopro/ygopro/token-creation.test.ts:48:17)
+
+[22:44:51.945] [32mINFO[39m (2321): [36mLoading ban lists from YGOPro resources...[39m
+[22:44:51.946] [32mINFO[39m (2321): [36mLoaded 2 ban lists[39m
+FAIL src/ygopro/room/domain/NostalgiaFormat.test.ts
+  ● NostalgiaFormat › defines the fixed goat OCG match environment
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       7 |
+       8 | 		expect(format?.id).toBe(id);
+    >  9 | 		expect(format?.rule).toBe(0);
+         | 		                     ^
+      10 | 		expect(format?.duelRule).toBe(2);
+      11 | 		expect(format?.mode).toBe(GameMode.MATCH);
+      12 | 		expect(format?.startLp).toBe(8000);
+
+      at src/ygopro/room/domain/NostalgiaFormat.test.ts:9:24
+
+
+Summary of all failing tests
+FAIL src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts (6.943 s)
+  ● DirectNostalgiaRankedJoin › rejects GOAT ranked entry in the 2011 profile before creating an account
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"STARTING_TURN": 0, "_cardRepository": {"formatId": "goat"}, "_clientWhoChoosesTurn": undefined, "_currentDuelRecord": undefined, "_deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 1, "sideMax": 15, "sideMin": 0}, "_duelRecords": [], "_firstToPlay": undefined, "_hostInfo": {"best_of": 3, "draw_count": 1, "duel_rule": 1, "lflist": 12345, "max_deck_points": 100, "mode": 1, "no_check_deck": 0, "no_shuffle_deck": 0, "rule": 1, "start_hand": 5, "start_lp": 8000, "time_limit": 300}, "_isPositionSwapped": false, "_logger": {}, "_match": undefined, "_messageRepository": {"errorMessage": [Function mockConstructor], "joinGameMessage": [Function mockConstructor], "playerChangeMessage": [Function mockConstructor], "playerEnterMessage": [Function mockConstructor], "typeChangeMessage": [Function mockConstructor], "typeChangeMessageFromType": [Function mockConstructor], "watchChangeMessage": [Function mockConstructor]}, "_playerDisconnectTimers": Map {}, "_players": [{"_captain": false, "_connectedToCore": false, "_credential": {"kind": "verified", "userId": "54b2dd6c-6659-4d87-b77c-38a282b94ba7"}, "_deck": undefined, "_host": true, "_ipAddress": "127.0.0.1", "_isInternal": false, "_isReady": false, "_lastEmoteAt": -Infinity, "_lastMessage": null, "_needSpectatorMessages": false, "_position": 0, "_reconnecting": false, "_reconnectionToken": null, "_roomMessageEmitter": {"client": [Circular], "messageProcessor": {"_command": undefined, "_data": {"data": [], "type": "Buffer"}, "_previousMessage": undefined, "_previousRawMessage": undefined, "_raw": undefined, "_size": undefined, "buffer": {"data": [], "type": "Buffer"}}, "room": [Circular]}, "_rpsChosen": undefined, "_socket": {"close": [Function mockConstructor], "closed": false, "destroy": [Function mockConstructor], "id": "socket-yj1pvi", "onClose": [Function mockConstructor], "onMessage": [Function mockConstructor], "remoteAddress": "127.0.0.1", "removeAllListeners": [Function mockConstructor], "resolvedUserId": "54b2dd6c-6659-4d87-b77c-38a282b94ba7", "roomId": 3329, "send": [Function mockConstructor], "transport": "tcp"}, "_team": 0, "id": "54b2dd6c-6659-4d87-b77c-38a282b94ba7", "logger": {}, "name": "GoatPlayer"}], "_reconnectGraceExpiry": undefined, "_reconnectGraceTimer": undefined, "_roomState": {"_rankedReadyTimer": undefined, "_rankedStartTimer": undefined, "admitToRoom": {"admission": {}, "logger": {}, "resolver": {"logger": {}, "userAuth": {"userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}, "userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}}, "deckCreator": {"cardRepository": {"formatId": "goat"}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 1, "sideMax": 15, "sideMin": 0}, "logger": {}}, "deckValidator": {"banList": {"_hash": 2113728106, "_name": null, "_whitelisted": false, "all": [], "forbidden": [], "limited": [], "points": Map {}, "semiLimited": []}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 1, "sideMax": 15, "sideMin": 0}}, "eventEmitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "logger": {}}, "_spectatorCache": [], "_spectators": [], "_state": "waiting", "admissionKey": "goat#TT", "banListHash": 12345, "bestOf": 3, "createdBySocketId": "socket-yj1pvi", "currentDuel": null, "emitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "eventBus": {"subscribers": Map {}}, "externalRoomId": "TT", "finalizing": false, "formatId": "goat", "gameId": "58855eb4-16c3-46df-bd99-43367952edc2", "id": 3329, "isDirectRanked": true, "isStart": "waiting", "league": {"kind": "external"}, "mutex": {"_semaphore": {"_cancelError": [Error: request for lock canceled], "_queue": [], "_value": 1, "_weightedWaiters": []}}, "name": "goat#TT", "noHost": false, "noReconnect": false, "notes": "", "password": "", "ranked": true, "rankedReadyWindowMs": 15000, "rankedStartWindowMs": 15000, "reconnectGraceMs": 90000, "roomType": "mercury", "startLp": 8000, "t0Positions": [0], "t1Positions": [1], "team0": 1, "team1": 1, "windbot": undefined}
+
+      189 |
+      190 | 	it("rejects GOAT ranked entry in the 2011 profile before creating an account", async () => {
+    > 191 | 		await expect(useCase.run(makeRequest("goat#TT", "GoatPlayer", "1234"))).rejects.toBeInstanceOf(
+          | 		      ^
+      192 | 			JoinRejectionError,
+      193 | 		);
+      194 | 		expect(mockCreate).not.toHaveBeenCalled();
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts:191:9)
+
+  ● DirectNostalgiaRankedJoin › ranked format and authentication rejection handling › rejects player with 5-digit PIN with format error prompt
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"STARTING_TURN": 0, "_cardRepository": {"formatId": "1109"}, "_clientWhoChoosesTurn": undefined, "_currentDuelRecord": undefined, "_deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "_duelRecords": [], "_firstToPlay": undefined, "_hostInfo": {"best_of": 3, "draw_count": 1, "duel_rule": 2, "lflist": 12345, "max_deck_points": 100, "mode": 1, "no_check_deck": 0, "no_shuffle_deck": 0, "rule": 0, "start_hand": 5, "start_lp": 8000, "time_limit": 300}, "_isPositionSwapped": false, "_logger": {}, "_match": undefined, "_messageRepository": {"errorMessage": [Function mockConstructor], "joinGameMessage": [Function mockConstructor], "playerChangeMessage": [Function mockConstructor], "playerEnterMessage": [Function mockConstructor], "typeChangeMessage": [Function mockConstructor], "typeChangeMessageFromType": [Function mockConstructor], "watchChangeMessage": [Function mockConstructor]}, "_playerDisconnectTimers": Map {}, "_players": [{"_captain": false, "_connectedToCore": false, "_credential": {"kind": "verified", "userId": "fe1cef3c-2002-40a0-bf83-fc6bdcbcd717"}, "_deck": undefined, "_host": true, "_ipAddress": "127.0.0.1", "_isInternal": false, "_isReady": false, "_lastEmoteAt": -Infinity, "_lastMessage": null, "_needSpectatorMessages": false, "_position": 0, "_reconnecting": false, "_reconnectionToken": null, "_roomMessageEmitter": {"client": [Circular], "messageProcessor": {"_command": undefined, "_data": {"data": [], "type": "Buffer"}, "_previousMessage": undefined, "_previousRawMessage": undefined, "_raw": undefined, "_size": undefined, "buffer": {"data": [], "type": "Buffer"}}, "room": [Circular]}, "_rpsChosen": undefined, "_socket": {"close": [Function mockConstructor], "closed": false, "destroy": [Function mockConstructor], "id": "socket-1uf3ti", "onClose": [Function mockConstructor], "onMessage": [Function mockConstructor], "remoteAddress": "127.0.0.1", "removeAllListeners": [Function mockConstructor], "resolvedUserId": "fe1cef3c-2002-40a0-bf83-fc6bdcbcd717", "roomId": 6865, "send": [Function mockConstructor], "transport": "tcp"}, "_team": 0, "id": "fe1cef3c-2002-40a0-bf83-fc6bdcbcd717", "logger": {}, "name": "Player"}], "_reconnectGraceExpiry": undefined, "_reconnectGraceTimer": undefined, "_roomState": {"_rankedReadyTimer": undefined, "_rankedStartTimer": undefined, "admitToRoom": {"admission": {}, "logger": {}, "resolver": {"logger": {}, "userAuth": {"userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}, "userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}}, "deckCreator": {"cardRepository": {"formatId": "1109"}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "logger": {}}, "deckValidator": {"banList": {"_hash": 2113728106, "_name": null, "_whitelisted": false, "all": [], "forbidden": [], "limited": [], "points": Map {}, "semiLimited": []}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}}, "eventEmitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "logger": {}}, "_spectatorCache": [], "_spectators": [], "_state": "waiting", "admissionKey": "1109#TT", "banListHash": 12345, "bestOf": 3, "createdBySocketId": "socket-1uf3ti", "currentDuel": null, "emitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "eventBus": {"subscribers": Map {}}, "externalRoomId": "TT", "finalizing": false, "formatId": "1109", "gameId": "6c44794e-8ec4-4262-8ccc-fcb582ed070e", "id": 6865, "isDirectRanked": true, "isStart": "waiting", "league": {"kind": "external"}, "mutex": {"_semaphore": {"_cancelError": [Error: request for lock canceled], "_queue": [], "_value": 1, "_weightedWaiters": []}}, "name": "1109#TT", "noHost": false, "noReconnect": false, "notes": "", "password": "", "ranked": true, "rankedReadyWindowMs": 15000, "rankedStartWindowMs": 15000, "reconnectGraceMs": 90000, "roomType": "mercury", "startLp": 8000, "t0Positions": [0], "t1Positions": [1], "team0": 1, "team1": 1, "windbot": undefined}
+
+      600 | 		it("rejects player with 5-digit PIN with format error prompt", async () => {
+      601 | 			const req = makeRawRequest("1109#TT", "Player$12345");
+    > 602 | 			await expect(useCase.run(req)).rejects.toMatchObject({
+          | 			      ^
+      603 | 				name: "JoinRejectionError",
+      604 | 				clientMessage: FORMAT_ERROR_PROMPT,
+      605 | 			});
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts:602:10)
+
+  ● DirectNostalgiaRankedJoin › ranked format and authentication rejection handling › rejects player with non-digit PIN with format error prompt
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"STARTING_TURN": 0, "_cardRepository": {"formatId": "1109"}, "_clientWhoChoosesTurn": undefined, "_currentDuelRecord": undefined, "_deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "_duelRecords": [], "_firstToPlay": undefined, "_hostInfo": {"best_of": 3, "draw_count": 1, "duel_rule": 2, "lflist": 12345, "max_deck_points": 100, "mode": 1, "no_check_deck": 0, "no_shuffle_deck": 0, "rule": 0, "start_hand": 5, "start_lp": 8000, "time_limit": 300}, "_isPositionSwapped": false, "_logger": {}, "_match": undefined, "_messageRepository": {"errorMessage": [Function mockConstructor], "joinGameMessage": [Function mockConstructor], "playerChangeMessage": [Function mockConstructor], "playerEnterMessage": [Function mockConstructor], "typeChangeMessage": [Function mockConstructor], "typeChangeMessageFromType": [Function mockConstructor], "watchChangeMessage": [Function mockConstructor]}, "_playerDisconnectTimers": Map {}, "_players": [{"_captain": false, "_connectedToCore": false, "_credential": {"kind": "verified", "userId": "1551b9b6-b6e1-4626-ae59-23dfbaa11430"}, "_deck": undefined, "_host": true, "_ipAddress": "127.0.0.1", "_isInternal": false, "_isReady": false, "_lastEmoteAt": -Infinity, "_lastMessage": null, "_needSpectatorMessages": false, "_position": 0, "_reconnecting": false, "_reconnectionToken": null, "_roomMessageEmitter": {"client": [Circular], "messageProcessor": {"_command": undefined, "_data": {"data": [], "type": "Buffer"}, "_previousMessage": undefined, "_previousRawMessage": undefined, "_raw": undefined, "_size": undefined, "buffer": {"data": [], "type": "Buffer"}}, "room": [Circular]}, "_rpsChosen": undefined, "_socket": {"close": [Function mockConstructor], "closed": false, "destroy": [Function mockConstructor], "id": "socket-e7p7s", "onClose": [Function mockConstructor], "onMessage": [Function mockConstructor], "remoteAddress": "127.0.0.1", "removeAllListeners": [Function mockConstructor], "resolvedUserId": "1551b9b6-b6e1-4626-ae59-23dfbaa11430", "roomId": 8384, "send": [Function mockConstructor], "transport": "tcp"}, "_team": 0, "id": "1551b9b6-b6e1-4626-ae59-23dfbaa11430", "logger": {}, "name": "Player"}], "_reconnectGraceExpiry": undefined, "_reconnectGraceTimer": undefined, "_roomState": {"_rankedReadyTimer": undefined, "_rankedStartTimer": undefined, "admitToRoom": {"admission": {}, "logger": {}, "resolver": {"logger": {}, "userAuth": {"userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}, "userProfileRepository": {"create": [Function mockConstructor], "findById": [Function mockConstructor], "findByUsername": [Function mockConstructor], "isBanned": [Function mockConstructor], "updatePassword": [Function mockConstructor]}}}, "deckCreator": {"cardRepository": {"formatId": "1109"}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}, "logger": {}}, "deckValidator": {"banList": {"_hash": 2113728106, "_name": null, "_whitelisted": false, "all": [], "forbidden": [], "limited": [], "points": Map {}, "semiLimited": []}, "deckRules": {"extraMax": 15, "extraMin": 0, "mainMax": 60, "mainMin": 40, "maxDeckPoints": 100, "rule": 0, "sideMax": 15, "sideMin": 0}}, "eventEmitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "logger": {}}, "_spectatorCache": [], "_spectators": [], "_state": "waiting", "admissionKey": "1109#TT", "banListHash": 12345, "bestOf": 3, "createdBySocketId": "socket-e7p7s", "currentDuel": null, "emitter": {"_events": {"2": [Function anonymous], "22": [Function anonymous], "252": [Function anonymous], "32": [Function anonymous], "33": [Function anonymous], "35": [Function anonymous], "37": [Function anonymous], "JOIN": [Function anonymous]}, "_eventsCount": 8, "_maxListeners": undefined, Symbol(shapeMode): false, Symbol(kCapture): false}, "eventBus": {"subscribers": Map {}}, "externalRoomId": "TT", "finalizing": false, "formatId": "1109", "gameId": "3c74652d-2081-4314-8a81-49a2b0d2ad3a", "id": 8384, "isDirectRanked": true, "isStart": "waiting", "league": {"kind": "external"}, "mutex": {"_semaphore": {"_cancelError": [Error: request for lock canceled], "_queue": [], "_value": 1, "_weightedWaiters": []}}, "name": "1109#TT", "noHost": false, "noReconnect": false, "notes": "", "password": "", "ranked": true, "rankedReadyWindowMs": 15000, "rankedStartWindowMs": 15000, "reconnectGraceMs": 90000, "roomType": "mercury", "startLp": 8000, "t0Positions": [0], "t1Positions": [1], "team0": 1, "team1": 1, "windbot": undefined}
+
+      609 | 		it("rejects player with non-digit PIN with format error prompt", async () => {
+      610 | 			const req = makeRawRequest("1109#TT", "Player$abcd");
+    > 611 | 			await expect(useCase.run(req)).rejects.toMatchObject({
+          | 			      ^
+      612 | 				name: "JoinRejectionError",
+      613 | 				clientMessage: FORMAT_ERROR_PROMPT,
+      614 | 			});
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (src/ygopro/room/ranked/application/DirectNostalgiaRankedJoin.test.ts:611:10)
+
+FAIL src/socket-server/YGOProRoomLifecycle.test.ts (24.87 s)
+  ● YGOProRoom · two-socket lifecycle contract › 1103#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket
+
+    thrown: "Exceeded timeout of 10000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      748 | 		"1103",
+      749 | 		"1109",
+    > 750 | 	] as const)("%s#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket", async (formatId) => {
+          | 	           ^
+      751 | 		const { port } = await waitForListening();
+      752 | 		const roomName = `${formatId}#1001`;
+      753 | 		const { host, guest } = await createRoomAtPhase(port, "dueling", roomName);
+
+      at eachBind (node_modules/jest-each/build/index.js:54:13)
+      at src/socket-server/YGOProRoomLifecycle.test.ts:750:13
+      at Object.<anonymous> (src/socket-server/YGOProRoomLifecycle.test.ts:278:1)
+
+  ● YGOProRoom · two-socket lifecycle contract › 1109#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket
+
+    thrown: "Exceeded timeout of 10000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      748 | 		"1103",
+      749 | 		"1109",
+    > 750 | 	] as const)("%s#1001: a cross-IP TCP connection takes over the original seat and closes the stale socket", async (formatId) => {
+          | 	           ^
+      751 | 		const { port } = await waitForListening();
+      752 | 		const roomName = `${formatId}#1001`;
+      753 | 		const { host, guest } = await createRoomAtPhase(port, "dueling", roomName);
+
+      at eachBind (node_modules/jest-each/build/index.js:54:13)
+      at src/socket-server/YGOProRoomLifecycle.test.ts:750:13
+      at Object.<anonymous> (src/socket-server/YGOProRoomLifecycle.test.ts:278:1)
+
+FAIL src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts
+  ● NostalgiaResourceGenerator › writes a lock and rejects missing or drifted fixed resources
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-k5KPng/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:138:3)
+
+  ● NostalgiaResourceGenerator › rejects a missing lock file and a missing base database
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-4N00os/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:154:3)
+
+  ● NostalgiaResourceGenerator › rejects CDB and Lua script drift after the lock is written
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-Vnmbsb/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:167:3)
+
+  ● NostalgiaResourceGenerator › rejects script token references missing from the base CDB
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "script token references missing from base CDB: 44330099"
+    Received message:   "ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-xi3F7H/ygopro/formats/goat/script'"
+
+          63 | 	const codes = new Set<number>();
+          64 | 	async function walk(directory: string): Promise<void> {
+        > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+             | 		                    ^
+          66 | 			const entryPath = path.join(directory, entry.name);
+          67 | 			if (entry.isDirectory()) {
+          68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:199:3)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:199:76)
+
+  ● NostalgiaResourceGenerator › rejects base CDB tokens not referenced by any script
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "base CDB token cards not referenced by scripts: 44330099"
+    Received message:   "ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-KW0r4w/ygopro/formats/goat/script'"
+
+          63 | 	const codes = new Set<number>();
+          64 | 	async function walk(directory: string): Promise<void> {
+        > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+             | 		                    ^
+          66 | 			const entryPath = path.join(directory, entry.name);
+          67 | 			if (entry.isDirectory()) {
+          68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:208:3)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:208:76)
+
+  ● NostalgiaResourceGenerator › accepts script token references backed by base CDB token cards
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-sd94bZ/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:220:3)
+
+  ● NostalgiaResourceGenerator › rejects EDOPro trees, unknown formats, extra card pools and repo caches
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-way9gV/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:228:3)
+
+  ● NostalgiaResourceGenerator › accepts only inactive GOAT placeholders outside the resource lock
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-W2gDvp/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:273:4)
+
+  ● NostalgiaResourceGenerator › rejects external script trees and non-lua files anywhere in the layout
+
+    ENOENT: no such file or directory, scandir '/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-lock-fixture-nzz6aY/ygopro/formats/goat/script'
+
+      63 | 	const codes = new Set<number>();
+      64 | 	async function walk(directory: string): Promise<void> {
+    > 65 | 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+         | 		                    ^
+      66 | 			const entryPath = path.join(directory, entry.name);
+      67 | 			if (entry.isDirectory()) {
+      68 | 				await walk(entryPath);
+
+      at walk (src/ygopro/ygopro/token-script-scanner.ts:65:23)
+      at scanTokenCodes (src/ygopro/ygopro/token-script-scanner.ts:77:3)
+      at buildNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:407:25)
+      at writeNostalgiaResourceLock (src/ygopro/ygopro/NostalgiaResourceGenerator.ts:179:15)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaResourceGenerator.test.ts:334:3)
+
+FAIL src/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts
+  ● Test suite failed to run
+
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m127[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m127[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m145[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m145[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m162[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m162[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m180[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m180[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m196[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m196[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m217[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m217[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m247[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m247[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m291[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m291[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+    [96msrc/ygopro/ygopro/NostalgiaArchetypeEffects.test.ts[0m:[93m306[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"1103" | "1109" | "goat"' is not assignable to parameter of type '"1103" | "1109"'.
+      Type '"goat"' is not assignable to type '"1103" | "1109"'.
+
+    [7m306[0m    const { driver, duel } = await withFormat(formatId);
+    [7m   [0m [91m                                             ~~~~~~~~[0m
+
+FAIL src/ygopro/ygopro/NostalgiaSetcodeCompatibility.test.ts
+  ● nostalgia setcode compatibility patch › keeps the 1103 and 1109 whitelist card pools at 5197 / 5310 with locked ID sets
+
+    Whitelist marker missing: /Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/nostalgia-resources/ygopro/formats/goat/lflist.conf
+
+      265 | 	const whitelistIndex = lines.findIndex((line) => line.trim() === "$whitelist");
+      266 | 	if (whitelistIndex === -1) {
+    > 267 | 		throw new Error(`Whitelist marker missing: ${lflistPath}`);
+          | 		      ^
+      268 | 	}
+      269 |
+      270 | 	const cardIds = new Set<number>();
+
+      at parseWhitelistCardIds (src/ygopro/ygopro/YGOProResourceLoader.ts:267:9)
+      at readWhitelistCardIds (src/ygopro/ygopro/YGOProResourceLoader.ts:260:9)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaSetcodeCompatibility.test.ts:184:20)
+
+FAIL src/ygopro/ygopro/historical-rulings/coverage.test.ts
+  ● historical card rulings coverage › contains exactly the fixed card script counts plus special.lua per format, byte-identical across formats
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: undefined
+    Received: 381
+
+      40 | 			const files = fs.readdirSync(formatScriptDir(formatId));
+      41 | 			const ids = listCardScriptIds(formatId);
+    > 42 | 			expect(ids.length).toBe(COUNT_BY_FORMAT[formatId]);
+         | 			                   ^
+      43 | 			// exactly one special.lua and no other non-card files
+      44 | 			expect(files.filter((name) => name === "special.lua").length).toBe(1);
+      45 | 			expect(files.filter((name) => /^c\d+\.lua$/.test(name)).length).toBe(ids.length);
+
+      at Object.<anonymous> (src/ygopro/ygopro/historical-rulings/coverage.test.ts:42:23)
+
+FAIL src/http-server/controllers/GetResourceVersionController.test.ts
+  ● GetResourceVersionController › reports fixed resource lock and two format summaries
+
+    TypeError: Cannot read properties of null (reading 'schemaVersion')
+
+      140 | 		};
+      141 |
+    > 142 | 		expect(body.fixedNostalgia.schemaVersion).toBe(1);
+          | 		                           ^
+      143 | 		expect(body.fixedNostalgia.lock.sha256).toHaveLength(64);
+      144 | 		expect(body.fixedNostalgia.baseDatabase).toEqual({ count: 5120, cardIdsSha256: "base-pool" });
+      145 | 		expect(body.fixedNostalgia.formats["1103"].cardPool.count).toBe(5002);
+
+      at Object.<anonymous> (src/http-server/controllers/GetResourceVersionController.test.ts:142:30)
+
+  ● GetResourceVersionController › reports only the app-bundled lock with exactly the 1103/1109 summaries
+
+    TypeError: Cannot convert undefined or null to object
+        at Object.keys (<anonymous>)
+
+      158 |
+      159 | 		const fixedNostalgia = body.fixedNostalgia;
+    > 160 | 		expect(Object.keys(fixedNostalgia).sort()).toEqual([
+          | 		              ^
+      161 | 			"baseDatabase",
+      162 | 			"formats",
+      163 | 			"lock",
+
+      at Object.<anonymous> (src/http-server/controllers/GetResourceVersionController.test.ts:160:17)
+
+  ● GetResourceVersionController › ignores external source or release keys in the lock file
+
+    expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has value: null
+
+      194 | 				fixedNostalgia: Record<string, unknown>;
+      195 | 			};
+    > 196 | 			expect(body.fixedNostalgia).toMatchObject({
+          | 			                            ^
+      197 | 				schemaVersion: 1,
+      198 | 				baseDatabase: { count: 5120, cardIdsSha256: "base-pool" },
+      199 | 			});
+
+      at Object.<anonymous> (src/http-server/controllers/GetResourceVersionController.test.ts:196:32)
+
+FAIL src/ygopro/messages/client-to-server/PlayerInfoMessage.test.ts
+  ● PlayerInfoMessage › rankedPin parsing and fixed samples › returns null rankedPin when PIN is not exactly 4 digits
+
+    expect(received).toBeNull()
+
+    Received: "12345"
+
+      82 | 				const message = new PlayerInfoMessage(buffer, buffer.length);
+      83 | 				expect(message.name).toBe("Duelist");
+    > 84 | 				expect(message.rankedPin).toBeNull();
+         | 				                          ^
+      85 | 			}
+      86 | 		});
+      87 |
+
+      at Object.<anonymous> (src/ygopro/messages/client-to-server/PlayerInfoMessage.test.ts:84:31)
+
+FAIL src/ygopro/room/application/join-strategies/NostalgiaJoinStrategy.test.ts
+  ● NostalgiaJoinStrategy › admits only GOAT identifiers in the GOAT profile
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Unsupported nostalgia format"
+
+    Received function did not throw
+
+      48 |
+      49 | 	it("admits only GOAT identifiers in the GOAT profile", () => {
+    > 50 | 		expect(() => parseNostalgiaRoomId("goat#1001")).toThrow("Unsupported nostalgia format");
+         | 		                                                ^
+      51 | 		const original = config.resources.profile;
+      52 | 		try {
+      53 | 			config.resources.profile = "goat";
+
+      at Object.<anonymous> (src/ygopro/room/application/join-strategies/NostalgiaJoinStrategy.test.ts:50:51)
+
+FAIL src/ygopro/ygopro/NostalgiaWasmDuel.test.ts
+  ● fixed nostalgia WASM duels › starts one stock-WASM duel per format and rejects a 1109-only card from 1103
+
+    No unrestricted scripted card in /Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/Nostalgia-duel-server/nostalgia-resources/ygopro/formats/goat
+
+      30 | 	);
+      31 | 	if (!cardId) {
+    > 32 | 		throw new Error(`No unrestricted scripted card in ${formatPath}`);
+         | 		      ^
+      33 | 	}
+      34 | 	return cardId;
+      35 | }
+
+      at allowedScriptedCard (src/ygopro/ygopro/NostalgiaWasmDuel.test.ts:32:9)
+      at Object.<anonymous> (src/ygopro/ygopro/NostalgiaWasmDuel.test.ts:59:19)
+
+FAIL src/ygopro/ygopro/ResourcePoolResolver.test.ts
+  ● ResourcePoolResolver › derives the fixed base and both 1103/1109 format directories from a single resource root
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Object {
+        "base": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/base",
+        "formats": Object {
+          "1103": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/formats/1103",
+          "1109": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/formats/1109",
+    +     "goat": "/var/folders/q0/g7xr_y6d4qq3c87zrvky9f8h0000gn/T/nostalgia-pools-dXTcOp/ygopro/formats/goat",
+        },
+      }
+
+      31 | 		const pools = resolvePools({ resourcesDir: tmpDir, logger });
+      32 |
+    > 33 | 		expect(pools).toEqual({
+         | 		              ^
+      34 | 			base: path.join(tmpDir, "ygopro", "base"),
+      35 | 			formats: {
+      36 | 				"1103": path.join(tmpDir, "ygopro", "formats", "1103"),
+
+      at Object.<anonymous> (src/ygopro/ygopro/ResourcePoolResolver.test.ts:33:17)
+
+  ● ResourcePoolResolver › rejects any format outside the fixed 1103/1109 registry
+
+    expect(received).toThrow(expected)
+
+    Expected substring: "Unknown YGOPro format"
+
+    Received function did not throw
+
+      66 | 		expect(() => resolveFormatPath(pools, "1104")).toThrow("Unknown YGOPro format");
+      67 | 		expect(() => resolveFormatPath(pools, "1110")).toThrow("Unknown YGOPro format");
+    > 68 | 		expect(() => resolveFormatPath(pools, "goat")).toThrow("Unknown YGOPro format");
+         | 		                                               ^
+      69 | 	});
+      70 | });
+      71 |
+
+      at Object.<anonymous> (src/ygopro/ygopro/ResourcePoolResolver.test.ts:68:50)
+
+FAIL src/ygopro/ygopro/token-creation.test.ts
+  ● gorz emissary of darkness token (goat) › creates the token with the battle damage stats after a direct attack
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      46 | 		const mzone = duel.queryFieldCards(0, C.LOCATION_MZONE);
+      47 | 		const token = mzone.cards.find((card) => card.code === GORZ_TOKEN);
+    > 48 | 		expect(token).toBeDefined();
+         | 		              ^
+      49 | 		expect(token?.attack).toBe(2100);
+      50 | 		expect(token?.defense).toBe(2100);
+      51 |
+
+      at Object.<anonymous> (src/ygopro/ygopro/token-creation.test.ts:48:17)
+
+FAIL src/ygopro/room/domain/NostalgiaFormat.test.ts
+  ● NostalgiaFormat › defines the fixed goat OCG match environment
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       7 |
+       8 | 		expect(format?.id).toBe(id);
+    >  9 | 		expect(format?.rule).toBe(0);
+         | 		                     ^
+      10 | 		expect(format?.duelRule).toBe(2);
+      11 | 		expect(format?.mode).toBe(GameMode.MATCH);
+      12 | 		expect(format?.startLp).toBe(8000);
+
+      at src/ygopro/room/domain/NostalgiaFormat.test.ts:9:24
+
+
+Test Suites: 13 failed, 186 passed, 199 total
+Tests:       26 failed, 1452 passed, 1478 total
+Snapshots:   0 total
+Time:        154.356 s
+Ran all test suites.

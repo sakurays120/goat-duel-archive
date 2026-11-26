@@ -1,0 +1,26 @@
+all external card art blocked: named cards remain playable and summon succeeds
+late observer receives history and sees no private hand identities even without art
+observer reconnect replays public history without deck uploads or duel responses
+rejected native recovery shows retry and retries the frozen session without replaying operations
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByTestId('duel-observer-wait')
+Expected: visible
+Timeout: 45000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "to.be.visible" with timeout 45000ms
+  - waiting for getByTestId('duel-observer-wait')
+
+    at Proxy.<anonymous> (/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/playwright/lib/matchers/expect.js:213:24)
+    at file:///Users/mr.chiang/Documents/ChatGPT/Goat%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%90%AD%E5%BB%BA/srvprotiantiweb/scripts/goat_refresh_observer_browser.mjs:200:60
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+Completed: [
+  'all external card art blocked: named cards remain playable and summon succeeds',
+  'late observer receives history and sees no private hand identities even without art',
+  'observer reconnect replays public history without deck uploads or duel responses',
+  'rejected native recovery shows retry and retries the frozen session without replaying operations',
+  push: [Function (anonymous)]
+] Page errors: []

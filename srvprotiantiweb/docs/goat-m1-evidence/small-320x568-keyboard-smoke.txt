@@ -1,0 +1,13 @@
+play 16768387 mset
+phase end
+play 7892180 summon
+play 41420027 sset
+phase end
+play 16768387 pos_change
+play 11091375 summon
+play 99597615 activate
+phase battle
+play 11091375 attack
+phase end
+phase end
+PASS real Big Eye effect, five-card touch button sort, reset and inverse native response; decline optional counter-trap activation after summon; portrait/landscape rotation preserves the pending target and sends no response; simulated keyboard viewport keeps draft and send button visible; composing Enter and chat close preserve the pending target; target choice, reset and single submission; Solemn Judgment chain, spell negation and 4000 LP cost synchronized; declined 2 optional battle chain windows; battle destruction and 1500 damage synchronized; opponent LP above the field, own LP below it, hand counts and toolbar stay within portrait viewport; in-duel transport loss recovers authoritative LP and field without replaying old responses; next authoritative draw matches the first card of the chosen visual order after recovery

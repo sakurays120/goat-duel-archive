@@ -1,0 +1,23 @@
+.container {
+  position: fixed;
+  display: flex;
+  overflow: hidden;
+  z-index: 2;
+
+  .me {
+    position: fixed;
+    bottom: 1rem;
+    right: 50%;
+  }
+
+  .op {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) {
+  .container .me { right: calc(50% - var(--control-board-center-offset)); }
+  .container .op { left: calc(50% + var(--control-board-center-offset)); }
+}

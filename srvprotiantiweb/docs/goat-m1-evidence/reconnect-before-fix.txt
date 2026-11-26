@@ -1,0 +1,26 @@
+play 11091375 summon
+phase end
+play 7892180 summon
+play 41420027 sset
+phase end
+play 11321183 summon
+play 99597615 activate
+phase battle
+play 11091375 attack
+Error: expect(locator).toHaveCount(expected) failed
+
+Locator:  getByTestId('connection-alert')
+Expected: 0
+Received: 1
+Timeout:  20000ms
+
+Call log:
+  - Expect "to.have.count" with timeout 20000ms
+  - waiting for getByTestId('connection-alert')
+    23 × locator resolved to 1 element
+       - unexpected value "1"
+
+    at Proxy.<anonymous> (/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/playwright/lib/matchers/expect.js:213:24)
+    at file:///Users/mr.chiang/Documents/ChatGPT/Goat%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%90%AD%E5%BB%BA/srvprotiantiweb/scripts/goat_interactions_browser.mjs:112:51
+Completed: ["decline optional counter-trap activation after summon","target choice, reset and single submission","Solemn Judgment chain, spell negation and 4000 LP cost synchronized","declined 2 optional battle chain windows","battle destruction and 1500 damage synchronized"]
+Page errors: []

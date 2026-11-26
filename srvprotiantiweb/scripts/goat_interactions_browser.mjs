@@ -1,0 +1,841 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { expect } from "@playwright/test";
+import { startGoatBrowserRuntime } from "./support/goat_browser_runtime.mjs";
+import { loadGoatInteractionFixture } from "./support/goat_interaction_fixture.mjs";
+
+const engine = process.argv.includes("--webkit") ? "webkit" : "chromium";
+const naturalWin = process.argv.includes("--natural-win");
+const portrait = process.argv.includes("--portrait");
+const size = /^--size=(\d+)x(\d+)$/.exec(
+  process.argv.find((arg) => arg.startsWith("--size=")) || "",
+);
+const portraitSize = size
+  ? { width: Number(size[1]), height: Number(size[2]) }
+  : { width: 390, height: 844 };
+const keyboard = process.argv.includes("--keyboard");
+const keyboardHeight = Number(
+  process.argv
+    .find((arg) => arg.startsWith("--keyboard-height="))
+    ?.split("=")[1] || 280,
+);
+const keyboardOffset = Number(
+  process.argv
+    .find((arg) => arg.startsWith("--keyboard-offset="))
+    ?.split("=")[1] || 20,
+);
+const sorting = process.argv.includes("--sort");
+const press = portrait ? "tap" : "click";
+const missingArt = process.argv.includes("--missing-art");
+const fixture = loadGoatInteractionFixture(sorting);
+const outputFolder =
+  size || keyboard
+    ? `.audit-tmp/goat-mobile-${portraitSize.width}x${portraitSize.height}${
+        keyboard ? "-keyboard" : ""
+      }`
+    : naturalWin
+    ? ".audit-tmp/goat-natural-win"
+    : portrait
+    ? ".audit-tmp/goat-portrait"
+    : sorting
+    ? ".audit-tmp/goat-sorting"
+    : ".audit-tmp/goat-interactions";
+const folder = outputFolder + (engine === "webkit" ? "-webkit" : "");
+mkdirSync(folder, { recursive: true });
+const runtime = await startGoatBrowserRuntime({ engine }),
+  pages = [],
+  errors = [];
+const card = (page, code, zone) =>
+  page
+    .locator(
+      `[data-testid="duel-card"][data-card-code="${code}"][data-card-zone="${zone}"]`,
+    )
+    .first();
+const modal = (page) =>
+  page.locator('[data-testid="duel-select-cards-modal"]:visible');
+const life = (page, who) =>
+  page.locator(`[data-testid="duel-player-life"][data-player="${who}"]`);
+const actions = [];
+try {
+  const room = `goat#${Date.now()}`;
+  for (let player = 0; player < 2; player++) {
+    const context = await runtime.browser.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: portrait ? portraitSize : { width: 1440, height: 900 },
+      isMobile: portrait,
+      hasTouch: portrait,
+    });
+    context.setDefaultTimeout(10000);
+    context.setDefaultNavigationTimeout(45000);
+    if (keyboard)
+      await context.addInitScript(() => {
+        const target = new EventTarget();
+        let height,
+          offset = 0;
+        const viewport = {
+          get height() {
+            return height ?? window.innerHeight;
+          },
+          get width() {
+            return window.innerWidth;
+          },
+          get offsetTop() {
+            return offset;
+          },
+          offsetLeft: 0,
+          scale: 1,
+          addEventListener: target.addEventListener.bind(target),
+          removeEventListener: target.removeEventListener.bind(target),
+        };
+        Object.defineProperty(window, "visualViewport", {
+          configurable: true,
+          value: viewport,
+        });
+        window.__setKeyboardViewport = (nextHeight, nextOffset = 0) => {
+          height = nextHeight;
+          offset = nextOffset;
+          target.dispatchEvent(new Event("resize"));
+        };
+      });
+    await context.addInitScript(
+      ({ deck }) => {
+        localStorage.setItem("language", "cn");
+        window.__goatSent = [];
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          if (data instanceof Uint8Array && data[2] === 2) {
+            const bytes = new Uint8Array(
+                11 +
+                  4 * (deck.main.length + deck.extra.length + deck.side.length),
+              ),
+              view = new DataView(bytes.buffer);
+            view.setUint16(0, bytes.length - 2, true);
+            bytes[2] = 2;
+            view.setUint32(3, deck.main.length + deck.extra.length, true);
+            view.setUint32(7, deck.side.length, true);
+            [...deck.main, ...deck.extra, ...deck.side].forEach((id, i) =>
+              view.setUint32(11 + 4 * i, id, true),
+            );
+            data = bytes;
+          }
+          if (data instanceof Uint8Array && data[2] === 1)
+            window.__goatSent.push(Array.from(data));
+          return send.call(this, data);
+        };
+      },
+      { deck: fixture.decks[player] },
+    );
+    if (missingArt)
+      await context.route(/https:\/\/.*moecube\.com.*\.jpg/, (route) =>
+        route.abort(),
+      );
+    const page = await context.newPage();
+    pages.push(page);
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("http://127.0.0.1:4174/", {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.locator('main[data-ready="true"]')).toBeVisible({
+      timeout: 45000,
+    });
+    await page.getByRole("button", { name: "进入联机", exact: true })[press]();
+    await page.locator("#player-nickname").fill(`GOAT Scenario ${player}`);
+    await page.locator("#room-name").fill(room);
+    await page.getByTestId("connect-submit")[press]();
+    await expect(page.getByTestId("waitroom")).toBeVisible({ timeout: 20000 });
+    await page.getByTestId("waitroom-ready-toggle")[press]();
+    await expect(page.getByTestId("waitroom-ready-toggle")).toHaveAttribute(
+      "data-player-ready",
+      "true",
+    );
+  }
+  const [a, b] = pages;
+  let expectedTopCard;
+  const phase = async (page, name) => {
+    process.stdout.write(`phase ${name}\n`);
+    await page.getByTestId("duel-phase-select")[press]();
+    await page.getByTestId(`duel-phase-${name}`)[press]();
+  };
+  const cancelChain = async (page) => {
+    await expect(modal(page)).toBeVisible({ timeout: 15000 });
+    await page
+      .locator('[data-testid="duel-select-card-cancel"]:visible')
+      [press]();
+  };
+  const play = async (page, code, zone, action, selectPlace = true) => {
+    process.stdout.write(`play ${code} ${action}\n`);
+    await expect(card(page, code, zone)).toHaveAttribute(
+      "data-card-idle-actions",
+      new RegExp(action.toUpperCase()),
+      { timeout: 20000 },
+    );
+    await card(page, code, zone)[press]();
+    await page
+      .locator(`[data-testid="duel-action-${action}"]:visible`)
+      [press]();
+    if (selectPlace)
+      await page
+        .locator('[data-testid="duel-zone"][data-place-selectable="true"]')
+        .first()
+        [press]();
+  };
+  await a.getByTestId("waitroom-start")[press]();
+  await a.getByTestId("waitroom-mora-rock")[press]();
+  await b.getByTestId("waitroom-mora-scissors")[press]();
+  await a.getByTestId("waitroom-tp-first")[press]();
+  const openingMonster = sorting ? fixture.secondMonster : fixture.attacker;
+  await expect(card(a, openingMonster, "HAND")).toBeVisible({ timeout: 30000 });
+  if (portrait) {
+    const menu = await a.getByTestId("duel-menu").boundingBox();
+    const controller = await a
+      .getByTestId("duel-board-viewport")
+      .getAttribute("data-view-controller");
+    const nearRow = await a
+      .locator(
+        `[data-testid="duel-zone"][data-zone="MZONE"][data-controller="${controller}"][data-sequence="0"]`,
+      )
+      .boundingBox();
+    assert.ok(
+      menu && nearRow && menu.height <= 60 && menu.y + menu.height <= nearRow.y,
+      "main-phase controls stay in one row without covering the near monster row",
+    );
+    await a.getByTestId("duel-phase-select").tap();
+    const shuffle = a.getByTestId("duel-shuffle-hand");
+    await expect(shuffle).toBeVisible();
+    const beforeShuffle = await a.evaluate(() => window.__goatSent.length);
+    await shuffle.tap();
+    await expect
+      .poll(() => a.evaluate(() => window.__goatSent.length))
+      .toBe(beforeShuffle + 1);
+    const response = await a.evaluate(() => window.__goatSent.at(-1));
+    assert.equal(
+      new DataView(Uint8Array.from(response).buffer).getInt32(3, true),
+      8,
+      "compact shuffle sends the existing native idle response",
+    );
+    await expect(card(a, openingMonster, "HAND")).toHaveAttribute(
+      "data-card-idle-actions",
+      /MSET|SUMMON/,
+    );
+    actions.push(
+      "main-phase toolbar stays one row; shuffle remains available in the phase menu and sends response 8 once",
+    );
+    await a.screenshot({ path: folder + "/opening.png", fullPage: true });
+  }
+  await play(a, openingMonster, "HAND", sorting ? "mset" : "summon");
+  await expect(card(a, openingMonster, "MZONE")).toBeVisible();
+  await phase(a, "end");
+  await expect(card(b, fixture.counter, "HAND")).toBeVisible({
+    timeout: 20000,
+  });
+  await play(b, fixture.defender, "HAND", "summon");
+  await play(b, fixture.counter, "HAND", "sset");
+  await expect(card(b, fixture.counter, "SZONE")).toBeVisible();
+  await phase(b, "end");
+  if (sorting) {
+    await play(a, fixture.secondMonster, "MZONE", "pos_change", false);
+    await new Promise((done) => setTimeout(done, 600));
+    const five = a.locator(
+      '[data-testid="duel-option-item"][data-option-text="5"]:visible',
+    );
+    const flipDeadline = Date.now() + 15000;
+    while (
+      !(await a
+        .locator('[data-testid="duel-option-modal"]:visible')
+        .isVisible())
+    ) {
+      if (Date.now() > flipDeadline)
+        throw Error("Big Eye did not reach its number selection");
+      for (const page of pages)
+        if (
+          (await modal(page).isVisible()) &&
+          (await modal(page).getAttribute("data-select-is-chain")) === "true"
+        ) {
+          await page
+            .locator('[data-testid="duel-select-card-cancel"]:visible')
+            [press]();
+          await new Promise((done) => setTimeout(done, 350));
+        }
+      await new Promise((done) => setTimeout(done, 80));
+    }
+    await a
+      .locator('[data-testid="duel-option-modal"]:visible .ant-segmented-item')
+      .nth(1)
+      [press]();
+    await five.locator(".ant-pro-checkcard")[press]();
+    await a.locator('[data-testid="duel-option-submit"]:visible')[press]();
+    const items = a.locator('[data-testid="duel-sort-item"]:visible');
+    await expect(items).toHaveCount(5);
+    const codes = await items.evaluateAll((nodes) =>
+      nodes.map((node) => Number(node.dataset.cardCode)),
+    );
+    if (missingArt) {
+      await expect(items.getByTestId("card-fallback-name")).toHaveCount(5);
+      assert.ok(
+        (await items.getByTestId("card-fallback-name").allTextContents()).every(
+          (name) => name.trim(),
+        ),
+      );
+      actions.push(
+        "five sort choices remain named with all external card art blocked",
+      );
+    }
+    assert.notEqual(
+      codes[1],
+      codes[2],
+      "fixture distinguishes inverse sort mappings",
+    );
+    expectedTopCard = codes[1];
+    const order = () =>
+      items.evaluateAll((nodes) =>
+        nodes.map((node) => Number(node.dataset.sortResponse)),
+      );
+    const move = async () => {
+      const item = a.locator(
+        '[data-testid="duel-sort-item"][data-sort-response="0"]:visible',
+      );
+      if (portrait) {
+        await item.getByTestId("duel-sort-down").tap();
+        await item.getByTestId("duel-sort-down").tap();
+        return;
+      }
+      await a.locator('[data-testid="duel-sort-reset"]:visible').focus();
+      await item.focus();
+      await a.waitForTimeout(150);
+      await a.keyboard.press("Space");
+      await a.waitForTimeout(150);
+      await a.keyboard.press("ArrowDown");
+      await a.waitForTimeout(150);
+      await a.keyboard.press("ArrowDown");
+      await a.waitForTimeout(150);
+      await a.keyboard.press("Space");
+    };
+    const sent = await a.evaluate(() => window.__goatSent.length);
+    await move();
+    await expect.poll(async () => (await order())[0]).toBe(1);
+    await a.locator('[data-testid="duel-sort-reset"]:visible')[press]();
+    await expect.poll(order).toEqual([0, 1, 2, 3, 4]);
+    assert.equal(
+      await a.evaluate(() => window.__goatSent.length),
+      sent,
+      "sort reset sends no response",
+    );
+    await move();
+    await a.waitForTimeout(300);
+    const selectedOrder = await order();
+    const ranks = Array(5);
+    selectedOrder.forEach((original, rank) => {
+      ranks[original] = rank;
+    });
+    assert.notDeepEqual(
+      ranks,
+      selectedOrder,
+      "exercise a non-self-inverse permutation",
+    );
+    expectedTopCard = codes[selectedOrder[0]];
+    await a.locator('[data-testid="duel-sort-submit"]:visible')[press]();
+    const sortPacket = [6, 0, 1, ...ranks];
+    await expect
+      .poll(() =>
+        a.evaluate(
+          ({ sent, sortPacket }) =>
+            window.__goatSent
+              .slice(sent)
+              .filter(
+                (packet) =>
+                  JSON.stringify(packet) === JSON.stringify(sortPacket),
+              ).length,
+          { sent, sortPacket },
+        ),
+      )
+      .toBe(1);
+    actions.push(
+      `real Big Eye effect, five-card ${
+        portrait ? "touch button" : "keyboard"
+      } sort, reset and inverse native response`,
+    );
+    await play(a, fixture.attacker, "HAND", "summon");
+    await cancelChain(b);
+  } else {
+    await play(a, fixture.secondMonster, "HAND", "summon");
+    await cancelChain(b);
+  }
+  actions.push("decline optional counter-trap activation after summon");
+  await expect(card(a, fixture.secondMonster, "MZONE")).toBeVisible();
+  await play(a, fixture.equip, "HAND", "activate");
+  await expect(modal(a)).toBeVisible();
+  if (portrait) {
+    const beforeRotate = await a.evaluate(() => window.__goatSent.length);
+    await a.setViewportSize({ width: 844, height: 390 });
+    await expect(modal(a)).toBeVisible();
+    await a.setViewportSize(portraitSize);
+    await expect(modal(a)).toBeVisible();
+    assert.equal(
+      await a.evaluate(() => window.__goatSent.length),
+      beforeRotate,
+      "rotation preserves the pending target without auto response",
+    );
+    actions.push(
+      "portrait/landscape rotation preserves the pending target and sends no response",
+    );
+  }
+  if (portrait) {
+    const responseCount = await a.evaluate(() => window.__goatSent.length);
+    const dialog = a
+      .locator(".ant-modal:visible")
+      .filter({ has: a.getByTestId("duel-select-cards-modal") });
+    await dialog.locator(".ant-modal-close").tap();
+    await a.getByTestId("duel-history").tap();
+    await expect(a.getByTestId("duel-history-content")).toBeVisible();
+    await a.getByTestId("duel-history-panel-close").tap();
+    await a.getByTestId("duel-settings").tap();
+    await expect(a.getByTestId("settings-close")).toBeVisible();
+    await a.getByTestId("settings-close").tap();
+    await a.getByTestId("duel-chat").tap();
+    const message = "本地测试：选卡期间聊天";
+    await a.getByTestId("duel-chat-input").fill(message);
+    await a.getByTestId("duel-chat-send").tap();
+    await expect(a.getByTestId("duel-chat-input")).toHaveValue("");
+    await a.getByTestId("duel-chat-panel-close").tap();
+    await b.getByTestId("duel-chat").tap();
+    await expect(b.getByTestId("duel-chat-panel")).toContainText(message);
+    await b.getByTestId("duel-chat-panel-close").tap();
+    await dialog.locator(".ant-modal-close").tap();
+    await expect(modal(a)).toBeVisible();
+    assert.equal(
+      await a.evaluate(() => window.__goatSent.length),
+      responseCount,
+      "history, settings and actual chat preserve the unanswered target",
+    );
+    actions.push(
+      "central history/settings/chat controls work by touch; chat reaches the other test player without answering the pending target",
+    );
+  }
+  if (keyboard) {
+    const responseCount = await a.evaluate(() => window.__goatSent.length);
+    const dialog = a
+      .locator(".ant-modal:visible")
+      .filter({ has: a.getByTestId("duel-select-cards-modal") });
+    await dialog.locator(".ant-modal-close").tap();
+    await a.getByTestId("duel-chat").tap();
+    const input = a.getByTestId("duel-chat-input");
+    await input.fill("键盘测试草稿\n".repeat(8));
+    await input.focus();
+    await a.evaluate(
+      ({ height, offset }) => window.__setKeyboardViewport(height, offset),
+      { height: keyboardHeight, offset: keyboardOffset },
+    );
+    await expect(a.getByTestId("duel-chat-commands")).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const box = await a.getByTestId("duel-chat-send").boundingBox();
+        return (
+          box.x >= 0 &&
+          box.x + box.width <= portraitSize.width + 1 &&
+          box.y >= keyboardOffset &&
+          box.y + box.height <= keyboardOffset + keyboardHeight
+        );
+      })
+      .toBe(true);
+    await expect
+      .poll(async () => {
+        const box = await input.boundingBox();
+        return (
+          box.x >= 0 &&
+          box.x + box.width <= portraitSize.width + 1 &&
+          box.y >= keyboardOffset &&
+          box.y + box.height <= keyboardOffset + keyboardHeight
+        );
+      })
+      .toBe(true);
+    await input.evaluate((element) =>
+      element.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          keyCode: 229,
+          isComposing: true,
+          bubbles: true,
+        }),
+      ),
+    );
+    await expect(input).toHaveValue("键盘测试草稿\n".repeat(8));
+    await a.screenshot({ path: folder + "/keyboard.png", fullPage: true });
+    await a.evaluate(() => window.__setKeyboardViewport(undefined, 0));
+    await a.setViewportSize({ width: 844, height: 390 });
+    await a.getByTestId("duel-chat-tab").tap();
+    await expect(input).toHaveValue("键盘测试草稿\n".repeat(8));
+    await input.focus();
+    await a.evaluate(
+      ({ height, offset }) => window.__setKeyboardViewport(height, offset),
+      { height: keyboardHeight, offset: keyboardOffset },
+    );
+    await expect
+      .poll(async () => {
+        const box = await input.boundingBox();
+        return (
+          box.x >= 0 &&
+          box.x + box.width <= 845 &&
+          box.y >= keyboardOffset &&
+          box.y + box.height <= keyboardOffset + keyboardHeight
+        );
+      })
+      .toBe(true);
+    await expect
+      .poll(async () => {
+        const box = await a.getByTestId("duel-chat-send").boundingBox();
+        return (
+          box.x >= 0 &&
+          box.x + box.width <= 845 &&
+          box.y >= keyboardOffset &&
+          box.y + box.height <= keyboardOffset + keyboardHeight
+        );
+      })
+      .toBe(true);
+    await a.evaluate(() => window.__setKeyboardViewport(undefined, 0));
+    await a.setViewportSize(portraitSize);
+    await expect(input).toHaveValue("键盘测试草稿\n".repeat(8));
+    await a.getByTestId("duel-chat-panel-close").tap();
+    await a.getByTestId("duel-chat").tap();
+    await expect(input).toHaveValue("键盘测试草稿\n".repeat(8));
+    await a.getByTestId("duel-chat-panel-close").tap();
+    await dialog.locator(".ant-modal-close").tap();
+    await expect(modal(a)).toBeVisible();
+    assert.equal(
+      await a.evaluate(() => window.__goatSent.length),
+      responseCount,
+      "keyboard/chat never answers a minimized target request",
+    );
+    actions.push(
+      "simulated portrait/landscape keyboard keeps draft and send button fully in view; composing Enter and chat reopen preserve draft and pending target",
+    );
+  }
+  const target = modal(a)
+    .locator(
+      `[data-testid="duel-select-card-option"][data-card-code="${fixture.attacker}"]`,
+    )
+    .first();
+  const before = await a.evaluate(() => window.__goatSent.length);
+  await target.locator(".ant-pro-checkcard")[press]();
+  await a.locator('[data-testid="duel-select-card-reset"]:visible')[press]();
+  assert.equal(
+    await a.evaluate(() => window.__goatSent.length),
+    before,
+    "resetting target draft sends no response",
+  );
+  await target.locator(".ant-pro-checkcard")[press]();
+  await a.locator('[data-testid="duel-select-card-submit"]:visible')[press]();
+  actions.push("target choice, reset and single submission");
+  await expect(modal(b)).toBeVisible();
+  const beforeCounter = await b.evaluate(() => window.__goatSent.length);
+  await modal(b)
+    .locator(
+      `[data-testid="duel-select-card-option"][data-card-code="${fixture.counter}"] .ant-pro-checkcard`,
+    )
+    [press]();
+  // A touch double-tap may legally take the existing quick-select path.
+  // Only confirm if the request has not already submitted; never tap a closing dialog.
+  await b.waitForTimeout(150);
+  if ((await b.evaluate(() => window.__goatSent.length)) === beforeCounter) {
+    try {
+      await b
+        .locator('[data-testid="duel-select-card-submit"]:visible')
+        [press]({ timeout: 2000 });
+    } catch (error) {
+      if ((await b.evaluate(() => window.__goatSent.length)) === beforeCounter)
+        throw error;
+    }
+  }
+  for (const [page, who] of [
+    [a, "op"],
+    [b, "me"],
+  ])
+    await expect(life(page, who)).toHaveAttribute("data-life", "4000", {
+      timeout: 20000,
+    });
+  await expect(card(a, fixture.equip, "GRAVE")).toBeVisible({ timeout: 20000 });
+  actions.push(
+    "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
+  );
+  await phase(a, "battle");
+  await play(a, fixture.attacker, "MZONE", "attack", false);
+  const remaining = String(4000 - fixture.expectedDamage);
+  // Rush Recklessly remains in A's hand, so the real core offers optional
+  // attack/damage timing windows. Decline each displayed chain, without
+  // sending speculative responses while no request is present.
+  const deadline = Date.now() + 20000;
+  let declined = 0;
+  while ((await life(a, "op").getAttribute("data-life")) !== remaining) {
+    if (Date.now() > deadline)
+      throw Error("battle did not settle after optional chain windows");
+    for (const page of pages) {
+      if (await modal(page).isVisible()) {
+        if (
+          (await modal(page).getAttribute("data-select-is-chain")) === "true"
+        ) {
+          await page
+            .locator('[data-testid="duel-select-card-cancel"]:visible')
+            [press]();
+          declined++;
+          await new Promise((done) => setTimeout(done, 350));
+        } else if (
+          (await modal(page).getAttribute("data-select-cancelable")) === "true"
+        ) {
+          const target = modal(page)
+            .locator(
+              `[data-testid="duel-select-card-option"][data-card-code="${fixture.defender}"]`,
+            )
+            .first();
+          if (await target.count()) {
+            if ((await target.getAttribute("data-field-selected")) !== "true")
+              await target.locator(".ant-pro-checkcard")[press]();
+            const submit = page.locator(
+              '[data-testid="duel-select-card-submit"]:visible',
+            );
+            await expect(submit).toBeEnabled();
+            await submit[press]();
+            await new Promise((done) => setTimeout(done, 350));
+          }
+        }
+      }
+    }
+    await new Promise((done) => setTimeout(done, 80));
+  }
+  actions.push(`declined ${declined} optional battle chain windows`);
+  for (const [page, who] of [
+    [a, "op"],
+    [b, "me"],
+  ])
+    await expect(life(page, who)).toHaveAttribute("data-life", remaining, {
+      timeout: 20000,
+    });
+  for (const [page, who] of [
+    [a, "me"],
+    [b, "op"],
+  ])
+    await expect(life(page, who)).toHaveAttribute("data-life", "8000");
+  actions.push(
+    `battle destruction and ${fixture.expectedDamage} damage synchronized`,
+  );
+  await expect(
+    a.locator('[data-testid="duel-player-life-value"][data-player="op"]'),
+  ).toHaveText(remaining);
+  if (portrait) {
+    const near = await life(a, "me").boundingBox(),
+      far = await life(a, "op").boundingBox(),
+      board = await a.getByTestId("duel-board-viewport").boundingBox(),
+      menu = await a.getByTestId("duel-menu").boundingBox();
+    const viewController = Number(
+      await a
+        .getByTestId("duel-board-viewport")
+        .getAttribute("data-view-controller"),
+    );
+    const nearField = await a
+      .locator(
+        `[data-testid="duel-zone"][data-zone="MZONE"][data-controller="${viewController}"][data-sequence="0"]`,
+      )
+      .boundingBox();
+    const farField = await a
+      .locator(
+        `[data-testid="duel-zone"][data-zone="MZONE"][data-controller="${
+          1 - viewController
+        }"][data-sequence="0"]`,
+      )
+      .boundingBox();
+    assert.ok(
+      Math.abs(near.y - far.y) < 4 &&
+        Math.max(near.y + near.height, far.y + far.height) <= board.y,
+      "top LP clears the field",
+    );
+    assert.ok(
+      farField.y + farField.height <= menu.y &&
+        menu.y + menu.height <= nearField.y &&
+        menu.x >= 0 &&
+        menu.x + menu.width <= portraitSize.width,
+      "toolbar sits between both monster rows without blocking cards",
+    );
+    await expect(a.getByTestId("duel-hand-count")).toHaveCount(2);
+    await expect(a.getByTestId("goat-phase-badge")).toBeVisible();
+    const hands = a.locator(
+      '[data-testid="duel-card"][data-card-zone="HAND"]:not([data-card-code="0"])',
+    );
+    const boxes = await hands.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const r = node.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      }),
+    );
+    assert.ok(
+      boxes.every(
+        (box) =>
+          box.height >= Math.min(95, portraitSize.height * 0.1) &&
+          box.x >= -1 &&
+          box.x + box.width <= portraitSize.width + 1,
+      ),
+      "large overlapping own hand stays fully on screen",
+    );
+    actions.push(
+      "reference portrait: top LP, full-height field rows, center phase and controls, enlarged overlapping hand",
+    );
+  }
+  const backs = await a
+    .locator('[data-testid="duel-card"][data-card-code="0"] [class*="back"]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node, "::after").backgroundImage),
+    );
+  assert.ok(backs.length > 0, "hidden cards include a card-back layer");
+  await a.evaluate(async (images) => {
+    for (const value of new Set(images)) {
+      const match = /url\(["']?(.*?)["']?\)$/.exec(value);
+      if (!match) throw Error("Missing card-back image");
+      const image = new Image();
+      image.src = match[1];
+      await image.decode();
+      if (!image.naturalWidth) throw Error("Card-back failed to decode");
+    }
+  }, backs);
+  actions.push(
+    "hidden hand and deck backs load correctly from the deployment asset path",
+  );
+  await a.screenshot({ path: folder + "/battle.png", fullPage: true });
+  await a.bringToFront();
+  const beforeResponses = await a.evaluate(() => window.__goatSent.length);
+  runtime.dropClient(0);
+  await expect
+    .poll(() => runtime.connectionCount(), { timeout: 15000 })
+    .toBeGreaterThan(2);
+  await expect(a.getByTestId("connection-alert")).toHaveCount(0, {
+    timeout: 20000,
+  });
+  await expect(life(a, "me")).toHaveAttribute("data-life", "8000");
+  await expect(life(a, "op")).toHaveAttribute("data-life", remaining);
+  await expect(card(a, fixture.attacker, "MZONE")).toBeVisible();
+  assert.equal(
+    await a.evaluate(() => window.__goatSent.length),
+    beforeResponses,
+    "recovery replays no old duel response",
+  );
+  assert.ok(
+    (
+      await a
+        .locator(
+          '[data-testid="duel-card"][data-card-zone="HAND"][data-card-controller="1"]',
+        )
+        .evaluateAll((cards) => cards.map((card) => card.dataset.cardCode))
+    ).every((code) => code === "0"),
+    "opponent hand remains hidden after recovery",
+  );
+  actions.push(
+    "in-duel transport loss recovers authoritative LP and field without replaying old responses",
+  );
+  if (sorting) {
+    const inHand = () =>
+      a
+        .locator(
+          `[data-testid="duel-card"][data-card-zone="HAND"][data-card-code="${expectedTopCard}"]`,
+        )
+        .count();
+    const before = await inHand();
+    await phase(a, "end");
+    await phase(b, "end");
+    await expect.poll(inHand, { timeout: 20000 }).toBe(before + 1);
+    actions.push(
+      "next authoritative draw matches the first card of the chosen visual order after recovery",
+    );
+  } else {
+    const hand = () =>
+      a
+        .locator(
+          '[data-testid="duel-card"][data-card-zone="HAND"]:not([data-card-code="0"])',
+        )
+        .count();
+    const before = await hand();
+    await phase(a, "end");
+    await phase(b, "end");
+    await expect.poll(hand, { timeout: 20000 }).toBe(before + 1);
+    actions.push(
+      "recovered player continues the duel through the next authoritative draw",
+    );
+  }
+  let resultLife = Number(remaining);
+  if (naturalWin) {
+    assert.equal(
+      sorting,
+      false,
+      "natural win fixture uses the second 1800 ATK monster",
+    );
+    await phase(a, "battle");
+    for (const [code, expected] of [
+      [fixture.attacker, "600"],
+      [fixture.secondMonster, "0"],
+    ]) {
+      await play(a, code, "MZONE", "attack", false);
+      const end = Date.now() + 20000;
+      while ((await life(a, "op").getAttribute("data-life")) !== expected) {
+        if (Date.now() > end)
+          throw Error(`Natural attack did not resolve to ${expected} LP`);
+        for (const page of pages)
+          if (
+            (await modal(page).isVisible()) &&
+            (await modal(page).getAttribute("data-select-is-chain")) === "true"
+          ) {
+            await page
+              .locator('[data-testid="duel-select-card-cancel"]:visible')
+              [press]();
+            await page.waitForTimeout(350);
+          }
+        await a.waitForTimeout(80);
+      }
+    }
+    await expect(a.getByTestId("duel-end-modal")).toHaveAttribute(
+      "data-duel-result",
+      "win",
+      { timeout: 20000 },
+    );
+    await expect(b.getByTestId("duel-end-modal")).toHaveAttribute(
+      "data-duel-result",
+      "defeated",
+      { timeout: 20000 },
+    );
+    actions.push(
+      "natural battle damage reduces LP to zero and both browsers agree on the authoritative winner without surrender",
+    );
+    resultLife = 0;
+  }
+  assert.deepEqual(errors, []);
+  writeFileSync(
+    folder + "/result.json",
+    JSON.stringify(
+      {
+        seed: fixture.seed,
+        browserEngine: engine,
+        browserVersion: runtime.browser.version(),
+        viewport: portrait ? portraitSize : { width: 1440, height: 900 },
+        simulatedKeyboard: keyboard
+          ? { height: keyboardHeight, offsetTop: keyboardOffset }
+          : null,
+        room,
+        actions,
+        lp: { a: 8000, b: resultLife },
+        naturalWinVerified: naturalWin,
+        productionVerified: false,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  process.stdout.write("PASS " + actions.join("; ") + "\n");
+} catch (error) {
+  process.stderr.write(
+    `${error.stack}\nCompleted: ${JSON.stringify(
+      actions,
+    )}\nPage errors: ${JSON.stringify(errors)}\n`,
+  );
+  process.exitCode = 1;
+  for (const [i, page] of pages.entries())
+    await page
+      .screenshot({ path: `${folder}/failure-${i}.png`, fullPage: true })
+      .catch(() => {});
+} finally {
+  await runtime.close();
+}
+process.exit(process.exitCode ?? 0);

@@ -1,0 +1,77 @@
+
+> neos-ts@0.1.0 build:static
+> node scripts/restore_environment_assets.mjs && node scripts/check_replay_assets.mjs && vite build && node scripts/copy_assets.mjs
+
+Verified and restored immutable 1103-201103-v2: four 5267-card databases, no Python required
+Verified fixed replay 706-v1: 5267 cards, 13542 scripts, no compiler/Python needed
+Verified 6 rule environments: 706-20260907, 706-20261110, 706-20261110-2, 706-20261110-3, 706-20261110-4, 706-20261112
+vite v4.5.3 building for production...
+transforming...
+[plugin:vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/sql.js/dist/sql-wasm.js". See http://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin:vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/sql.js/dist/sql-wasm.js". See http://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin:vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/node_modules/sql.js/dist/sql-wasm.js". See http://vitejs.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+node_modules/google-protobuf/google-protobuf.js (27:206) Use of eval in "node_modules/google-protobuf/google-protobuf.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+node_modules/google-protobuf/google-protobuf.js (29:315) Use of eval in "node_modules/google-protobuf/google-protobuf.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+node_modules/google-protobuf/google-protobuf.js (48:475) Use of eval in "node_modules/google-protobuf/google-protobuf.js" is strongly discouraged as it poses security risks and may cause issues with minification.
+✓ 5488 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.52 kB │ gzip:   0.32 kB
+dist/assets/favicon-c9b540c3.ico               15.41 kB
+dist/assets/worker-a13060bf.js                 24.14 kB
+dist/assets/noise-light-635250de.webp          30.74 kB
+dist/assets/worker-692b88ec.js                 32.99 kB
+dist/assets/index-e4f6803c.css                  0.53 kB │ gzip:   0.32 kB
+dist/assets/Chat-8fc7de5f.css                   0.61 kB │ gzip:   0.29 kB
+dist/assets/SceneBoard-294615c1.css             1.21 kB │ gzip:   0.52 kB
+dist/assets/index-2ac0465a.css                  1.25 kB │ gzip:   0.54 kB
+dist/assets/index-4fdc6046.css                  1.36 kB │ gzip:   0.63 kB
+dist/assets/index-02497505.css                  1.63 kB │ gzip:   0.68 kB
+dist/assets/index-4efeca77.css                  1.69 kB │ gzip:   0.77 kB
+dist/assets/Main-7714e7e7.css                   2.34 kB │ gzip:   0.86 kB
+dist/assets/PhaseBar-f2f76ffa.css               3.13 kB │ gzip:   1.15 kB
+dist/assets/index-41e43477.css                  3.22 kB │ gzip:   1.12 kB
+dist/assets/index-56054ca5.css                  3.87 kB │ gzip:   1.22 kB
+dist/assets/index-236ea65e.css                  7.27 kB │ gzip:   2.06 kB
+dist/assets/style-ad4d2b9d.css                  7.33 kB │ gzip:   2.08 kB
+dist/assets/MenuFrame-235671b2.css              8.08 kB │ gzip:   2.20 kB
+dist/assets/index-3cf3a970.css                  8.37 kB │ gzip:   2.12 kB
+dist/assets/index-e1ce045e.css                 10.57 kB │ gzip:   2.60 kB
+dist/assets/index-fdb0c6ca.css                 66.06 kB │ gzip:  13.47 kB
+dist/assets/session-a6146a5b.js                 0.25 kB │ gzip:   0.19 kB
+dist/assets/deckSelection-2397e470.js           0.30 kB │ gzip:   0.23 kB
+dist/assets/index-5c8b8e5c.js                   0.48 kB │ gzip:   0.33 kB
+dist/assets/SwapOutlined-fa05cc1a.js            0.63 kB │ gzip:   0.46 kB
+dist/assets/RetweetOutlined-abf0303b.js         0.80 kB │ gzip:   0.53 kB
+dist/assets/Chat-546051d7.js                    0.90 kB │ gzip:   0.44 kB
+dist/assets/index-96907ec0.js                   0.92 kB │ gzip:   0.62 kB
+dist/assets/links-67b46873.js                   0.95 kB │ gzip:   0.65 kB
+dist/assets/FileSearchOutlined-87e2f1d7.js      0.97 kB │ gzip:   0.56 kB
+dist/assets/LogoutOutlined-99fb6fcb.js          1.08 kB │ gzip:   0.65 kB
+dist/assets/PhaseBar-402ee104.js                1.61 kB │ gzip:   0.78 kB
+dist/assets/utils-9f586f31.js                   1.65 kB │ gzip:   0.91 kB
+dist/assets/index-52adf9c4.js                   1.78 kB │ gzip:   0.97 kB
+dist/assets/index-2cf9f136.js                   2.50 kB │ gzip:   0.98 kB
+dist/assets/index-10ba826a.js                   3.07 kB │ gzip:   2.19 kB
+dist/assets/index-25335be6.js                   3.37 kB │ gzip:   1.66 kB
+dist/assets/deckImport-ffbe9595.js              3.94 kB │ gzip:   3.03 kB
+dist/assets/index-ad5fd41a.js                   5.71 kB │ gzip:   3.70 kB
+dist/assets/index-94b2a57b.js                   6.73 kB │ gzip:   2.77 kB
+dist/assets/MenuFrame-59a25470.js               7.38 kB │ gzip:   3.18 kB
+dist/assets/localizedText-ce1e6e04.js           7.87 kB │ gzip:   4.68 kB
+dist/assets/index-5ac6ef22.js                   7.98 kB │ gzip:   4.02 kB
+dist/assets/index-4a263d9f.js                  12.45 kB │ gzip:   5.13 kB
+dist/assets/SceneBoard-73b3b7ee.js             19.16 kB │ gzip:   7.48 kB
+dist/assets/index-2f38db6d.js                  19.97 kB │ gzip:   6.79 kB
+dist/assets/Main-f7c5558a.js                   24.64 kB │ gzip:   9.54 kB
+dist/assets/index-cc10b6f2.js                  28.06 kB │ gzip:  11.24 kB
+dist/assets/index-87aa907c.js                  32.06 kB │ gzip:  11.77 kB
+dist/assets/index-94f2e1fa.js                  44.62 kB │ gzip:  17.94 kB
+dist/assets/index-8dff60b6.js                  64.93 kB │ gzip:  19.30 kB
+dist/assets/index-5e3c7598.js               2,704.09 kB │ gzip: 755.82 kB
+
+(!) Some chunks are larger than 500 kBs after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.20s

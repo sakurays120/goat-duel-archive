@@ -1,0 +1,65 @@
+{
+  "room": "goat#1795699885067",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "inputMethod": "tap",
+  "browserVersion": "158.0.8127.38",
+  "gameResults": [
+    {
+      "game": 1,
+      "winner": "B"
+    },
+    {
+      "game": 2,
+      "winner": "A"
+    },
+    {
+      "game": 3,
+      "winner": "B"
+    }
+  ],
+  "sideExchanges": [
+    {
+      "game": 1,
+      "player": "A",
+      "mainCount": 40
+    },
+    {
+      "game": 1,
+      "player": "B",
+      "mainCount": 40
+    },
+    {
+      "game": 2,
+      "player": "B",
+      "mainCount": 40
+    },
+    {
+      "game": 2,
+      "player": "A",
+      "mainCount": 40
+    }
+  ],
+  "matchLifecycleVerified": true,
+  "returnedToLobby": true,
+  "naturalBattleB03Verified": false,
+  "games": 3,
+  "results": "B wins 2-1",
+  "coverage": "real browser WSS admission, legal deck, MR1, RPS, real core start, surrender results and actual side exchanges",
+  "rejectedCases": [
+    "corrupted CDB",
+    "prohibited Exarion Universe deck",
+    "two copies of limited Pot of Greed",
+    "39-card main deck",
+    "16-card side submission"
+  ],
+  "verifiedCardActions": [
+    "normal summon",
+    "monster set",
+    "end phase"
+  ],
+  "fullB03Verified": false,
+  "productionVerified": false
+}

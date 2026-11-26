@@ -1,0 +1,1 @@
+PASS legacy recovery cases and native GOAT acknowledgement, field completion and no-deck-replay checks

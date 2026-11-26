@@ -1,0 +1,18 @@
+{
+  "room": "goat#1795616339326",
+  "games": 3,
+  "results": "B wins 2-1",
+  "coverage": "real browser WSS admission, legal deck, MR1, RPS, real core start, surrender results and actual side exchanges",
+  "rejectedCases": [
+    "corrupted CDB",
+    "prohibited Exarion Universe deck",
+    "16-card side submission"
+  ],
+  "verifiedCardActions": [
+    "normal summon",
+    "monster set",
+    "end phase"
+  ],
+  "fullB03Verified": false,
+  "productionVerified": false
+}

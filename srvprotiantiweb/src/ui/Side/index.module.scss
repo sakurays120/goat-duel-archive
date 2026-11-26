@@ -1,0 +1,190 @@
+.container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  height: var(--neos-adaptive-height, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+}
+
+// The width is defined here: without it the column took the width of its
+// longest chat line, and a long notice (e.g. an opponent reconnecting)
+// squeezed the deck editor.
+.sider {
+  --sider-width: 18.75rem;
+  min-width: 0;
+  overflow: hidden;
+  width: var(--sider-width);
+  flex: 0 0 var(--sider-width);
+  background-color: hsla(0, 0%, 100%, 0.05);
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.siderTabs {
+  display: flex;
+  gap: 8px;
+  height: 40px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.siderPane {
+  height: calc(100% - 40px);
+  min-height: 0;
+}
+.siderHistory {
+  padding: 0 8px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 1rem;
+}
+
+.deck-container {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0.625rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  & > *:not(:last-of-type) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .title {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 12px 16px;
+    font-size: 1rem;
+    h2 {
+      margin: 0;
+      font-size: inherit;
+    }
+  }
+  .deck-zone {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    --card-grid: 15;
+    > [data-testid^="deck-zone-"] {
+      flex: none;
+      padding-bottom: 26px;
+    }
+  }
+  background-color: hsla(0, 0%, 100%, 0.05);
+  backdrop-filter: blur(0.3rem);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.help {
+  flex: none;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #d4d8e2;
+  p {
+    display: none;
+    margin: 4px 0 0;
+  }
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedback {
+  margin-top: 4px;
+  max-height: 80px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  color: #79c6ff;
+  &[role="alert"] {
+    color: #ff8989;
+  }
+}
+
+.detail-container {
+  --detail-width: 18.75rem;
+  width: var(--detail-width);
+  flex: 0 0 var(--detail-width);
+  position: relative;
+}
+
+@media (max-width: 1024px),
+  (max-height: 600px) and (pointer: coarse),
+  (hover: none) and (pointer: coarse) {
+  .sider {
+    display: none;
+  }
+  .content {
+    padding: max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+  }
+  .deck-container .deck-zone {
+    // Keep the last row above the bottom controls and language selector.
+    padding-bottom: calc(
+      clamp(24px, calc(var(--neos-adaptive-height, 100dvh) * 0.12), 104px) +
+        env(safe-area-inset-bottom)
+    );
+  }
+  .deck-container .title {
+    padding: 8px;
+    height: auto;
+    min-height: 60px;
+    flex: none;
+  }
+  .deck-container .title button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .help {
+    padding: 6px 8px;
+    p {
+      display: block;
+      line-height: 1.45;
+    }
+  }
+  .detail-container {
+    position: static;
+    width: 0;
+    height: 0;
+    min-height: 0;
+    flex: none;
+  }
+}
+
+// Touch/narrow layouts: chat in an overlay panel (see the chat button).
+.chatPanel {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,30 @@
+
+> neos-ts@0.1.0 lint
+> eslint --ext .ts --ext .tsx src
+
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Duel/Message/ActionHistory/index.tsx
+  120:47  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Duel/PlayMat/Bg/index.tsx
+  202:17  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Duel/PlayMat/Menu/index.tsx
+  367:21  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/RpsFeedback.tsx
+  32:27  warning  Better to just use proxy state  valtio/state-snapshot-rule
+  37:13  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Shared/ChatInput/index.tsx
+  61:26  warning  Better to just use proxy state  valtio/state-snapshot-rule
+  63:25  warning  Better to just use proxy state  valtio/state-snapshot-rule
+  64:26  warning  Better to just use proxy state  valtio/state-snapshot-rule
+  66:17  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Shared/chatHook.ts
+  54:18  warning  Better to just use proxy state  valtio/state-snapshot-rule
+  58:55  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+✖ 11 problems (0 errors, 11 warnings)
+

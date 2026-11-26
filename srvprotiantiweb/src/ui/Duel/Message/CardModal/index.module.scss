@@ -1,0 +1,114 @@
+.container {
+  position: relative;
+  height: 100%;
+}
+
+.atkLine,
+.counterLine {
+  .title,
+  .number {
+    font-family: var(--theme-font);
+  }
+  .number {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+
+.attline {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.625rem;
+}
+
+.info {
+  justify-content: space-between;
+  position: relative;
+  min-width: 0;
+  gap: 8px;
+}
+
+.remembered {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid #c3a061;
+  border-radius: 8px;
+  background: #3a3020;
+  color: #ffe2a1;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #537eaa;
+  border-radius: 8px;
+  background: #223247;
+  overflow-wrap: anywhere;
+  strong { color: #a8d4ff; }
+}
+
+.overview {
+  align-items: flex-start;
+}
+@media (max-width: 1024px),
+  (max-height: 600px) and (pointer: coarse),
+  (hover: none) and (pointer: coarse) {
+  .container {
+    height: auto;
+  }
+  .info {
+    height: auto;
+    gap: 8px !important;
+    flex: 1;
+    min-width: 0;
+  }
+  .overview > :global(.ant-space-item):first-child {
+    flex: none;
+    > div {
+      width: 72px !important;
+    }
+  }
+  .overview > :global(.ant-space-item):last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .atkLine {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+  }
+  .atkLine .number {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .attline {
+    gap: 4px;
+    :global(.ant-tag) {
+      margin: 0;
+      white-space: normal;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .overview > :global(.ant-space-item):first-child > div {
+    width: 64px !important;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) {
+  :global(body:has([data-duel-sidebar="true"])) {
+    .container { height: auto; overflow-wrap: anywhere; }
+    .overview { gap: 8px !important; }
+    .overview > :global(.ant-space-item) { min-width: 0; width: 100%; }
+    .overview > :global(.ant-space-item):first-child > div { width: min(110px, 100%) !important; }
+    .info { width: 100%; }
+    .atkLine { flex-direction: row !important; flex-wrap: wrap; }
+    .atkLine .number { font-size: 22px; line-height: 1.25; }
+    .attline :global(.ant-tag) { white-space: normal; }
+  }
+}

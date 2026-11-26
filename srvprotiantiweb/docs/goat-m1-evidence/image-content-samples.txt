@@ -1,0 +1,1 @@
+PASS 24 images decoded; inspect .audit-tmp/goat-image-samples/contact-sheet.png

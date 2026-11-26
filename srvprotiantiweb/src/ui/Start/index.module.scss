@@ -1,0 +1,123 @@
+.wrap {
+  position: relative;
+  height: calc(var(--neos-adaptive-height, 100vh) - var(--header-height));
+  overflow: auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.main {
+  width: 100%;
+  max-width: 640px;
+  flex-shrink: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 8px;
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 2rem;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0 0 24px;
+    color: rgba(235, 245, 255, 0.75);
+    line-height: 1.6;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.notice {
+  padding: 18px 20px;
+  border: 1px solid rgba(180, 205, 235, 0.16);
+  border-radius: 12px;
+  background: rgba(15, 28, 47, 0.82);
+  color: rgba(235, 245, 255, 0.8);
+  font-size: 0.875rem;
+  line-height: 1.7;
+
+  h2 {
+    margin: 0 0 8px;
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 8px 0 0;
+  }
+
+  a {
+    color: #91caff;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: #c4e2ff;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #91caff;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
+}
+
+.website {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.community {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid rgba(145, 202, 255, 0.24);
+    border-radius: 8px;
+    background: rgba(145, 202, 255, 0.06);
+  }
+}
+
+@media (max-width: 480px) {
+  .wrap {
+    padding: 24px 16px;
+  }
+
+  .hero h1 {
+    font-size: 1.75rem;
+  }
+
+  .notice {
+    padding: 16px;
+  }
+}

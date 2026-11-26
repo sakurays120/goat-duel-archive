@@ -1,0 +1,29 @@
+{
+  "seed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "room": "goat#1795695505949",
+  "actions": [
+    "decline optional counter-trap activation after summon",
+    "target choice, reset and single submission",
+    "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
+    "declined 2 optional battle chain windows",
+    "battle destruction and 1500 damage synchronized",
+    "in-duel transport loss recovers authoritative LP and field without replaying old responses",
+    "recovered player continues the duel through the next authoritative draw",
+    "natural battle damage reduces LP to zero and both browsers agree on the authoritative winner without surrender"
+  ],
+  "lp": {
+    "a": 8000,
+    "b": 0
+  },
+  "naturalWinVerified": true,
+  "productionVerified": false
+}

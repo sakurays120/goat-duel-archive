@@ -1,0 +1,45 @@
+{
+  "seed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "browserEngine": "webkit",
+  "browserVersion": "26.4",
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "simulatedKeyboard": {
+    "height": 280,
+    "offsetTop": 20
+  },
+  "room": "goat#1795742272769",
+  "actions": [
+    "main-phase toolbar stays one row; shuffle remains available in the phase menu and sends response 8 once",
+    "real Big Eye effect, five-card touch button sort, reset and inverse native response",
+    "decline optional counter-trap activation after summon",
+    "portrait/landscape rotation preserves the pending target and sends no response",
+    "central history/settings/chat controls work by touch; chat reaches the other test player without answering the pending target",
+    "simulated portrait/landscape keyboard keeps draft and send button fully in view; composing Enter and chat reopen preserve draft and pending target",
+    "target choice, reset and single submission",
+    "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
+    "declined 2 optional battle chain windows",
+    "battle destruction and 1500 damage synchronized",
+    "reference portrait: top LP, full-height field rows, center phase and controls, enlarged overlapping hand",
+    "hidden hand and deck backs load correctly from the deployment asset path",
+    "in-duel transport loss recovers authoritative LP and field without replaying old responses",
+    "next authoritative draw matches the first card of the chosen visual order after recovery"
+  ],
+  "lp": {
+    "a": 8000,
+    "b": 2500
+  },
+  "naturalWinVerified": false,
+  "productionVerified": false
+}

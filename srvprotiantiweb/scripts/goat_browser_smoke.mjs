@@ -7,6 +7,20 @@ import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 
 const portrait = process.argv.includes("--portrait");
+const publicBackend = process.argv.includes("--public-backend");
+if (publicBackend) {
+  const config = JSON.parse(readFileSync("dist-goat/goat-config.json", "utf8"));
+  const selected = config.instances.find(
+    (item) => item.id === config.selectedInstanceId,
+  );
+  assert.ok(
+    selected &&
+      !["127.0.0.1", "localhost", "[::1]"].includes(
+        new URL(selected.webSocketUrl).hostname,
+      ),
+  );
+  assert.ok(selected.resourceVersionUrl.startsWith("https://"));
+}
 const viewport = portrait
   ? { width: 390, height: 844 }
   : { width: 1440, height: 900 };
@@ -16,36 +30,43 @@ const gameResults = [];
 
 // Test-only loopback TLS termination. The certificate is never trusted globally.
 const directory = resolve(
-  portrait ? ".audit-tmp/goat-match-portrait" : ".audit-tmp/goat-browser",
+  publicBackend
+    ? ".audit-tmp/goat-mobile-public"
+    : portrait
+    ? ".audit-tmp/goat-match-portrait"
+    : ".audit-tmp/goat-browser",
 );
 mkdirSync(directory, { recursive: true });
 const sockets = new Set();
-const gateway = tls.createServer(
-  {
-    key: readFileSync(".audit-tmp/goat-local-cert/key.pem"),
-    cert: readFileSync(".audit-tmp/goat-local-cert/cert.pem"),
-  },
-  (socket) => {
-    const upstream = net.connect(14002, "127.0.0.1");
-    for (const peer of [socket, upstream]) {
-      sockets.add(peer);
-      peer.on("error", () => {
-        socket.destroy();
-        upstream.destroy();
-      });
-      peer.on("close", () => {
-        sockets.delete(peer);
-        socket.destroy();
-        upstream.destroy();
-      });
-    }
-    socket.pipe(upstream).pipe(socket);
-  },
-);
-await new Promise((done, reject) => {
-  gateway.once("error", reject);
-  gateway.listen(14402, "127.0.0.1", done);
-});
+const gateway = publicBackend
+  ? undefined
+  : tls.createServer(
+      {
+        key: readFileSync(".audit-tmp/goat-local-cert/key.pem"),
+        cert: readFileSync(".audit-tmp/goat-local-cert/cert.pem"),
+      },
+      (socket) => {
+        const upstream = net.connect(14002, "127.0.0.1");
+        for (const peer of [socket, upstream]) {
+          sockets.add(peer);
+          peer.on("error", () => {
+            socket.destroy();
+            upstream.destroy();
+          });
+          peer.on("close", () => {
+            sockets.delete(peer);
+            socket.destroy();
+            upstream.destroy();
+          });
+        }
+        socket.pipe(upstream).pipe(socket);
+      },
+    );
+if (gateway)
+  await new Promise((done, reject) => {
+    gateway.once("error", reject);
+    gateway.listen(14402, "127.0.0.1", done);
+  });
 const web = await preview({
   configFile: false,
   build: { outDir: "dist-goat" },
@@ -64,11 +85,11 @@ try {
       )
         ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
         : undefined),
-    args: ["--ignore-certificate-errors"],
+    args: publicBackend ? [] : ["--ignore-certificate-errors"],
   });
   async function open() {
     const context = await browser.newContext({
-      ignoreHTTPSErrors: true,
+      ignoreHTTPSErrors: !publicBackend,
       viewport,
       hasTouch: portrait,
       isMobile: portrait,
@@ -128,7 +149,9 @@ try {
   const first = await open(),
     second = await open();
   // A checksum mismatch must stop loading before a player can enter a room.
-  const invalidContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const invalidContext = await browser.newContext({
+    ignoreHTTPSErrors: !publicBackend,
+  });
   const invalid = await invalidContext.newPage();
   await invalid.route("**/cards.cdb*", async (route) => {
     const bytes = readFileSync("resources-staging/goat/cards.cdb");
@@ -352,6 +375,8 @@ try {
       {
         room,
         viewport,
+        publicBackendVerified: publicBackend,
+        tlsVerificationEnabled: publicBackend,
         inputMethod,
         browserVersion: browser.version(),
         gameResults,
@@ -397,7 +422,7 @@ try {
       new Promise((done) => setTimeout(done, 5000)),
     ]);
   for (const socket of sockets) socket.destroy();
-  gateway.close();
+  gateway?.close();
   web.httpServer.closeAllConnections();
   web.httpServer.close();
 }

@@ -1,0 +1,10 @@
+{
+  "project_id": "appgprj_6b08e0814f2c8191bec75966166d3aa0",
+  "deployment_id": "appgdep_6b08e583045c81918d2068c22399fe59",
+  "version_id": "appgprj_6b08e0814f2c8191bec75966166d3aa0~appgver_ca365ce098208191ab5df6a4c26741df",
+  "status": "succeeded",
+  "url": "https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site",
+  "sourceCommit": "871646b0e5c5f7435c8c455dba60d41b3b6a3f79",
+  "ownerPrivate": true,
+  "deviceVerified": false
+}

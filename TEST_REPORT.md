@@ -1,6 +1,6 @@
 # 存档后测试报告
 
-最新结论：补齐本机工具后，完整默认检查 **81/81脚本通过**。下面保留第一轮79/81结果；第二轮明细见文末。
+最新结论：私有手机测试页已发布，完整默认检查 **82/82脚本通过**，实际发布页双端入房／Core开局及临时公网三局换备通过。下面保留此前79/81及81/81记录，第三轮见文末。
 
 测试日期：2026-11-27（北京时间）。测试源码对应存档 `78a113c682a78d42e23ba090f5112635639ffb31`，固定标签 `archive-2026-11-26`。客户端和服务器7,983个源码／资源文件与存档逐字节校验一致。源码存档排除了依赖、编译输出、私有配置、证书和临时数据；存档仓库为私有，未配置部署。
 
@@ -37,3 +37,16 @@
 - 完整检查81/81脚本通过，无跳过或删除此前失败项来修改结果。既有Windows专属脚本在非Windows下的条件退出逻辑保留，本轮不证明Windows PowerShell、公开隧道或真机通过。
 
 [完整结果](test-evidence/2026-11-27/unit-tests-native-tools.txt)、[公开配置](test-evidence/2026-11-27/public-config-native-tools.txt)、[网关](test-evidence/2026-11-27/gateway-native-tools.txt)、[工具版本与来源摘要](test-evidence/2026-11-27/native-tool-versions.json)。准备与重跑步骤见[测试说明](srvprotiantiweb/docs/testing.md#本机测试工具macoslinux)。原始快照标签保持不变，main包含本轮测试环境修复及更新后的文件校验清单。
+
+## 第三轮：手机测试版已发布
+
+入口：[GOAT 手机测试版](https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site)，所有者私有。网页独立部署，正式站保持不变；对局服务临时运行在开发Mac，正常随机发牌，关闭账号库、排名与Redis，所有原生服务只监听loopback。Cloudflare隧道在本机网络无法连接边缘端口，备用加密SSH通道经主机指纹核对及实际来源头探测后使用。
+
+- 新增只读资源路由／来源／私有路径隔离与备用通道来源头测试后，完整默认套件82/82通过。
+- 原生HTTPS/WSS证书校验开启，本地手机布局网页经公网通道完成B／A／B三局结算、双方两次实际换牌、非法卡组／换备拒绝及返回联机页。公网模式不再依赖本地自签证书。
+- 实际已发布的私有Site页面通过390×844触屏模拟：资源加载、双端入房、MR1／8000LP、Core开局与一致胜负。自动检查的服务访问凭据仅在内存中使用，限定Site同源且禁止跨域重定向携带。
+- 新编译的服务器写入独立临时目录，不替换相邻服务器项目的构建或私有配置。保护检查确认：活跃测试实例存在时，准备命令拒绝覆盖其编译目录。
+
+[启动、限制与手机操作说明](srvprotiantiweb/docs/goat-mobile-test.md)、[原生发布结果](srvprotiantiweb/docs/goat-m1-evidence/mobile-site-publication.json)、[公网三局](srvprotiantiweb/docs/goat-m1-evidence/mobile-public-match-result.json)、[实际私有页面](srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site-result.json)、[82项检查](srvprotiantiweb/docs/goat-m1-evidence/mobile-final-unit.txt)。
+
+临时服务依赖Mac保持开机联网，免费连接地址可能轮换，不能作为永久生产实例。真机触控、软键盘、系统挂起及蜂窝切换仍待用户实测；三局流程用投降推进，不代表自然打完整场BO3。原始快照标签继续保持不变。

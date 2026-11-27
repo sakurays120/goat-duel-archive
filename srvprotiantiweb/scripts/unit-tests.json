@@ -82,7 +82,8 @@
     "scripts/test_spectator_session.mjs",
     "scripts/test_goat_runtime.mjs",
     "scripts/test_online_life_points.mjs",
-    "scripts/test_goat_portrait_geometry.mjs"
+    "scripts/test_goat_portrait_geometry.mjs",
+    "scripts/test_goat_mobile_gateway.mjs"
   ],
   "knownFailing": {}
 }

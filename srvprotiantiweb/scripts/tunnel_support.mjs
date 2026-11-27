@@ -10,7 +10,8 @@ export const nginxExecutable = process.env.NGINX_EXECUTABLE ||
   (process.platform === "win32"
     ? join(root, ".audit-tmp/tools/nginx-1.30.5/nginx.exe")
     : existsSync(localNginx) ? localNginx : "nginx");
-const cloudflaredExecutable = process.env.CLOUDFLARED_EXECUTABLE || join(root, ".audit-tmp/tools/cloudflared.exe");
+const cloudflaredExecutable = process.env.CLOUDFLARED_EXECUTABLE ||
+  join(root, process.platform === "win32" ? ".audit-tmp/tools/cloudflared.exe" : ".audit-tmp/tools/cloudflared");
 
 export async function waitForTcp(port, child, timeoutMs = 15000) {
   const deadline = Date.now() + timeoutMs;
@@ -40,11 +41,11 @@ export async function stopChild(child) {
   ]);
 }
 
-export async function startNginxGateway({ runtime, upstreamPort, gatewayPort }) {
+export async function startNginxGateway({ runtime, upstreamPort, gatewayPort, configuration }) {
   const prefix = join(runtime, "nginx");
   mkdirSync(join(prefix, "logs"), { recursive: true });
   mkdirSync(join(prefix, "temp"), { recursive: true });
-  const gateway = readFileSync(join(root, "deployment/windows/neos-tunnel.conf"), "utf8")
+  const gateway = configuration ?? readFileSync(join(root, "deployment/windows/neos-tunnel.conf"), "utf8")
     .replaceAll("127.0.0.1:7977", `127.0.0.1:${upstreamPort}`)
     .replaceAll("127.0.0.1:7978", `127.0.0.1:${gatewayPort}`);
   writeFileSync(join(prefix, "nginx.conf"),

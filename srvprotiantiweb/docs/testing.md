@@ -67,3 +67,5 @@ GOAT配置与手机候选：`test:goat-runtime`纳入默认逻辑清单；`test:
 准备脚本重复执行会按安装记录核对二进制摘要，匹配时直接复用；下载、源码、编译日志和工具记录不进入源码存档。专项复测：`node scripts/test_public_operator_config.mjs`、`node scripts/test_tunnel_gateway.mjs`。后者使用真实Nginx检查IPv4／IPv6、伪造XFF覆盖、二进制WebSocket往返、缺失／混合来源IP、错误Origin及额外路径拒绝。默认不启动公开隧道，`--public`需另行准备Cloudflared及网络。
 
 本机复核（2026-11-27）：公开配置7/7通过；真实Nginx网关在自动发现与显式PATH覆盖两种情况下均通过；工具重复准备按二进制摘要复用。完整默认套件81/81脚本通过。Windows PowerShell专属分支在macOS未执行；本记录不等于Windows启动器或公网隧道验收。
+
+手机发布候选：`scripts/test_goat_mobile_gateway.mjs`加入默认套件（现82个脚本），使用真实Nginx检查只读资源路由、Origin、私有路径隔离及备用SSH连接的来源头处理；`npm run test:goat-mobile-public`与`goat_mobile_site_browser.mjs`使用真实公网及发布页面，不属于离线默认检查。启动、凭据处理与真机边界见[手机测试版](goat-mobile-test.md)。

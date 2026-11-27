@@ -17,3 +17,5 @@
 此存档不会修改或推送原项目的发布分支。后续测试记录另存于本仓库根目录。
 
 本次存档完成后的新一轮结果见 [测试报告](TEST_REPORT.md)。固定源码快照保留在标签 `archive-2026-11-26`。
+
+手机验收入口：[GOAT 手机测试版](https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site)，操作和临时服务限制见[手机测试说明](srvprotiantiweb/docs/goat-mobile-test.md)。

@@ -71,6 +71,7 @@
         "?? docs/goat-m0-audit.md",
         "?? docs/goat-m0-evidence/",
         "?? docs/goat-m1-evidence/",
+        "?? docs/goat-mobile-test.md",
         "?? docs/goat-runtime-configuration.md",
         "?? neos-assets/structure-decks/goat-sample-Starter.ydk",
         "?? resources-staging/goat/",
@@ -85,18 +86,23 @@
         "?? scripts/goat_feature_gates_browser.mjs",
         "?? scripts/goat_fixture_server.cjs",
         "?? scripts/goat_interactions_browser.mjs",
+        "?? scripts/goat_mobile_server.cjs",
+        "?? scripts/goat_mobile_site_browser.mjs",
         "?? scripts/goat_probe.mjs",
         "?? scripts/goat_refresh_observer_browser.mjs",
         "?? scripts/goat_runtime_browser.mjs",
         "?? scripts/goat_runtime_config.mjs",
         "?? scripts/goat_side_recovery_browser.mjs",
         "?? scripts/package_goat_candidate.mjs",
+        "?? scripts/prepare_goat_mobile_test.mjs",
         "?? scripts/prepare_native_test_tools.py",
         "?? scripts/probe_goat_draws.mjs",
+        "?? scripts/start_goat_mobile_test.mjs",
         "?? scripts/support/",
         "?? scripts/test_goat_banlist.mjs",
         "?? scripts/test_goat_compatibility.mjs",
         "?? scripts/test_goat_interaction_fixture.mjs",
+        "?? scripts/test_goat_mobile_gateway.mjs",
         "?? scripts/test_goat_portrait_geometry.mjs",
         "?? scripts/test_goat_probe.mjs",
         "?? scripts/test_goat_reconnect.mjs",
@@ -464,8 +470,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/PROJECT_STATUS.md",
-      "bytes": 12230,
-      "sha256": "ebd5e8bb3e6966a2c9890b407064c26f25ae10cdeecd3d171318822e521533db"
+      "bytes": 12368,
+      "sha256": "e6fbc066f01b2a7e95ec5ea7fd7108bc045ed41dd2afca1de0abe4702bf88143"
     },
     {
       "path": "srvprotiantiweb/docs/README.md",
@@ -589,8 +595,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-acceptance.md",
-      "bytes": 3025,
-      "sha256": "051ad25d30fee90f2a682dae5b5e6d80bd46374f9de387d00dab08518749eb85"
+      "bytes": 3157,
+      "sha256": "ebea0433f55fea6e27f5b49b8ee0586313b199c94fed86c706ac047387c690d5"
     },
     {
       "path": "srvprotiantiweb/docs/goat-local-development.md",
@@ -1134,8 +1140,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-runtime-configuration.md",
-      "bytes": 3283,
-      "sha256": "9511a1f2f2a03b20bf924124f937f8e000922f40f5264265384536b282ed483e"
+      "bytes": 3388,
+      "sha256": "ee8439afe7be657e4ebcff2550c3bd1dc5adc8bb6fbdb8e2ae7d0e34ffd9978b"
     },
     {
       "path": "srvprotiantiweb/docs/language-links.md",
@@ -1234,8 +1240,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/testing.md",
-      "bytes": 11734,
-      "sha256": "d002c1ed42d5ed458d1b8dbf59b09a48469f0d0270337b4c659a0aa591c5baa8"
+      "bytes": 12158,
+      "sha256": "1aadbe00c113e6e051f1702fbdf00cccef7ca73c026ddfea121956337973b152"
     },
     {
       "path": "srvprotiantiweb/docs/upstream-audit.md",
@@ -1969,8 +1975,8 @@
     },
     {
       "path": "srvprotiantiweb/package.json",
-      "bytes": 15462,
-      "sha256": "10b3fdc62abd0141d611a0a275210d376328e75b5cfa9db81422d58dc6307b0f"
+      "bytes": 15700,
+      "sha256": "6e2a617d7e95128b7d09f70b4a73046a6fe03b44653a77a67efe7c66d211a7f5"
     },
     {
       "path": "srvprotiantiweb/playwright.config.ts",
@@ -2449,8 +2455,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/goat_browser_smoke.mjs",
-      "bytes": 14108,
-      "sha256": "4075b14be04bd58dff0916a17d09c19df330ca9175633315f15a6fb24a4df65c"
+      "bytes": 14932,
+      "sha256": "b57dbe8281535894b3ec6f3703e84b3acf07309fec27b986f2fcd001a85ff579"
     },
     {
       "path": "srvprotiantiweb/scripts/goat_feature_gates_browser.mjs",
@@ -3159,13 +3165,13 @@
     },
     {
       "path": "srvprotiantiweb/scripts/tunnel_support.mjs",
-      "bytes": 5246,
-      "sha256": "2933450dfced597ee87df3c5e88a2df51ab45388da40e35ff330a61f0d75fee3"
+      "bytes": 5344,
+      "sha256": "34f2e0e7140f1aa7589def6ee7f4cdca0c4b33adeaea0e1b5f441bb08a1668f9"
     },
     {
       "path": "srvprotiantiweb/scripts/unit-tests.json",
-      "bytes": 3633,
-      "sha256": "9e488d42cbc2bc7eb5e1fbe9c40b96c5e902c7010a200dfc0dfb5ed17f7147ee"
+      "bytes": 3677,
+      "sha256": "9ee9e8779cec74ef1cc79ab4060d832d2b314a0dc2372dc037af9ac889b0f6c1"
     },
     {
       "path": "srvprotiantiweb/scripts/waitroom_ui.mjs",
@@ -40096,7 +40102,78 @@
       "path": "srvprotiantiweb/scripts/prepare_native_test_tools.py",
       "bytes": 4099,
       "sha256": "94c140422ee77b0936c42f92a554850e953f6bbe47bc79e591a7cdb4f916df35"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-mobile-test.md",
+      "bytes": 5543,
+      "sha256": "adbddf1794d78f97e5f67868399e40b74eac114daab03044c7ae708acf0ba3a7"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/goat_mobile_server.cjs",
+      "bytes": 1227,
+      "sha256": "031f04e1d9608f3c89957988d21bdc358ab4e27632eabf7f3ac142341cc7cadb"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/goat_mobile_site_browser.mjs",
+      "bytes": 5239,
+      "sha256": "6019f758d90ddbc5f95ba57eaa630667b3b0c9dcf0ad939a47211534042eb42a"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/prepare_goat_mobile_test.mjs",
+      "bytes": 2123,
+      "sha256": "9564b6878a00e21d8993eaf5f5c987053ab5ab0153c13d0c0751788a8aa15188"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/start_goat_mobile_test.mjs",
+      "bytes": 6416,
+      "sha256": "acb4e87a8156cc7860079fe323ba9784d2cc254b560a8d510b7dada4a4bca0dc"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/support/goat_mobile_gateway.mjs",
+      "bytes": 2573,
+      "sha256": "c367983c6149f0e310c144e368fbccaee60613a4278fd387e98f09a72421e5eb"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/support/goat_mobile_tunnel.mjs",
+      "bytes": 2886,
+      "sha256": "9e5adabf03fd8a9884d2bcb15e2da0e60648f9b06daf9af8f6c70f32f1f17644"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_mobile_gateway.mjs",
+      "bytes": 5715,
+      "sha256": "09ea2f404e22ce407c71f65a4ff6fac8ee9eb61f6d12edd43b2892dbc1ad47e4"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-site-publication.json",
+      "bytes": 438,
+      "sha256": "0e1132b82c7b97c3283743dacc8ddafcc777b42af5b98468133d0332b650175e"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-public-match-result.json",
+      "bytes": 1308,
+      "sha256": "d9b4e78f70f276ab7f1b0de3be8137be81374602c4506addf201251a4a21403e"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site-result.json",
+      "bytes": 469,
+      "sha256": "f166f44a9a303428ee553bb433ba1ca5909c76078d4041087e6bad915542cce7"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site.png",
+      "bytes": 39152,
+      "sha256": "15792197be531af6dc87c9cfb6b87785b08582abbe7d3f1f75ca857015b16323"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-final-unit.txt",
+      "bytes": 3835,
+      "sha256": "a5d30357d1c48cb875bbfea3ead2045ba9958bc07dfdba5b2d44a3c4c2f85e67"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-gateway-check.txt",
+      "bytes": 271,
+      "sha256": "9fdf1657826a71c2252644c39634cf5c43b0d7461e84ae9ae6bbba1b85ac070f"
     }
   ],
-  "baseSnapshotTag": "archive-2026-11-26"
+  "baseSnapshotTag": "archive-2026-11-26",
+  "followUpScope": "Follow-up commits copy only files changed by this task; unrelated new files remain in the original workspace."
 }

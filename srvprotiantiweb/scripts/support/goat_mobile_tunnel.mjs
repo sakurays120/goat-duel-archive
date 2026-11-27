@@ -4,11 +4,16 @@ import { join } from "node:path";
 import { stopChild } from "../tunnel_support.mjs";
 
 // Published by https://localhost.run/docs/security; fail if the host key changes.
-const hostFingerprint = "SHA256:pG6qrBxubYfWa1Zadu/V0NUgjEDiBds/7e2xzte/QNM";
-export async function startMobileSshTunnel({ runtime, gatewayPort }) {
+const providers = {
+  "localhost-run": { host: "localhost.run", fingerprint: "SHA256:pG6qrBxubYfWa1Zadu/V0NUgjEDiBds/7e2xzte/QNM" },
+  tunnl: { host: "proxy.tunnl.gg", fingerprint: "SHA256:5uQ6VobmUpY4wyMmm5jnAwFtt3aX06WYDDM4ER+2WUw" },
+};
+export async function startMobileSshTunnel({ runtime, gatewayPort, connector = "tunnl" }) {
+  const provider = providers[connector];
+  if (!provider) throw Error("Unsupported SSH connector");
   const scan = spawnSync(
     "ssh-keyscan",
-    ["-T", "8", "-t", "ed25519", "localhost.run"],
+    ["-T", "8", "-t", "ed25519", provider.host],
     { encoding: "utf8", timeout: 15000 },
   );
   const fingerprint = spawnSync("ssh-keygen", ["-lf", "-"], {
@@ -18,7 +23,7 @@ export async function startMobileSshTunnel({ runtime, gatewayPort }) {
   if (
     scan.status !== 0 ||
     fingerprint.status !== 0 ||
-    !fingerprint.stdout.includes(hostFingerprint)
+    !fingerprint.stdout.includes(provider.fingerprint)
   )
     throw Error(
       "Temporary tunnel host key does not match its published identity",
@@ -47,11 +52,9 @@ export async function startMobileSshTunnel({ runtime, gatewayPort }) {
       "ServerAliveCountMax=3",
       "-R",
       `80:127.0.0.1:${gatewayPort}`,
-      "nokey@localhost.run",
-      "--",
-      "--output",
-      "json",
-      "--inject-http-proxy-headers",
+      ...(connector === "tunnl"
+        ? [provider.host, "output=json"]
+        : ["nokey@localhost.run", "--", "--output", "json", "--inject-http-proxy-headers"]),
     ],
     { stdio: ["ignore", "pipe", "pipe"] },
   );
@@ -77,6 +80,11 @@ export async function startMobileSshTunnel({ runtime, gatewayPort }) {
           event = JSON.parse(line);
         } catch {
           continue;
+        }
+        if (connector === "tunnl" && event.event === "tunnel") {
+          if (typeof event.url !== "string" || !/^https:\/\/[a-z0-9-]+\.tunnl\.gg$/.test(event.url))
+            throw Error("Unexpected temporary tunnel address");
+          return { child, url: event.url.replace("https://", "wss://") + "/neos" };
         }
         if (event.type === "run.localhost.tunnel.registered") {
           const hostname = event.data?.address;

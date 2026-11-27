@@ -139,6 +139,7 @@ try {
       }),
     );
   await stopChild(gateway);
+  for (const connector of ["localhost-run", "tunnl"]) {
   gateway = await startNginxGateway({
     runtime,
     gatewayPort,
@@ -148,7 +149,7 @@ try {
       webSocketPort: port,
       resourcePort: port,
       origins: [origin],
-      connector: "localhost-run",
+      connector,
     }),
   });
   assert.equal(
@@ -187,6 +188,8 @@ try {
   console.log(
     "PASS SSH mobile connector: real upgrade, edge-appended source, forged headers and invalid origins rejected",
   );
+  await stopChild(gateway);
+  }
   console.log(
     "PASS real mobile Nginx: exact read-only resource route, exact CORS, no-store, wrong origin/method/query rejected; admin, room listing and private paths unavailable",
   );

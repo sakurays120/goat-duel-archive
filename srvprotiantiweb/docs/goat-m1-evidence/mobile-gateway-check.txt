@@ -1,2 +1,3 @@
 PASS SSH mobile connector: real upgrade, edge-appended source, forged headers and invalid origins rejected
+PASS SSH mobile connector: real upgrade, edge-appended source, forged headers and invalid origins rejected
 PASS real mobile Nginx: exact read-only resource route, exact CORS, no-store, wrong origin/method/query rejected; admin, room listing and private paths unavailable

@@ -69,3 +69,5 @@ GOAT配置与手机候选：`test:goat-runtime`纳入默认逻辑清单；`test:
 本机复核（2026-11-27）：公开配置7/7通过；真实Nginx网关在自动发现与显式PATH覆盖两种情况下均通过；工具重复准备按二进制摘要复用。完整默认套件81/81脚本通过。Windows PowerShell专属分支在macOS未执行；本记录不等于Windows启动器或公网隧道验收。
 
 手机发布候选：`scripts/test_goat_mobile_gateway.mjs`加入默认套件（现82个脚本），使用真实Nginx检查只读资源路由、Origin、私有路径隔离及备用SSH连接的来源头处理；`npm run test:goat-mobile-public`与`goat_mobile_site_browser.mjs`使用真实公网及发布页面，不属于离线默认检查。启动、凭据处理与真机边界见[手机测试版](goat-mobile-test.md)。
+
+2026-11-27 手机测试更新：已弃用约15分钟轮换地址的localhost.run，改为tunnl会话通道与Site同源转发；当前私有页面双端开局和一致结算通过，默认83/83检查通过。自动化使用仅限Site的授权WebSocket桥接，真实手机与浏览器所有者会话握手待实测。启动和最长24小时限制见`docs/goat-mobile-test.md`。

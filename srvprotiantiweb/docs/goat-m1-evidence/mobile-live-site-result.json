@@ -1,6 +1,6 @@
 {
   "url": "https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site",
-  "room": "goat#1795745316280",
+  "room": "goat#1795746936026",
   "viewport": {
     "width": 390,
     "height": 844
@@ -13,5 +13,9 @@
   "bothPlayersJoined": true,
   "realCoreStarted": true,
   "matchingResult": true,
-  "realDeviceVerified": false
+  "realDeviceVerified": false,
+  "frontendRelay": true,
+  "authenticatedWebSocketBridgeForAutomation": true,
+  "browserHandshakeWithOwnerSessionVerified": false,
+  "checkedAt": "2026-11-27T02:36:00Z"
 }

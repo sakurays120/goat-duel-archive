@@ -7,7 +7,7 @@ export function goatMobileGateway({
   origins,
   connector = "cloudflare",
 }) {
-  if (!["cloudflare", "localhost-run"].includes(connector))
+  if (!["cloudflare", "localhost-run", "tunnl"].includes(connector))
     throw Error("Unknown mobile connector");
   for (const port of [gatewayPort, webSocketPort, resourcePort])
     if (!Number.isInteger(port) || port < 1024 || port > 65535)
@@ -54,8 +54,8 @@ export function goatMobileGateway({
     }
     location / { return 404; }`,
     );
-  if (connector === "localhost-run") {
-    // Only for the SSH connector with explicit proxy-header injection. The edge
+  if (connector !== "cloudflare") {
+    // Only for the SSH connector with edge proxy-header injection. The edge
     // appends its observed source to XFF; never trust caller-supplied CF headers.
     const forwardedMap = `map $http_x_forwarded_for $goat_mobile_source_ip {
     default "";

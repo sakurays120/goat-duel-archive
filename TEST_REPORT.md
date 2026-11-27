@@ -50,3 +50,14 @@
 [启动、限制与手机操作说明](srvprotiantiweb/docs/goat-mobile-test.md)、[原生发布结果](srvprotiantiweb/docs/goat-m1-evidence/mobile-site-publication.json)、[公网三局](srvprotiantiweb/docs/goat-m1-evidence/mobile-public-match-result.json)、[实际私有页面](srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site-result.json)、[82项检查](srvprotiantiweb/docs/goat-m1-evidence/mobile-final-unit.txt)。
 
 临时服务依赖Mac保持开机联网，免费连接地址可能轮换，不能作为永久生产实例。真机触控、软键盘、系统挂起及蜂窝切换仍待用户实测；三局流程用投降推进，不代表自然打完整场BO3。原始快照标签继续保持不变。
+
+## 手机连接修复与当前验证
+
+原localhost.run免费地址约15分钟轮换，已停用。tunnl直接浏览器访问会被服务商确认页拦截，故当前版本改为Site同源转发：静态资源仍托管于Site，仅固定的只读资源及WebSocket路径转发到临时对局通道；不转发访客Cookie、Site服务凭据或自选目标，拒绝跨站WS与重定向。
+
+- 当前部署为`appgdep_6b08ec445f4c8191ab7c6f493a0aa74a`，源码`5a872919b9193cf4d7c5539ef202fc397906968f`，同一所有者私有入口。
+- 当前转发版实际私有页面：390×844、双端入房、真实Core开局、投降后双方一致胜负，TLS校验开启，未使用固定发牌种子。
+- 私有Site自动化使用仅限同源的授权WebSocket桥接，二进制游戏帧不改动；浏览器所有者登录会话握手及真机仍待验证。旧三局测试证据已标记为旧通道历史回归，不当作新通道三局通过。
+- 新增转发凭据与输入检查、两种SSH网关来源检查后，默认83/83脚本通过；复现打包检查通过。
+
+免费对局通道最长单次24小时，Mac需保持开机联网，重新启动后需要更新并发布配置；它是本轮手机试玩环境，不是永久服务。

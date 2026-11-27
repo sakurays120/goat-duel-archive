@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 
@@ -36,6 +37,10 @@ try {
       process.env.PLAYWRIGHT_BROWSER_EXECUTABLE ||
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   });
+  const requireServer = createRequire(new URL("../../Nostalgia-duel-server/package.json", import.meta.url));
+  const AuthenticatedSocket = requireServer("ws");
+  const sockets = [];
+  browser.on("disconnected",()=>{for(const socket of sockets)socket.terminate();});
   const pages = [],
     errors = [];
   const room = `goat#${Date.now()}`;
@@ -63,6 +68,22 @@ try {
       } catch {
         await route.abort();
       }
+    });
+    // The real private Site requires service authorization on the WS handshake.
+    // Bridge binary frames without changing game packets; credentials stay on-site.
+    await context.routeWebSocket(origin.replace("https://", "wss://") + "/neos", (route) => {
+      const socket = new AuthenticatedSocket(route.url(), {
+        headers: { Origin: origin, "OAI-Sites-Authorization": `Bearer ${serviceToken}` },
+        followRedirects: false,
+      });
+      sockets.push(socket);
+      const pending=[];
+      route.onMessage((message)=>socket.readyState===1 ? socket.send(message) : pending.push(message));
+      socket.on("open",()=>{for(const message of pending)socket.send(message);pending.length=0;});
+      socket.on("message",(message,binary)=>route.send(binary?message:message.toString()));
+      socket.on("error",()=>{errors.push("Private Site WebSocket transport failed");void route.close();});
+      socket.on("close",()=>void route.close());
+      route.onClose(()=>socket.close());
     });
     await context.addInitScript(() => localStorage.setItem("language", "cn"));
     const page = await context.newPage();

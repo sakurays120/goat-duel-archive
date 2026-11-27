@@ -63,5 +63,6 @@
     "end phase"
   ],
   "fullB03Verified": false,
-  "productionVerified": false
+  "productionVerified": false,
+  "scope": "Historical direct localhost.run regression before URL rotation; current tunnl relay is validated separately in mobile-live-site-result.json"
 }

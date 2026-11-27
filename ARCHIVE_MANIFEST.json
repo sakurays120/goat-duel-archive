@@ -470,8 +470,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/PROJECT_STATUS.md",
-      "bytes": 12368,
-      "sha256": "e6fbc066f01b2a7e95ec5ea7fd7108bc045ed41dd2afca1de0abe4702bf88143"
+      "bytes": 12748,
+      "sha256": "3f33e1ef797fef8aeeb12c391ce67a710bc803412f6b637ef3722e070e74fd3e"
     },
     {
       "path": "srvprotiantiweb/docs/README.md",
@@ -595,8 +595,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-acceptance.md",
-      "bytes": 3157,
-      "sha256": "ebea0433f55fea6e27f5b49b8ee0586313b199c94fed86c706ac047387c690d5"
+      "bytes": 3537,
+      "sha256": "f86963c20b0e7206e97aa34a004d3322ef5308ba526000b62b884b4f21bf7cc7"
     },
     {
       "path": "srvprotiantiweb/docs/goat-local-development.md",
@@ -1240,8 +1240,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/testing.md",
-      "bytes": 12158,
-      "sha256": "1aadbe00c113e6e051f1702fbdf00cccef7ca73c026ddfea121956337973b152"
+      "bytes": 12538,
+      "sha256": "910fe974be37345afc008398e98ae3e3bfd5c29c5cc7b0713fb7f091f1b7ef21"
     },
     {
       "path": "srvprotiantiweb/docs/upstream-audit.md",
@@ -3170,8 +3170,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/unit-tests.json",
-      "bytes": 3677,
-      "sha256": "9ee9e8779cec74ef1cc79ab4060d832d2b314a0dc2372dc037af9ac889b0f6c1"
+      "bytes": 3719,
+      "sha256": "c8f07e664b7c60ff8aebeebe112031e41a555f11d25779756a10034baeb7a35b"
     },
     {
       "path": "srvprotiantiweb/scripts/waitroom_ui.mjs",
@@ -40105,8 +40105,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-mobile-test.md",
-      "bytes": 5543,
-      "sha256": "adbddf1794d78f97e5f67868399e40b74eac114daab03044c7ae708acf0ba3a7"
+      "bytes": 6233,
+      "sha256": "3115d3afdca6c4868979316d506ee17638810b952d13ca8de7db10a8558639f5"
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_server.cjs",
@@ -40115,8 +40115,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_site_browser.mjs",
-      "bytes": 5239,
-      "sha256": "6019f758d90ddbc5f95ba57eaa630667b3b0c9dcf0ad939a47211534042eb42a"
+      "bytes": 6554,
+      "sha256": "1dbd4e6d7b76d43d9c6d570fcdc0dac086de59fb7fa4dc2bd531ccccaedc939d"
     },
     {
       "path": "srvprotiantiweb/scripts/prepare_goat_mobile_test.mjs",
@@ -40125,53 +40125,68 @@
     },
     {
       "path": "srvprotiantiweb/scripts/start_goat_mobile_test.mjs",
-      "bytes": 6416,
-      "sha256": "acb4e87a8156cc7860079fe323ba9784d2cc254b560a8d510b7dada4a4bca0dc"
+      "bytes": 7207,
+      "sha256": "338de1a41d06fc4d104049390b0ddfbc135d0159aa1bacdb2834ec11e32ade26"
     },
     {
       "path": "srvprotiantiweb/scripts/support/goat_mobile_gateway.mjs",
-      "bytes": 2573,
-      "sha256": "c367983c6149f0e310c144e368fbccaee60613a4278fd387e98f09a72421e5eb"
+      "bytes": 2575,
+      "sha256": "0f23078b070a9722cbc06db037496415cb29eaaa9bfedc0035768ab84d316601"
     },
     {
       "path": "srvprotiantiweb/scripts/support/goat_mobile_tunnel.mjs",
-      "bytes": 2886,
-      "sha256": "9e5adabf03fd8a9884d2bcb15e2da0e60648f9b06daf9af8f6c70f32f1f17644"
+      "bytes": 3552,
+      "sha256": "2ad5e1b54709acf98899ea4aa75fe539c6381986bf76a3c214099cf5581aa7ec"
     },
     {
       "path": "srvprotiantiweb/scripts/test_goat_mobile_gateway.mjs",
-      "bytes": 5715,
-      "sha256": "09ea2f404e22ce407c71f65a4ff6fac8ee9eb61f6d12edd43b2892dbc1ad47e4"
+      "bytes": 5786,
+      "sha256": "a6db21e5e1a0507b91a83649eb1961ba33404901037a55ba421d711ef7773fd1"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-site-publication.json",
-      "bytes": 438,
-      "sha256": "0e1132b82c7b97c3283743dacc8ddafcc777b42af5b98468133d0332b650175e"
+      "bytes": 487,
+      "sha256": "ce5adbbb19848e55d3ce1057a8f2ae793de7879d0d70af482559a78a22cf3a2d"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-public-match-result.json",
-      "bytes": 1308,
-      "sha256": "d9b4e78f70f276ab7f1b0de3be8137be81374602c4506addf201251a4a21403e"
+      "bytes": 1462,
+      "sha256": "6d54df56cf8b75dd5554bd30b46b87fba658389642e3d48adbef80ee1b64ad3a"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site-result.json",
-      "bytes": 469,
-      "sha256": "f166f44a9a303428ee553bb433ba1ca5909c76078d4041087e6bad915542cce7"
+      "bytes": 639,
+      "sha256": "9a36e45eeb3966a805f22d35a3676830c9bdcedf81964bbcf601a26cdcafc8de"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site.png",
-      "bytes": 39152,
-      "sha256": "15792197be531af6dc87c9cfb6b87785b08582abbe7d3f1f75ca857015b16323"
+      "bytes": 371987,
+      "sha256": "32c33b48b124a707c501fe09630c55e3bad720049550935893a2828e556ca7cc"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-final-unit.txt",
-      "bytes": 3835,
-      "sha256": "a5d30357d1c48cb875bbfea3ead2045ba9958bc07dfdba5b2d44a3c4c2f85e67"
+      "bytes": 3882,
+      "sha256": "c9fc653fc8840669f7f7af907f1bd0814dfc464285631512d9ded0269a867b9e"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-gateway-check.txt",
-      "bytes": 271,
-      "sha256": "9fdf1657826a71c2252644c39634cf5c43b0d7461e84ae9ae6bbba1b85ac070f"
+      "bytes": 378,
+      "sha256": "e01b1f48295771ca520fc07712c97a42e66f19743dcbe1c83af2d43d1f56b0ad"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/support/goat_mobile_relay.mjs",
+      "bytes": 1805,
+      "sha256": "94463180786915dec005f6ee11fdaf7a2455e5cd5894d8b57b8e0eb3c8f71b4e"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/support/prepare_goat_mobile_site.mjs",
+      "bytes": 1900,
+      "sha256": "32deed8b4c03657841182da609321c1bc598bd62881f121ac482b6071466660d"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_mobile_relay.mjs",
+      "bytes": 1987,
+      "sha256": "27012ad422c6f66509a552893dd122ff8c0561c7185a0a1269c4dfb3f5093cac"
     }
   ],
   "baseSnapshotTag": "archive-2026-11-26",

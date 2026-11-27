@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import {
   cpSync,
+  readFileSync,
   mkdirSync,
   openSync,
   symlinkSync,
@@ -20,10 +21,11 @@ import {
   waitForTcp,
 } from "./tunnel_support.mjs";
 import { startMobileSshTunnel } from "./support/goat_mobile_tunnel.mjs";
+import { prepareGoatMobileSite } from "./support/prepare_goat_mobile_site.mjs";
 import { goatMobileGateway } from "./support/goat_mobile_gateway.mjs";
 
-const connector = process.env.GOAT_MOBILE_CONNECTOR || "cloudflare";
-assert.ok(["cloudflare", "localhost-run"].includes(connector));
+const connector = process.env.GOAT_MOBILE_CONNECTOR || "tunnl";
+assert.ok(["cloudflare", "localhost-run", "tunnl"].includes(connector));
 const origin = new URL(process.env.GOAT_MOBILE_FRONTEND_ORIGIN).origin;
 assert.ok(
   origin.startsWith("https://"),
@@ -121,9 +123,9 @@ try {
   console.log(
     "Isolated GOAT server ready on loopback; normal random shuffle, no account database or ranking.",
   );
-  const tunnel = await (connector === "localhost-run"
+  const tunnel = await (connector !== "cloudflare"
     ? startMobileSshTunnel
-    : startQuickTunnel)({ runtime, gatewayPort: 18400 });
+    : startQuickTunnel)({ runtime, gatewayPort: 18400, connector });
   children.push(tunnel.child);
   const publicOrigin = new URL(tunnel.url.replace("wss://", "https://")).origin;
   const response = await fetch(`${publicOrigin}/api/resources/version`, {
@@ -167,6 +169,8 @@ try {
   cpSync(resolve("dist-goat"), resolve(siteDirectory, "dist"), {
     recursive: true,
   });
+  if (connector === "tunnl")
+    await prepareGoatMobileSite({siteDirectory, origin, backendOrigin: publicOrigin});
   const state = {
     schemaVersion: 1,
     pid: process.pid,
@@ -183,6 +187,7 @@ try {
     ranking: false,
     persistence: false,
     deviceVerified: false,
+    frontendRelay: connector === "tunnl",
   };
   writeFileSync(
     resolve(runtime, "state.json"),
@@ -192,6 +197,17 @@ try {
     resolve(".audit-tmp/goat-mobile-test/current.json"),
     JSON.stringify(state, null, 2) + "\n",
   );
+  for (const child of [server, gateway, tunnel.child]) {
+    child.once("exit", () => {
+      if (stopping) return;
+      state.status = "offline";
+      const currentPath = resolve(".audit-tmp/goat-mobile-test/current.json");
+      if (JSON.parse(readFileSync(currentPath, "utf8")).pid === process.pid)
+        writeFileSync(currentPath, JSON.stringify(state, null, 2) + "\n");
+      console.error("Mobile test service stopped; restart and republish before use.");
+      void stop().then(() => process.exit(1));
+    });
+  }
   console.log(
     JSON.stringify({ status: "ready-for-frontend-publication", ...state }),
   );

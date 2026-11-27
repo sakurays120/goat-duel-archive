@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-11-27T04:05:26.378Z",
+  "scope": "Two fresh browser profiles: load app, join, guest goes first, both summon/place across two turns, then surrender. Not a complete naturally played duel.",
+  "measurement": "CDP encoded HTTP response bytes plus WebSocket payload bytes. Excludes TLS/TCP/IP/SSH overhead and HTTP request bytes. No request interception, browser cache initially empty; each side has its own cache.",
+  "localBackend": true,
+  "tlsTestCertificateAllowed": true,
+  "players": [
+    {
+      "player": 0,
+      "http": {
+        "siteBytes": 5656769,
+        "cardImageBytes": 490532,
+        "resourceApiBytes": 1260,
+        "otherBytes": 59705,
+        "requests": 62
+      },
+      "webSocket": {
+        "downloadPayloadBytes": 6453,
+        "uploadPayloadBytes": 463,
+        "receivedFrames": 179,
+        "sentFrames": 34
+      }
+    },
+    {
+      "player": 1,
+      "http": {
+        "siteBytes": 5656430,
+        "cardImageBytes": 471154,
+        "resourceApiBytes": 1260,
+        "otherBytes": 59676,
+        "requests": 62
+      },
+      "webSocket": {
+        "downloadPayloadBytes": 6450,
+        "uploadPayloadBytes": 450,
+        "receivedFrames": 177,
+        "sentFrames": 30
+      }
+    }
+  ],
+  "publicTunnelUnavailableAtMeasurement": true,
+  "configOverriddenToLoopbackForMeasurement": true,
+  "totals": {
+    "usersDownloadBytes": [
+      6214719,
+      6194970
+    ],
+    "serverWebSocketPayloadSentBytes": 12903,
+    "serverWebSocketPayloadReceivedBytes": 913
+  }
+}

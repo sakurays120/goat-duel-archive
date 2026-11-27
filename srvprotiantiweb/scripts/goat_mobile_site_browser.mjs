@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { chromium, webkit, expect } from "@playwright/test";
 
 // Service access is read from hidden stdin, never stored or forwarded off-site.
@@ -30,6 +30,16 @@ const testViewport = process.argv.includes("--wide-portrait")
   ? { width: 1226, height: 1430 }
   : { width: 390, height: 844 };
 const publicSite = process.argv.includes("--public-site");
+const measureTraffic = process.argv.includes("--measure-traffic");
+if (measureTraffic)
+  assert.ok(
+    publicSite &&
+      process.argv.includes("--native-ws") &&
+      !process.argv.includes("--webkit"),
+    "Traffic measurement requires a public native Chromium connection",
+  );
+const traffic = [];
+const localBackend = process.argv.includes("--local-backend");
 const origin = new URL(url).origin;
 assert.ok(origin.startsWith("https://") && (publicSite || serviceToken));
 const folder =
@@ -66,6 +76,7 @@ try {
   for (let i = 0; i < 2; i++) {
     const context = await browser.newContext({
       viewport: testViewport,
+      ...(localBackend ? { ignoreHTTPSErrors: true } : {}),
       isMobile: !process.argv.includes("--wide-portrait"),
       hasTouch: !process.argv.includes("--wide-portrait"),
       ...(process.argv.includes("--native-ws") && !publicSite
@@ -76,33 +87,44 @@ try {
           }
         : {}),
     });
-    if (process.argv.includes("--native-ws"))
+    if (!measureTraffic && process.argv.includes("--native-ws"))
       await context.route("**/*", async (route) => {
         const headers = { ...route.request().headers() };
         delete headers["oai-sites-authorization"];
         await route.continue({ headers });
       });
-    await context.route(`${origin}/**`, async (route) => {
-      assert.equal(new URL(route.request().url()).origin, origin);
-      try {
-        const response = await route.fetch({
-          maxRedirects: 0,
-          headers: {
-            ...route.request().headers(),
-            ...(!publicSite
-              ? { "OAI-Sites-Authorization": `Bearer ${serviceToken}` }
-              : {}),
-          },
-        });
-        if (response.status() >= 300 && response.status() < 400) {
+    if (!measureTraffic)
+      await context.route(`${origin}/**`, async (route) => {
+        assert.equal(new URL(route.request().url()).origin, origin);
+        try {
+          const response = await route.fetch({
+            maxRedirects: 0,
+            headers: {
+              ...route.request().headers(),
+              ...(!publicSite
+                ? { "OAI-Sites-Authorization": `Bearer ${serviceToken}` }
+                : {}),
+            },
+          });
+          if (response.status() >= 300 && response.status() < 400) {
+            await route.abort();
+            return;
+          }
+          await route.fulfill({ response });
+        } catch {
           await route.abort();
-          return;
         }
-        await route.fulfill({ response });
-      } catch {
-        await route.abort();
-      }
-    });
+      });
+    if (localBackend)
+      await context.route(origin + "/goat-config.json", async (route) => {
+        const config = JSON.parse(
+          readFileSync("dist-goat/goat-config.json", "utf8"),
+        );
+        config.instances[0].webSocketUrl = "wss://127.0.0.1:14402/neos";
+        config.instances[0].resourceVersionUrl =
+          "https://127.0.0.1:14402/api/resources/version";
+        await route.fulfill({ json: config });
+      });
     // The real private Site requires service authorization on the WS handshake.
     // Bridge binary frames without changing game packets; credentials stay on-site.
     if (!process.argv.includes("--native-ws"))
@@ -140,6 +162,68 @@ try {
       );
     await context.addInitScript(() => localStorage.setItem("language", "cn"));
     const page = await context.newPage();
+    if (measureTraffic) {
+      const summary = {
+        player: i,
+        http: {
+          siteBytes: 0,
+          cardImageBytes: 0,
+          resourceApiBytes: 0,
+          otherBytes: 0,
+          requests: 0,
+        },
+        webSocket: {
+          downloadPayloadBytes: 0,
+          uploadPayloadBytes: 0,
+          receivedFrames: 0,
+          sentFrames: 0,
+        },
+      };
+      traffic.push(summary);
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Network.enable");
+      const requests = new Map();
+      cdp.on("Network.responseReceived", (e) => {
+        const u = new URL(e.response.url);
+        const bucket =
+          u.pathname === "/api/resources/version"
+            ? "resourceApiBytes"
+            : u.origin === origin
+            ? "siteBytes"
+            : e.type === "Image" ||
+              /\/images\//.test(u.pathname) ||
+              /\.jpg$/.test(u.pathname)
+            ? "cardImageBytes"
+            : "otherBytes";
+        requests.set(e.requestId, bucket);
+      });
+      cdp.on("Network.loadingFinished", (e) => {
+        const key = requests.get(e.requestId);
+        if (key) {
+          summary.http[key] += e.encodedDataLength;
+          summary.http.requests++;
+          requests.delete(e.requestId);
+        }
+      });
+      for (const [event, key, count] of [
+        [
+          "Network.webSocketFrameReceived",
+          "downloadPayloadBytes",
+          "receivedFrames",
+        ],
+        ["Network.webSocketFrameSent", "uploadPayloadBytes", "sentFrames"],
+      ])
+        cdp.on(event, (e) => {
+          const f = e.response;
+          const bytes = Buffer.byteLength(
+            f.payloadData,
+            f.opcode === 2 ? "base64" : "utf8",
+          );
+          summary.webSocket[key] += bytes;
+          summary.webSocket[count]++;
+        });
+    }
+
     page.on("pageerror", (error) => errors.push(error.message));
     pages.push(page);
     const response = await page.goto(url, { waitUntil: "domcontentloaded" });
@@ -252,6 +336,7 @@ try {
         url,
         room,
         viewport: testViewport,
+        ...(localBackend ? { ignoreHTTPSErrors: true } : {}),
         browserVersion: browser.version(),
         tlsVerificationEnabled: true,
         privateSiteServiceAccess: !publicSite,
@@ -266,12 +351,30 @@ try {
         endPhaseAndTurnHandoff: true,
         guestGoesFirst: process.argv.includes("--guest-first"),
         nativeBrowserWebSocket: process.argv.includes("--native-ws"),
+        localBackendOverride: localBackend,
         realDeviceVerified: false,
       },
       null,
       2,
     ) + "\n",
   );
+  if (measureTraffic) {
+    const result = {
+      checkedAt: new Date().toISOString(),
+      scope:
+        "Two fresh browser profiles: load app, join, guest goes first, both summon/place across two turns, then surrender. Not a complete naturally played duel.",
+      measurement:
+        "CDP encoded HTTP response bytes plus WebSocket payload bytes. Excludes TLS/TCP/IP/SSH overhead and HTTP request bytes. No request interception, browser cache initially empty; each side has its own cache.",
+      localBackend,
+      tlsTestCertificateAllowed: localBackend,
+      players: traffic,
+    };
+    writeFileSync(
+      folder + "/traffic.json",
+      JSON.stringify(result, null, 2) + "\n",
+    );
+    console.log("Traffic totals", JSON.stringify(result.players));
+  }
   console.log(
     "PASS published Site: real resources, two touch players, GOAT MR1/8000LP, real Core start and matching results; TLS validation enabled",
   );

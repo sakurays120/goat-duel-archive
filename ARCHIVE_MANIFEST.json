@@ -40105,8 +40105,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-mobile-test.md",
-      "bytes": 8560,
-      "sha256": "fd2dd143576d098b65409316254f88a72c6d25b487cb109ead07a917a9150e45"
+      "bytes": 10076,
+      "sha256": "c7693ae4d2668400c5eec90823067fd5d6f24a91421c3fdc9309fae3556e326f"
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_server.cjs",
@@ -40115,8 +40115,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_site_browser.mjs",
-      "bytes": 11208,
-      "sha256": "8e74001a3cb07cd3e2a390fc38163eaa50da1fa03ea1334616ebec5546553bed"
+      "bytes": 14905,
+      "sha256": "06237703b8d21787367a965d5cc472a835b7edcb23035803ec8fc728301bb261"
     },
     {
       "path": "srvprotiantiweb/scripts/prepare_goat_mobile_test.mjs",
@@ -40202,6 +40202,16 @@
       "path": "srvprotiantiweb/docs/goat-m1-evidence/action-menu-webkit-result.json",
       "bytes": 724,
       "sha256": "9e949fec38333af09605468a194c1ccfa8676bb20785d10af00b009abb50a12c"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/measure_goat_traffic.mjs",
+      "bytes": 4289,
+      "sha256": "2daa6a85093ba2c9d1e72a1ab1ea0d6bb835139e9c57e943106f462c84771d23"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/traffic-two-turn.json",
+      "bytes": 1522,
+      "sha256": "fb183fbfde55ff7d49420ee6735730946d325de1abdea80bdebbf51bd858fe1e"
     }
   ],
   "baseSnapshotTag": "archive-2026-11-26",

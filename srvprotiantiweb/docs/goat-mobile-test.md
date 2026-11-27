@@ -67,3 +67,11 @@ GOAT_MOBILE_FRONTEND_ORIGIN=https://goat-phone-test-sakurays120.vinouslark5.chat
 更新页面时请双方先结束本轮测试，关闭旧页面并重开，用新的房间号联机；刷新不能仅凭昵称恢复原玩家席位。服务端无需重启。
 
 本次修复发布后，公开入口的1226×1430 Chromium鼠标及390×844 WebKit触屏回归通过：非房主先手，双方实际召唤与放置，结束阶段／回合交接，一致胜负；均使用浏览器原生WebSocket且不携带服务授权凭据。WebKit模拟不代替真实iPhone。证据见`goat-m1-evidence/action-menu-wide-result.json`及`action-menu-webkit-result.json`。类型检查与GOAT构建通过。
+
+## 流量测量
+
+可在手机测试服务已停止、17706／14002／17922／14000／14402端口空闲时运行`node scripts/measure_goat_traffic.mjs`。它用同一独立服务端构建启动临时回环实例，保留正常随机发牌，不重建或发布Site，不使用固定种子；测试后清理自己的进程。网页和卡图从真实Site/CDN获取，仅在测试浏览器中替换运行配置至回环TLS实例。测试证书仅在该浏览器环境允许。
+
+本次公网临时通道离线，故对局消息来自同版本隔离服务。两名玩家各使用全新浏览器环境，入房、非房主先手、双方各召唤／放置一次、结束阶段与回合交接后投降。不是完整自然长局或BO3流量基准。CDP统计已完成HTTP响应的encodedDataLength和WebSocket载荷长度，不存帧内容、不含TLS/TCP/IP/SSH开销及HTTP请求头。配置替换响应不是实际网络下载，约少计一个小JSON；未完成／中止请求可能不计入。
+
+用户各下载6,214,719与6,194,970字节，约6.2MB/人（十进制）。其中本站资源约5.66MB/人、卡图约0.48MB/人；双方WebSocket下发合计12,903字节、上传合计913字节。网页和卡图由Sites／图片CDN承担，不经过对局服务。长局取决于回合操作、重连和新增未缓存图片；20张新中文卡图按既有代表样本65KiB估算约1.3MB。不能将本次13KB协议下发量视为所有完整一局的固定值。原始汇总见`goat-m1-evidence/traffic-two-turn.json`。

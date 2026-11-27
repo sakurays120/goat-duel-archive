@@ -100,6 +100,10 @@ try {
     await context.addInitScript(
       ({ deck }) => {
         localStorage.setItem("language", "cn");
+        localStorage.setItem(
+          "__neo_setting_config__",
+          JSON.stringify({ autoPlace: false }),
+        );
         window.__goatSent = [];
         const send = WebSocket.prototype.send;
         WebSocket.prototype.send = function (data) {
@@ -388,15 +392,18 @@ try {
     await a.getByTestId("duel-history").tap();
     await expect(a.getByTestId("duel-history-content")).toBeVisible();
     await a.getByTestId("duel-history-panel-close").tap();
+    await a.getByTestId("duel-more").tap();
     await a.getByTestId("duel-settings").tap();
     await expect(a.getByTestId("settings-close")).toBeVisible();
     await a.getByTestId("settings-close").tap();
+    await a.getByTestId("duel-more").tap();
     await a.getByTestId("duel-chat").tap();
     const message = "本地测试：选卡期间聊天";
     await a.getByTestId("duel-chat-input").fill(message);
     await a.getByTestId("duel-chat-send").tap();
     await expect(a.getByTestId("duel-chat-input")).toHaveValue("");
     await a.getByTestId("duel-chat-panel-close").tap();
+    await b.getByTestId("duel-more").tap();
     await b.getByTestId("duel-chat").tap();
     await expect(b.getByTestId("duel-chat-panel")).toContainText(message);
     await b.getByTestId("duel-chat-panel-close").tap();
@@ -417,6 +424,7 @@ try {
       .locator(".ant-modal:visible")
       .filter({ has: a.getByTestId("duel-select-cards-modal") });
     await dialog.locator(".ant-modal-close").tap();
+    await a.getByTestId("duel-more").tap();
     await a.getByTestId("duel-chat").tap();
     const input = a.getByTestId("duel-chat-input");
     await input.fill("键盘测试草稿\n".repeat(8));
@@ -495,6 +503,7 @@ try {
     await a.setViewportSize(portraitSize);
     await expect(input).toHaveValue("键盘测试草稿\n".repeat(8));
     await a.getByTestId("duel-chat-panel-close").tap();
+    await a.getByTestId("duel-more").tap();
     await a.getByTestId("duel-chat").tap();
     await expect(input).toHaveValue("键盘测试草稿\n".repeat(8));
     await a.getByTestId("duel-chat-panel-close").tap();
@@ -654,7 +663,7 @@ try {
       "toolbar sits between both monster rows without blocking cards",
     );
     await expect(a.getByTestId("duel-hand-count")).toHaveCount(2);
-    await expect(a.getByTestId("goat-phase-badge")).toBeVisible();
+    await expect(a.getByTestId("duel-phase-select")).toBeVisible();
     const hands = a.locator(
       '[data-testid="duel-card"][data-card-zone="HAND"]:not([data-card-code="0"])',
     );

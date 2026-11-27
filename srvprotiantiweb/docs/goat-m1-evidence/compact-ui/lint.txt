@@ -1,0 +1,9 @@
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Duel/Message/ActionHistory/index.tsx
+  152:47  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+/Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/src/ui/Duel/PlayMat/Menu/index.tsx
+  378:21  warning  Better to just use proxy state  valtio/state-snapshot-rule
+
+✖ 2 problems (0 errors, 2 warnings)
+

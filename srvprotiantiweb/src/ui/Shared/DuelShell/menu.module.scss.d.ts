@@ -1,4 +1,8 @@
 declare const classNames: {
+  readonly goatCompact: "goatCompact";
+  readonly phaseCircle: "phaseCircle";
+  readonly turnStatus: "turnStatus";
+
   readonly "menu-container": "menu-container";
   readonly "observer-wait": "observer-wait";
   readonly "ant-dropdown-menu-item": "ant-dropdown-menu-item";

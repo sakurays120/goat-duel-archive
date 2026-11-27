@@ -1,13 +1,18 @@
-import { CloseOutlined } from "@ant-design/icons";
+import {
+  CloseOutlined,
+  ExpandOutlined,
+  ShrinkOutlined,
+} from "@ant-design/icons";
 import { Button, Drawer } from "antd";
 import classNames from "classnames";
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import { useSnapshot } from "valtio";
 
 import { useMediaQuery, useMobileInterface } from "@/hook";
 import { settingStore } from "@/stores/settingStore";
 import { useI18N } from "@/ui/I18N";
 import { mobileMessages } from "@/variant/mobileMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import styles from "./index.module.scss";
 
@@ -50,6 +55,7 @@ export function DuelPanel({
   /** Chat stays inside the visible area above a touch keyboard. */
   fitViewport?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const mobile = useMobileInterface();
   const { controlPanelSide } = useSnapshot(settingStore);
   const sidebar = useContext(DuelSidebarContext);
@@ -62,6 +68,7 @@ export function DuelPanel({
     !sidebar &&
     !followControlSide &&
     (placement === "bottom" || (mobile && portrait));
+  const sheet = isGoatEnvironment && bottom;
   return (
     <Drawer
       open={open}
@@ -80,6 +87,10 @@ export function DuelPanel({
       height={
         fitViewport && mobile
           ? "100%"
+          : sheet
+          ? expanded
+            ? "calc(var(--neos-adaptive-height, 100dvh) * 0.88)"
+            : "calc(var(--neos-adaptive-height, 100dvh) * 0.5)"
           : bottom
           ? compact && mobile
             ? "min(calc(var(--neos-adaptive-height, 100dvh) * 0.34), 300px)"
@@ -93,7 +104,9 @@ export function DuelPanel({
           ? `min(${compact ? 280 : 340}px, 100vw)`
           : desktopWidth
       }
-      mask={!sidebar && mobile && !compact}
+      mask={!sidebar && mobile && (!compact || sheet)}
+      maskStyle={sheet ? { background: "#0004" } : undefined}
+      contentWrapperStyle={sheet ? { transition: "none" } : undefined}
       rootStyle={
         fitViewport && mobile
           ? {
@@ -102,6 +115,14 @@ export function DuelPanel({
               left: 0,
               right: 0,
               width: "auto",
+              height: "var(--neos-adaptive-height, 100dvh)",
+            }
+          : sheet
+          ? {
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0,
               height: "var(--neos-adaptive-height, 100dvh)",
             }
           : sidebar
@@ -145,9 +166,19 @@ export function DuelPanel({
       }
       extra={
         closeControl === "button" ? (
-          <Button data-testid={`${testId}-close`} onClick={onClose}>
-            {mobileMessages(language).close}
-          </Button>
+          <>
+            {sheet && (
+              <Button
+                aria-label={expanded ? "收起面板" : "展开面板"}
+                data-testid={`${testId}-expand`}
+                icon={expanded ? <ShrinkOutlined /> : <ExpandOutlined />}
+                onClick={() => setExpanded(!expanded)}
+              />
+            )}
+            <Button data-testid={`${testId}-close`} onClick={onClose}>
+              {mobileMessages(language).close}
+            </Button>
+          </>
         ) : undefined
       }
     >

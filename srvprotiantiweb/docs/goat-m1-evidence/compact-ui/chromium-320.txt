@@ -1,0 +1,8 @@
+CSS probe 200 text/css; charset=utf-8
+PASS real administrator gateway: resource pins, gzip HTTP byte identity, forbidden routes/query/origin
+Ready for Site QA JSON on stdin (input is hidden).
+PASS four centered controls, explicit card details, two-column pile and expandable bottom panels
+PASS actual summon and place selection
+PASS phase end, turn handoff and second player's summon/place
+Traffic totals [{"player":0,"http":{"siteBytes":2579901,"cardImageBytes":489862,"resourceApiBytes":1264,"otherBytes":10274,"requests":61},"webSocket":{"downloadPayloadBytes":6439,"uploadPayloadBytes":460,"receivedFrames":177,"sentFrames":33}},{"player":1,"http":{"siteBytes":2579901,"cardImageBytes":481227,"resourceApiBytes":1264,"otherBytes":10332,"requests":61},"webSocket":{"downloadPayloadBytes":6436,"uploadPayloadBytes":447,"receivedFrames":175,"sentFrames":29}}]
+PASS Site scenario: resources, both players summon/place, turn handoff and matching results (TLS scope is recorded in result.json)

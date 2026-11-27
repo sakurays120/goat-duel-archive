@@ -1,12 +1,14 @@
 import { Button, Modal, Space, Typography } from "antd";
 import { proxy, useSnapshot } from "valtio";
 
+import { type ygopro } from "@/api";
 import { sendSelectBattleCmdResponse, sendSelectIdleCmdResponse } from "@/api";
 import { type Container } from "@/container";
 import {
   type ActionLease,
   claimActionRequest,
 } from "@/service/duel/actionRequest";
+import { setPlacementIntent } from "@/service/duel/autoPlace";
 import { settingStore } from "@/stores/settingStore";
 import { useI18N } from "@/ui/I18N";
 import { duelInteractionMessages } from "@/variant/duelInteraction";
@@ -76,6 +78,7 @@ function confirmAction(label: string, signal: AbortSignal) {
 }
 
 export interface ActiveAction {
+  placeZone?: ygopro.CardZone;
   response: number;
   responseSource?: "idle" | "battle";
   label: string;
@@ -103,6 +106,7 @@ export async function runActiveAction(
     )
       return false;
     return lease.submit(() => {
+      setPlacementIntent(container, action.placeZone);
       if (action.responseSource === "battle")
         sendSelectBattleCmdResponse(container.conn, action.response);
       else sendSelectIdleCmdResponse(container.conn, action.response);

@@ -238,6 +238,7 @@ export const Card: React.FC<{
 
   // 是否禁用下拉菜单
   const [dropdownMenuDisabled, setDropdownMenuDisabled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // 发动效果
   // 1. 下拉菜单里面选择[召唤 / 特殊召唤 /.../效果发动]
@@ -254,7 +255,7 @@ export const Card: React.FC<{
       });
     });
 
-    if (!map.size) {
+    if (!map.size && !(isGoatEnvironment && !isField)) {
       setDropdownMenuDisabled(true);
       return false;
     } else {
@@ -314,6 +315,15 @@ export const Card: React.FC<{
             }
             if (!selected) return;
             return {
+              placeZone: [
+                InteractType.SUMMON,
+                InteractType.SP_SUMMON,
+                InteractType.MSET,
+              ].includes(action)
+                ? MZONE
+                : action === InteractType.SSET
+                ? SZONE
+                : undefined,
               response: selected.response,
               responseSource: selected.responseSource,
               label: `${interactTypeToString(action)} · ${
@@ -392,6 +402,11 @@ export const Card: React.FC<{
           }
           if (!effect) return;
           return {
+            placeZone:
+              card.location.zone === HAND &&
+              ((card.meta.data.type ?? 0) & 6) !== 0
+                ? SZONE
+                : undefined,
             response: effect.response,
             responseSource: effect.responseSource,
             label: `${interactTypeToString(InteractType.ACTIVATE)} · ${
@@ -427,6 +442,7 @@ export const Card: React.FC<{
                 ? [
                     {
                       key: "details",
+                      "data-testid": "duel-card-details-entry",
                       label: words.details,
                       onClick: (
                         event: Parameters<NonNullable<MenuProps["onClick"]>>[0],
@@ -458,7 +474,7 @@ export const Card: React.FC<{
         return;
       }
       const hasActions = handleDropdownMenu([card], false);
-      if (!hasActions || !actionFirst) {
+      if (!actionFirst || (!hasActions && !isGoatEnvironment)) {
         if (overlayCount && !card.location.is_overlay) {
           displayCardListModal({ isZone: false, monster: card });
         } else displayCardModal(card);
@@ -634,6 +650,7 @@ export const Card: React.FC<{
       <div className={styles.shadow} />
       <Dropdown
         menu={dropdownMenu}
+        onOpenChange={setMenuOpen}
         placement="top"
         overlayClassName={classnames(styles.dropdown, {
           [styles["dropdown-disabled"]]: dropdownMenuDisabled,
@@ -645,6 +662,11 @@ export const Card: React.FC<{
           data-testid="duel-card-trigger"
           data-card-info-id={
             !location.is_overlay && fieldSpot ? snap.uuid : undefined
+          }
+          style={
+            isGoatEnvironment && menuOpen
+              ? { outline: "3px solid #87deef", outlineOffset: 2 }
+              : undefined
           }
           title={counterDescription(snap.counters) || undefined}
           className={classnames(styles["img-wrap"], {

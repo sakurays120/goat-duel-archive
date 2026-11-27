@@ -1,29 +1,54 @@
-# GOAT 网页决斗开发存档
+# GOAT 网页决斗平台
 
-原始工作目录快照保存在 `archive-2026-11-26` 标签，包含当时未提交的开发改动；`main` 另包含后续测试环境修复及报告。它是私有源码存档，没有配置自动部署。
+在电脑和手机浏览器中进行 GOAT 2005.04 对战。客户端与配套裁定服务器一起交付，可由管理员在自己的 Linux 云服务器构建运行，不依赖开发电脑或临时隧道。
 
-- `srvprotiantiweb/`：网页客户端、GOAT固定资源、测试脚本和已有验收记录。
-- `Nostalgia-duel-server/`：配套服务器源码及固定规则资源，保留快照时已有的开发改动。
-- `ARCHIVE_MANIFEST.json`：原仓库基线、工作区改动清单及每个文件的SHA256。
+## 界面预览
 
-未包含原仓库Git历史、node_modules、编译输出、本机私有配置、密码、证书和临时测试目录。各组件的许可证保留在各自目录内。
+以下为本地真实双浏览器测试截图，玩家名称是测试数据。
 
-## 开发与测试
+<p><img src="srvprotiantiweb/docs/goat-m1-evidence/compact-ui/webkit-390.png" width="300" alt="390px 手机界面：阶段、Auto、日志和更多"><img src="srvprotiantiweb/docs/goat-m1-evidence/compact-ui/chromium-320.png" width="246" alt="320px 小屏界面"></p>
 
-客户端步骤见 [本地开发说明](srvprotiantiweb/docs/goat-local-development.md)，验收边界见 [验收清单](srvprotiantiweb/docs/goat-acceptance.md)。先在各组件目录安装锁定依赖；运行GOAT浏览器测试还需要构建服务器、启动隔离测试实例及准备本机测试证书。不得将本地回环地址当成公网服务地址。
+## 当前功能
 
-当前实现包括固定GOAT资源校验、大手牌与中央操作栏、排序、连锁、战斗、三局换备、原页面断线恢复和观战。多语言提示暂缓；尚未做GOAT真机或生产验收。刷新后仅凭昵称不能恢复玩家席位。三局流程测试使用投降推进，自然战斗胜负为独立单局验证。
+- GOAT 固定卡池与禁限表校验，TCG／MR1／8000 LP，建房约战、三局两胜、换备和观战。
+- 手机竖屏大手牌，中央阶段／Auto／日志／更多四个入口，点卡后按需查看详情。
+- 默认自动选择合法放置位置，可在设置关闭；连锁、对象、祭品及表示形式继续由玩家决定。
+- 底部卡片列表、对战日志及同一页面断线恢复。
+- 外置服务器配置，预压缩卡库与网页资源。卡图由浏览器直接请求外部 CDN。
 
-此存档不会修改或推送原项目的发布分支。后续测试记录另存于本仓库根目录。
+录像、天梯、离线练习暂不开放；多语言提示暂缓。刷新不能仅凭昵称恢复席位；服务重启会结束内存中的对局。
 
-本次存档完成后的新一轮结果见 [测试报告](TEST_REPORT.md)。固定源码快照保留在标签 `archive-2026-11-26`。
+## 一键安装
 
-手机验收入口：[GOAT 手机测试版](https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site)，操作和临时服务限制见[手机测试说明](srvprotiantiweb/docs/goat-mobile-test.md)。
+**前提：Linux 服务器已安装 Docker Engine 和 Docker Compose v2；域名 DNS 指向服务器。** Docker 安装入口：[官方安装说明](https://docs.docker.com/engine/install/)。管理员需要具备运行 Docker 的权限。首次构建会下载镜像和依赖。
 
-## 管理员独立部署交接
+将整个交付 ZIP 解压，或克隆此私有仓库（账号需有访问权限），进入项目根目录运行下面一条命令；把域名改为自己的真实域名：
 
-当前交付为管理员自行构建运行的GOAT平台候选，不再依赖开发Mac或免费隧道。直接从仓库根目录按[管理员说明](deployment/goat-admin/README.md)设置实际HTTPS域名，选择独立证书或现有反代模式构建；无需先运行打包脚本。`SHA256SUMS`核对交付文件，`GOAT_RELEASE_TAG`区分本次镜像版本。
+```bash
+bash deployment/goat-admin/install.sh https://goat.your-domain.com
+```
 
-本地88/88检查、类型与构建、原生Caddy和Chromium／WebKit双端召唤、放置及回合交接通过；网页构建预压缩、GOAT首屏不再依赖外部字体站。Docker Engine在本机不可用，目标Linux镜像首次构建、真实域名证书及云端／真机验收仍需管理员完成。临时演示通道已离线，不把旧站点当作常驻入口。
+脚本核对交付文件、生成私有 `.env`、构建并启动服务、等待容器健康，然后检查实际 HTTPS／WSS 与固定资源。独立模式由 Caddy 自动申请和续期证书，需要 80/TCP、443/TCP（可选 443/UDP）可达且端口未被其他服务占用；不要开放内部对战或管理端口。
 
-可重新生成便于转交的ZIP：进入`srvprotiantiweb`安装锁定依赖后运行`npm run package:goat-admin`，详见[交接与边界](srvprotiantiweb/docs/goat-admin-handoff.md)。打包不会包含操作者的`.env`、私钥或未列入源清单的运行数据。
+如果管理员已有 HTTPS 反向代理，则使用：
+
+```bash
+bash deployment/goat-admin/install.sh https://goat.your-domain.com proxy
+```
+
+反代模式还需管理员把域名反代到宿主 `127.0.0.1:18080`，允许 WebSocket，并按实际网络配置可信代理来源；在反代配置完成前，脚本最后的公网检查可能失败。容器内反代的地址不同，详见[完整安装与运维说明](deployment/goat-admin/README.md)。
+
+已有 `.env` 时脚本会退出，避免覆盖现有配置或误重启对局。更新、停止、日志、回滚和手动安装均见[管理员说明](deployment/goat-admin/README.md)。不要上传 `.env`、证书、玩家数据或原始日志。
+
+## 验收状态
+
+89/89 逻辑测试、构建和类型检查通过；本地 Chromium 320×568 与 WebKit 390×844 经真实 Core 验证双端操作、自动／手动选位及回合交接。已有单局自然战斗结算、三局换备与恢复测试。
+
+**这是待部署验收的开发候选。** 本机没有 Docker Engine，尚未完成 Linux 镜像实际构建、云主机证书签发、生产验收或 iPhone／Android 真机验收。一键脚本的流程测试不等于真实云部署成功。
+
+## 开发与归档
+
+- [本地开发](srvprotiantiweb/docs/goat-local-development.md) · [验收清单](srvprotiantiweb/docs/goat-acceptance.md) · [本次 UI 验收](srvprotiantiweb/docs/goat-compact-ui.md)
+- `srvprotiantiweb/` 为客户端，`Nostalgia-duel-server/` 为配套服务和固定资源；许可证保留在各组件目录。
+- `ARCHIVE_MANIFEST.json` 记录源码 SHA256；`SHA256SUMS` 用于完整性交叉检查。
+- 初始存档标签 `archive-2026-11-26` 保留；本仓库没有自动部署。旧临时手机演示服务已离线。

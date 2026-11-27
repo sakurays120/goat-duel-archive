@@ -94,7 +94,13 @@ try {
       hasTouch: portrait,
       isMobile: portrait,
     });
-    await context.addInitScript(() => localStorage.setItem("language", "cn"));
+    await context.addInitScript(() => {
+      localStorage.setItem("language", "cn");
+      localStorage.setItem(
+        "__neo_setting_config__",
+        JSON.stringify({ autoPlace: false }),
+      );
+    });
     await context.addInitScript(() => {
       const send = WebSocket.prototype.send;
       WebSocket.prototype.send = function (data) {
@@ -270,11 +276,12 @@ try {
   for (let game = 1; game <= 3; game++) {
     if (portrait)
       for (const page of [first, second])
-        await expect(page.getByTestId("goat-phase-badge")).toContainText(
+        await expect(page.getByTestId("duel-phase-select")).toContainText(
           `G${game}`,
         );
     const loser = game === 2 ? second : first,
       winner = loser === first ? second : first;
+    if (portrait) await loser.getByTestId("duel-more")[inputMethod]();
     await loser.getByTestId("duel-surrender")[inputMethod]();
     await loser.getByTestId("duel-surrender-confirm")[inputMethod]();
     await expect(loser.getByTestId("duel-end-modal")).toHaveAttribute(
@@ -349,7 +356,9 @@ try {
       }
       await loser.getByTestId("side-tp-first")[inputMethod]();
       for (const page of [first, second])
-        await expect(page.getByTestId("duel-surrender")).toBeVisible({
+        await expect(
+          page.getByTestId(portrait ? "duel-more" : "duel-surrender"),
+        ).toBeVisible({
           timeout: 30000,
         });
     }

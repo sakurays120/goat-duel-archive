@@ -2,8 +2,10 @@ import {
   ArrowRightOutlined,
   CheckOutlined,
   CloseCircleFilled,
+  DownOutlined,
   FileSearchOutlined,
   MessageFilled,
+  MoreOutlined,
   PauseCircleFilled,
   PlayCircleFilled,
   RetweetOutlined,
@@ -17,6 +19,7 @@ import {
   Dropdown,
   type DropdownProps,
   type MenuProps,
+  Modal,
   Space,
   theme,
   Tooltip,
@@ -64,6 +67,7 @@ import { useTranslation } from "react-i18next";
 import { getUIContainer } from "@/container/compat";
 import { useMediaQuery, useMobileInterface } from "@/hook";
 import { MenuFrame } from "@/ui/Shared/DuelShell/MenuFrame";
+import { matchGame } from "@/variant/matchGame";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { displayActionHistory, runActiveAction } from "../../Message";
@@ -295,6 +299,8 @@ export const duelPhaseLabel = (
   "";
 
 export const Menu = ({ docked = false }: { docked?: boolean }) => {
+  const game = useSnapshot(matchGame);
+  const { turnCount } = useSnapshot(matStore);
   const mobile = useMobileInterface();
   const portrait = useMediaQuery(
     "(orientation: portrait) and (max-width: 1024px)",
@@ -446,6 +452,138 @@ export const Menu = ({ docked = false }: { docked?: boolean }) => {
       onClick: shuffleHand,
     };
     phaseSwitchItems.push(shuffleItem);
+  }
+
+  if (isGoatEnvironment && !docked) {
+    const legalPhases = phaseSwitchItems.filter(
+      (item) => item && !("disabled" in item && item.disabled),
+    );
+    const moreItems = [
+      {
+        key: "chat",
+        "data-testid": "duel-chat",
+        label: text.chat,
+        icon: <MessageFilled />,
+        onClick: openChatBox,
+      },
+      {
+        key: "settings",
+        "data-testid": "duel-settings",
+        label: text.settings,
+        icon: <SettingOutlined />,
+        onClick: () => openSettingPanel({}),
+      },
+      observing
+        ? {
+            key: "leave",
+            label: text.leaveSpectating,
+            onClick: () => navigate("/match"),
+          }
+        : {
+            key: "surrender",
+            "data-testid": "duel-surrender",
+            label: i18n("DoYouSurrunder"),
+            danger: true,
+            onClick: () =>
+              Modal.confirm({
+                title: i18n("DoYouSurrunder"),
+                okText: i18n("Confirm"),
+                cancelText: i18n("Cancel"),
+                okButtonProps: {
+                  danger: true,
+                  "data-testid": "duel-surrender-confirm",
+                } as React.ComponentProps<typeof Button>,
+                onOk: () => sendSurrender(container.conn),
+              }),
+          },
+    ];
+    return (
+      <div
+        className={styles.goatCompact}
+        role="toolbar"
+        aria-label={text.settings}
+        data-testid="duel-menu"
+      >
+        <div className={styles.turnStatus} role="status">
+          {observing ? "观战中" : ownTurn ? "你的回合" : "等待对手"}
+        </div>
+        <DropdownWithTitle
+          menu={{ items: legalPhases }}
+          disabled={globalDisable || !legalPhases.length}
+        >
+          <Button
+            className={styles.phaseCircle}
+            disabled={globalDisable || !legalPhases.length}
+            data-testid="duel-phase-select"
+            data-current-phase={phaseTestId(currentPhase)}
+            aria-label={duelPhaseLabel(language, currentPhase, battleTiming)}
+          >
+            <small>
+              G{game.number} · T{turnCount}
+            </small>
+            <strong>
+              {onlinePhaseKey(currentPhase)?.toUpperCase() ?? "—"}
+            </strong>
+            <DownOutlined />
+          </Button>
+        </DropdownWithTitle>
+        {observing ? (
+          <Button
+            data-testid="duel-switch-view"
+            aria-label={text.switchView}
+            onClick={() => {
+              const view = observerView === 0 ? 1 : 0;
+              matStore.observerView = view;
+              roomStore.observerSeat = seatOfView(
+                view,
+                matStore.observerSwapped,
+              );
+            }}
+          >
+            <SwapOutlined />
+          </Button>
+        ) : (
+          <DropdownWithTitle menu={{ items: chainSettingItems }}>
+            <Button
+              data-testid="duel-chain-setting"
+              data-chain-setting={chainSettingTestIds[chainSetting]}
+              aria-label={
+                chainSettingTexts.find(([key]) => key === chainSetting)?.[1]
+              }
+            >
+              {chainSetting === ChainSetting.CHAIN_SMART
+                ? "Auto"
+                : chainSetting === ChainSetting.CHAIN_ALL
+                ? "On"
+                : "Off"}
+            </Button>
+          </DropdownWithTitle>
+        )}
+        <Button
+          data-testid="duel-history"
+          aria-label={text.history}
+          icon={<FileSearchOutlined />}
+          onClick={displayActionHistory}
+        >
+          日志
+        </Button>
+        <DropdownWithTitle menu={{ items: moreItems }}>
+          <Button
+            data-testid="duel-more"
+            aria-label="更多"
+            icon={<MoreOutlined />}
+          >
+            更多
+          </Button>
+        </DropdownWithTitle>
+        {!observing && <SelectManager />}
+        {observing && sideStage === SideStage.WAITING && (
+          <span className={styles["observer-wait"]}>
+            {text.observerWaitSide}
+          </span>
+        )}
+      </div>
+    );
   }
 
   return (

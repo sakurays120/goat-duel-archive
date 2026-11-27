@@ -195,6 +195,9 @@ try {
       "--public-site",
       "--native-ws",
       "--guest-first",
+      ...process.argv.filter(
+        (arg) => arg === "--wide-portrait" || arg.startsWith("--size="),
+      ),
       ...(process.argv.includes("--webkit")
         ? ["--webkit"]
         : ["--measure-traffic"]),

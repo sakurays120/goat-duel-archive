@@ -82,7 +82,7 @@ writeFileSync(
     "GOAT_RELEASE_TAG=" + tag,
   ),
 );
-cpSync(join(configDir, "README.md"), join(staging, "README.md"));
+cpSync(join(configDir, "PROJECT_README.md"), join(staging, "README.md"));
 const files = [];
 const walk = (directory) => {
   for (const item of readdirSync(directory).sort()) {

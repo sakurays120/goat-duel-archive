@@ -1,5 +1,6 @@
 import { DownOutlined, RightOutlined } from "@ant-design/icons";
-import React, { useCallback, useMemo, useState } from "react";
+import { Button } from "antd";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { proxy, useSnapshot } from "valtio";
 
 import { fetchCard, ygopro } from "@/api";
@@ -28,6 +29,7 @@ import {
 } from "@/ui/Shared/DuelPanel";
 import { duelResultMessages } from "@/variant/duelResults";
 import { mobileMessages } from "@/variant/mobileMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { spectatorName } from "../../PlayMat/LifeBar";
 import { showCardModal } from "../CardModal";
@@ -43,16 +45,46 @@ export const ActionHistory: React.FC = () => {
   const text = mobileMessages(language);
   const { isOpen } = useSnapshot(store);
   const wide = useMediaQuery(duelSidebarQuery);
+  useEffect(() => {
+    if (!isOpen || !isGoatEnvironment) return;
+    const frame = requestAnimationFrame(() => {
+      const panel = document.querySelector(
+        '[data-testid="duel-history-panel"]',
+      );
+      const scroller = panel?.closest(".ant-drawer-body");
+      if (scroller)
+        scroller.scrollTop =
+          settingStore.historyOrder === "newest" ? 0 : scroller.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
   if (wide) return null;
   return (
     <DuelPanel
-      followControlSide
+      followControlSide={!isGoatEnvironment}
       open={isOpen}
-      placement="right"
+      placement={isGoatEnvironment ? "bottom" : "right"}
       onClose={() => (store.isOpen = false)}
       title={text.history}
       testId="duel-history-panel"
     >
+      {isGoatEnvironment && (
+        <Button
+          data-testid="duel-history-latest"
+          onClick={(event) => {
+            const scroller = event.currentTarget.closest(".ant-drawer-body");
+            scroller?.scrollTo({
+              top:
+                settingStore.historyOrder === "newest"
+                  ? 0
+                  : scroller.scrollHeight,
+              behavior: "smooth",
+            });
+          }}
+        >
+          回到最新
+        </Button>
+      )}
       <ActionHistoryContent />
     </DuelPanel>
   );

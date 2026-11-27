@@ -81,3 +81,7 @@ Site查询发现访问范围已是public，本次保留该范围，没有更改�
 - 本机没有Docker Engine。Compose按官方schema检查，基础镜像摘要已核对；没有宣称Docker镜像、目标CPU架构、真实云端证书或iPhone真机通过。管理员首次构建和验收步骤见根目录`deployment/goat-admin/README.md`。
 
 本轮证据位于`srvprotiantiweb/docs/goat-m1-evidence/admin-*`。原快照标签仍保持不变。
+
+## 最新 UI 与管理员安装交付
+
+89/89 本地逻辑测试通过。中央四键、详情入口、两列卡片面板、自动／手动选位及实际 Core 回合交接见 `srvprotiantiweb/docs/goat-compact-ui.md`。新增一键安装脚本通过语法和模拟 Docker 命令测试；本机无 Docker Engine，目标 Linux 构建、真实证书及真机仍待验收。旧标签保留，本次没有部署云主机。

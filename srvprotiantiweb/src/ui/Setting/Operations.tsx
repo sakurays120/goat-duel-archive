@@ -9,9 +9,10 @@ import { useI18N } from "@/ui/I18N";
 import { getDuelDiagnostics } from "@/variant/duelDiagnostics";
 import { duelInteractionMessages } from "@/variant/duelInteraction";
 import { previewMessages } from "@/variant/previewMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 export const OperationSetting = () => {
-  const { confirmOperations, chainSetting, randomRpsMode } =
+  const { confirmOperations, chainSetting, randomRpsMode, autoPlace } =
     useSnapshot(settingStore);
   const { language } = useI18N();
   const text = duelInteractionMessages(language);
@@ -19,6 +20,24 @@ export const OperationSetting = () => {
   const [report, setReport] = useState<string>();
   return (
     <>
+      {isGoatEnvironment && (
+        <div style={{ marginBottom: 20 }}>
+          <Checkbox
+            data-testid="setting-auto-place"
+            checked={autoPlace}
+            onChange={(event) => {
+              settingStore.autoPlace = event.target.checked;
+            }}
+            style={{ minHeight: 44, alignItems: "center" }}
+          >
+            自动选择放置位置
+          </Checkbox>
+          <Typography.Paragraph type="secondary">
+            召唤或盖放时自动选择合法空位；表示形式、祭品和效果对象仍需手动选择。
+          </Typography.Paragraph>
+        </div>
+      )}
+
       <fieldset style={{ border: 0, padding: 0, margin: "0 0 20px" }}>
         <legend style={{ fontSize: 14 }}>{preview.chainMode}</legend>
         <Radio.Group

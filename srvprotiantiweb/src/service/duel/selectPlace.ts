@@ -1,6 +1,10 @@
 import { sendSelectPlaceResponse, ygopro } from "@/api";
 import { Container } from "@/container";
 import { InteractType } from "@/stores";
+import { settingStore } from "@/stores/settingStore";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
+
+import { automaticPlace, takePlacementIntent } from "./autoPlace";
 
 type MsgSelectPlace = ygopro.StocGameMessage.MsgSelectPlace;
 
@@ -10,8 +14,23 @@ export default async (container: Container, selectPlace: MsgSelectPlace) => {
   context.placeStore.clearAllInteractivity();
   context.placeStore.startPlaceSelection(selectPlace.count);
 
-  if (selectPlace.count === 1 && selectPlace.places.length === 1) {
-    const place = selectPlace.places[0];
+  const intent = takePlacementIntent(container);
+  const candidates = selectPlace.places;
+  const automatic =
+    isGoatEnvironment && settingStore.autoPlace
+      ? automaticPlace(
+          selectPlace.count,
+          selectPlace.player,
+          candidates,
+          intent,
+        )
+      : undefined;
+  if (
+    selectPlace.count === 1 &&
+    candidates.length > 0 &&
+    (candidates.length === 1 || automatic)
+  ) {
+    const place = automatic || candidates[0];
     context.matStore.hint.msg = "";
     sendSelectPlaceResponse(conn, {
       controller: place.controller,

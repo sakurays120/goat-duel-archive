@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { createServer } from "vite";
+const server = await createServer({
+  server: { middlewareMode: true, watch: null },
+  optimizeDeps: { disabled: true },
+  logLevel: "error",
+});
+try {
+  const { automaticPlace, setPlacementIntent, takePlacementIntent } =
+    await server.ssrLoadModule("/src/service/duel/autoPlace.ts");
+  const { normalizeSetting } = await server.ssrLoadModule(
+    "/src/stores/settingStore/config.ts",
+  );
+  assert.equal(normalizeSetting({}).autoPlace, true);
+  assert.equal(normalizeSetting({ autoPlace: false }).autoPlace, false);
+  const places = [3, 1, 4].map((sequence) => ({
+    controller: 1,
+    zone: 2,
+    sequence,
+  }));
+  assert.equal(automaticPlace(1, 1, places, 2).sequence, 1);
+  assert.equal(places[0].sequence, 3);
+  for (const args of [
+    [2, 1, places, 2],
+    [1, 0, places, 2],
+    [1, 1, places, undefined],
+    [1, 1, places, 3],
+    [1, 1, [...places, { controller: 1, zone: 2, sequence: 5 }], 2],
+    [1, 1, [], 2],
+  ])
+    assert.equal(automaticPlace(...args), undefined);
+  const c = { conn: {} };
+  setPlacementIntent(c, 2);
+  assert.equal(takePlacementIntent(c), 2);
+  assert.equal(takePlacementIntent(c), undefined);
+  setPlacementIntent(c, 2);
+  c.conn = {};
+  assert.equal(takePlacementIntent(c), undefined);
+  setPlacementIntent(c, 2);
+  setPlacementIntent(c);
+  assert.equal(takePlacementIntent(c), undefined);
+  console.log(
+    "PASS automatic placement: consent, allowed zones, single response, connection isolation and explicit manual preference",
+  );
+} finally {
+  await server.close();
+}

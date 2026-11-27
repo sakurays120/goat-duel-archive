@@ -12,7 +12,6 @@
   overflow: hidden;
 }
 
-
 .observer-wait {
   align-self: center;
   max-width: 240px;
@@ -36,7 +35,9 @@
   }
 }
 
-.contents { display: contents; }
+.contents {
+  display: contents;
+}
 .menu-container.sidebar {
   position: relative;
   inset: auto;
@@ -48,10 +49,36 @@
   gap: 4px;
   overflow: visible;
   border-radius: 0;
-  .primary { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; position: sticky; top: 0; z-index: 2; background: #323232; }
-  button { width: 100%; min-width: 0; min-height: 44px; height: auto; padding: 4px; gap: 4px; white-space: normal; overflow-wrap: anywhere; font-size: 12px; line-height: 1.3; text-align: left; }
-  .observer-wait { grid-column: 1 / -1; }
-  .select-manager { width: 100%; grid-column: 1 / -1; }
+  .primary {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #323232;
+  }
+  button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 4px;
+    gap: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .observer-wait {
+    grid-column: 1 / -1;
+  }
+  .select-manager {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 1024px),
@@ -85,27 +112,63 @@
 }
 
 @media (orientation: landscape) and (max-height: 600px) {
-  .menu-container.sidebar button { min-height: 30px; height: 30px; padding: 2px; font-size: 11px; }
+  .menu-container.sidebar button {
+    min-height: 30px;
+    height: 30px;
+    padding: 2px;
+    font-size: 11px;
+  }
 }
 
 // Phone portrait: while shuffle is offered (main phase only, which the phase
 // bar already shows) the phase button goes icon-only to keep one row.
 @media (orientation: portrait) and (max-width: 479px) {
-  .menu-container:not(.sidebar) .phaseLabel { display: none; }
+  .menu-container:not(.sidebar) .phaseLabel {
+    display: none;
+  }
 }
 
 // Replay controls in the sidebar grid: speed fills its cell, the turn jump
 // takes a full row.
-.menu-container.sidebar :global(.ant-select) { width: 100%; min-height: 44px; }
-.menu-container.sidebar :global(.ant-select-selector) { height: 100% !important; align-items: center; }
-.replayJump { grid-column: 1 / -1; display: flex; gap: 4px; }
-.replayJump :global(.ant-input-number) { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; }
-.replayJump button { width: auto !important; flex: none; }
-@media (orientation: landscape) and (max-height: 600px) {
-  .menu-container.sidebar :global(.ant-select) { min-height: 30px; }
+.menu-container.sidebar :global(.ant-select) {
+  width: 100%;
+  min-height: 44px;
 }
-.replayMore { display: flex; flex-direction: column; gap: 6px; }
-.replayMore button { min-height: 44px; justify-content: flex-start; text-align: left; }
+.menu-container.sidebar :global(.ant-select-selector) {
+  height: 100% !important;
+  align-items: center;
+}
+.replayJump {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+}
+.replayJump :global(.ant-input-number) {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.replayJump button {
+  width: auto !important;
+  flex: none;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .menu-container.sidebar :global(.ant-select) {
+    min-height: 30px;
+  }
+}
+.replayMore {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.replayMore button {
+  min-height: 44px;
+  justify-content: flex-start;
+  text-align: left;
+}
 
 // Phone portrait spectating: phase and battle-timing names vary in length, so
 // the controls must fit one row below the phase bar whatever the text; the board
@@ -130,7 +193,9 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .optionalLabel { display: none; }
+    .optionalLabel {
+      display: none;
+    }
     .observer-wait {
       flex: 1 0 100%;
       order: 1;
@@ -148,14 +213,95 @@
   }
 }
 
-@media (orientation: portrait) and (max-width:1024px) {
+@media (orientation: portrait) and (max-width: 1024px) {
   :global(body:has([data-goat-portrait="true"])) .menu-container:not(.sidebar) {
-    top:var(--goat-controls-top,45%); bottom:auto;
-    left:50%;right:auto;transform:translateX(-50%);
-    width:max-content; max-width:calc(100vw - 24px);
-    justify-content:center;
+    top: var(--goat-controls-top, 45%);
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    justify-content: center;
 
-    :global(.duel-phase-bar) {display:none;}
-    .phaseText {display:none;}
+    :global(.duel-phase-bar) {
+      display: none;
+    }
+    .phaseText {
+      display: none;
+    }
+  }
+}
+
+// GOAT: one phase control and three adjacent tools, outside board scaling.
+.goatCompact {
+  position: fixed;
+  z-index: 999;
+  left: 50%;
+  top: var(--goat-controls-top, 45%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  max-width: calc(100vw - 16px);
+  border-radius: 16px;
+  background: #0b1425ed;
+  border: 1px solid #42546b;
+  box-shadow: 0 4px 16px #0005;
+  overflow: visible;
+  > button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .phaseCircle {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: 2px solid #b79950;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 3px;
+    small {
+      font-size: 10px;
+      color: #9edce9;
+    }
+    strong {
+      font-size: 19px;
+      line-height: 23px;
+    }
+    :global(.anticon) {
+      font-size: 9px;
+    }
+  }
+  .select-manager {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+.turnStatus {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #b8e9f6;
+  font-size: 12px;
+  pointer-events: none;
+}
+@media (max-width: 359px) {
+  .goatCompact {
+    gap: 3px;
+    > button {
+      padding: 0 7px;
+      font-size: 12px;
+    }
   }
 }

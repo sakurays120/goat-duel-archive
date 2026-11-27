@@ -1,5 +1,5 @@
-import { Button } from "antd";
-import React from "react";
+import { Button, Input } from "antd";
+import React, { useState } from "react";
 import { proxy, useSnapshot } from "valtio";
 
 import { fetchStrings, Region, ygopro } from "@/api";
@@ -9,6 +9,7 @@ import { ChainTag, YgoCard } from "@/ui/Shared";
 import { replayCardWords } from "@/ui/Shared/DuelBoard/cardState";
 import { DuelPanel } from "@/ui/Shared/DuelPanel";
 import { previewMessages } from "@/variant/previewMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { deckCardFaceUp, visibleDeckCode } from "../../PlayMat/deckVisibility";
 import { closeCardModal, showCardModal } from "../CardModal";
@@ -25,6 +26,8 @@ const defaultStore = {
 const store = proxy(defaultStore);
 
 export const CardListModal = () => {
+  const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const { language } = useI18N();
   const text = previewMessages(language);
   const { zone, monster, isOpen, isZone, controller } = useSnapshot(store);
@@ -65,6 +68,20 @@ export const CardListModal = () => {
       compact
       desktopWidth="160px"
     >
+      {isGoatEnvironment && (
+        <>
+          <Button onClick={() => setSearchOpen(!searchOpen)}>搜索</Button>
+          {searchOpen && (
+            <Input
+              aria-label="搜索卡片"
+              placeholder="搜索卡名"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              style={{ margin: "8px 0" }}
+            />
+          )}
+        </>
+      )}
       {overlay && (
         <Button
           data-testid="duel-material-host-details"
@@ -74,46 +91,62 @@ export const CardListModal = () => {
         </Button>
       )}
       <div
-        className={styles.cards}
+        className={`${styles.cards} ${
+          isGoatEnvironment ? styles.goatCards : ""
+        }`}
         data-testid="duel-card-list"
         data-card-count={cardList.length}
       >
         {cardList.length === 0 && <p>{text.emptyZone}</p>}
-        {cardList.map((card, index) => {
-          const hidden =
-            !overlay &&
-            filterZone === ygopro.CardZone.DECK &&
-            !deckCardFaceUp(card, deckReversed);
-          const code =
-            !overlay && filterZone === ygopro.CardZone.DECK
-              ? visibleDeckCode(card, deckReversed)
-              : card.code;
-          return (
-            <button
-              type="button"
-              aria-label={
-                hidden || !code
-                  ? `${fetchStrings(Region.System, 1000)} ${index + 1}`
-                  : card.meta.text.name || String(code)
-              }
-              data-card-code={code}
-              data-card-facedown={hidden}
-              disabled={hidden || !code}
-              key={card.uuid}
-              onClick={() => {
-                if (!hidden && code) showCardModal(card);
-              }}
-            >
-              <YgoCard
-                code={code}
-                isBack={hidden || !code}
-                targeted={card.targeted}
-                width="100%"
-              />
-              <ChainTag location={card.location} className={styles.chain} />
-            </button>
-          );
-        })}
+        {cardList
+          .filter(
+            (card) =>
+              !searchOpen ||
+              !search ||
+              (!(
+                filterZone === ygopro.CardZone.DECK &&
+                !deckCardFaceUp(card, deckReversed)
+              ) &&
+                !!card.code &&
+                (card.meta.text.name ?? "")
+                  .toLowerCase()
+                  .includes(search.toLowerCase())),
+          )
+          .map((card, index) => {
+            const hidden =
+              !overlay &&
+              filterZone === ygopro.CardZone.DECK &&
+              !deckCardFaceUp(card, deckReversed);
+            const code =
+              !overlay && filterZone === ygopro.CardZone.DECK
+                ? visibleDeckCode(card, deckReversed)
+                : card.code;
+            return (
+              <button
+                type="button"
+                aria-label={
+                  hidden || !code
+                    ? `${fetchStrings(Region.System, 1000)} ${index + 1}`
+                    : card.meta.text.name || String(code)
+                }
+                data-card-code={code}
+                data-card-facedown={hidden}
+                disabled={hidden || !code}
+                key={card.uuid}
+                onClick={() => {
+                  if (!hidden && code) showCardModal(card);
+                }}
+              >
+                <YgoCard
+                  code={code}
+                  isBack={hidden || !code}
+                  targeted={card.targeted}
+                  width="100%"
+                />
+                <ChainTag location={card.location} className={styles.chain} />
+              </button>
+            );
+          })}
       </div>
     </DuelPanel>
   );

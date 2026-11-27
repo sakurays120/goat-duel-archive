@@ -29,6 +29,8 @@ try {
 const inputMethod = process.argv.includes("--wide-portrait") ? "click" : "tap";
 const testViewport = process.argv.includes("--wide-portrait")
   ? { width: 1226, height: 1430 }
+  : process.argv.includes("--size=320x568")
+  ? { width: 320, height: 568 }
   : { width: 390, height: 844 };
 const publicSite = process.argv.includes("--public-site");
 const measureTraffic = process.argv.includes("--measure-traffic");
@@ -290,6 +292,9 @@ try {
   }
   const [a, b] = pages;
   await a.getByTestId("waitroom-start")[inputMethod]();
+  await expect(a.getByTestId("waitroom-mora-rock")).toBeVisible();
+  await expect(b.getByTestId("waitroom-mora-scissors")).toBeVisible();
+  await a.waitForTimeout(500);
   await a.getByTestId("waitroom-mora-rock")[inputMethod]();
   await b.getByTestId("waitroom-mora-scissors")[inputMethod]();
   await a
@@ -300,12 +305,45 @@ try {
     )
     [inputMethod]();
   for (const page of pages) {
-    await expect(page.getByTestId("goat-phase-badge")).toContainText("G1", {
+    await expect(page.getByTestId("duel-phase-select")).toContainText("G1", {
       timeout: 30000,
     });
     await expect(page.getByTestId("duel-player-life").first()).toBeVisible();
   }
   const actor = process.argv.includes("--guest-first") ? b : a;
+  for (const page of pages) {
+    await expect(
+      page.getByTestId("duel-menu").locator(":scope > button"),
+    ).toHaveCount(4);
+    await expect(page.getByTestId("duel-chain-setting")).toHaveText("Auto");
+    const box = await page.getByTestId("duel-menu").boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= testViewport.width);
+  }
+  const idlePlayer = actor === a ? b : a;
+  await idlePlayer
+    .locator('[data-testid="duel-card"][data-card-zone="HAND"]')
+    .first()
+    [inputMethod]();
+  await expect(idlePlayer.getByTestId("duel-card-detail")).not.toBeVisible();
+  await idlePlayer.getByTestId("duel-card-details-entry")[inputMethod]();
+  await expect(idlePlayer.getByTestId("duel-card-detail")).toBeVisible();
+  await idlePlayer.getByTestId("duel-card-panel-close")[inputMethod]();
+  await idlePlayer.getByTestId("duel-history")[inputMethod]();
+  await expect(idlePlayer.getByTestId("duel-history-panel")).toBeVisible();
+  await idlePlayer.getByTestId("duel-history-panel-expand")[inputMethod]();
+  await idlePlayer.waitForTimeout(350);
+  await idlePlayer.getByTestId("duel-history-panel-close")[inputMethod]();
+  await expect(idlePlayer.getByTestId("duel-history-panel")).not.toBeVisible();
+  await idlePlayer.locator('[data-testid="duel-card"][data-card-zone="DECK"]').last()[inputMethod]();
+  await expect(idlePlayer.getByTestId("duel-card-list-panel")).toBeVisible();
+  const columns = await idlePlayer.getByTestId("duel-card-list").evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+  assert.equal(columns, 2, "Portrait pile uses two readable columns");
+  await idlePlayer.getByTestId("duel-card-list-panel-expand")[inputMethod]();
+  await idlePlayer.waitForTimeout(350);
+  await idlePlayer.getByTestId("duel-card-list-panel-close")[inputMethod]();
+  await expect(idlePlayer.getByTestId("duel-card-list-panel")).not.toBeVisible();
+  console.log("PASS four centered controls, explicit card details, two-column pile and expandable bottom panels");
+
   const actionable = actor.locator(
     '[data-testid="duel-card"][data-card-zone="HAND"][data-card-idle-actions*="SUMMON"]',
   );
@@ -316,8 +354,7 @@ try {
   const place = actor.locator(
     '[data-testid="duel-zone"][data-place-selectable="true"]',
   );
-  await expect(place.first()).toBeVisible({ timeout: 15000 });
-  await place.first()[inputMethod]();
+  await expect(place).toHaveCount(0);
   await expect(
     actor.locator('[data-testid="duel-card"][data-card-zone="MZONE"]'),
   ).not.toHaveCount(0, { timeout: 15000 });
@@ -325,6 +362,16 @@ try {
   await actor.getByTestId("duel-phase-select")[inputMethod]();
   await actor.getByTestId("duel-phase-end")[inputMethod]();
   const nextActor = actor === a ? b : a;
+  await nextActor.getByTestId("duel-more")[inputMethod]();
+  await nextActor
+    .getByRole("menuitem")
+    .filter({ hasText: /设置|Settings/ })
+    .click();
+  await expect(nextActor.getByTestId("setting-auto-place")).toBeVisible();
+  await nextActor.waitForTimeout(500);
+  await nextActor.getByTestId("setting-auto-place")[inputMethod]();
+  await expect(nextActor.getByTestId("setting-auto-place")).not.toBeChecked();
+  await nextActor.keyboard.press("Escape");
   const nextCard = nextActor
     .locator(
       '[data-testid="duel-card"][data-card-zone="HAND"][data-card-idle-actions*="SUMMON"]',
@@ -349,10 +396,16 @@ try {
       )
       .first(),
   ).toBeVisible({ timeout: 15000 });
-  await expect(nextActor.getByTestId("goat-phase-badge")).toContainText("T2");
+  await expect(nextActor.getByTestId("duel-phase-select")).toContainText("T2");
   console.log("PASS phase end, turn handoff and second player's summon/place");
+  await a.waitForTimeout(1500);
+  await a.keyboard.press("Escape");
   await a.screenshot({ path: folder + "/duel.png", fullPage: true });
-  await a.getByTestId("duel-surrender")[inputMethod]();
+  await a.getByTestId("duel-more")[inputMethod]();
+  await a
+    .getByRole("menuitem")
+    .filter({ hasText: /认输|投降|Surrender/ })
+    .click();
   await a.getByTestId("duel-surrender-confirm")[inputMethod]();
   await expect(a.getByTestId("duel-end-modal")).toHaveAttribute(
     "data-duel-result",

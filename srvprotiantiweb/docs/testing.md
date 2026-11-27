@@ -74,4 +74,6 @@ GOAT配置与手机候选：`test:goat-runtime`纳入默认逻辑清单；`test:
 
 ## GOAT 管理员交接候选
 
-`npm run test:unit`现包含88项脚本，新增资源预压缩、打包清单边界、启动输入与GOAT字体隔离检查。`npm run test:goat-admin-browser`在本机的独立GOAT服务前运行原生Caddy网关，覆盖资源摘要／gzip／Origin／私有路径和真实Core双端操作；加`-- --webkit`复测Safari内核。需要先准备原生Caddy 2.11.9测试工具及独立服务端构建，并确保测试端口空闲；见[管理员交接](goat-admin-handoff.md)。本机无Docker Engine，容器实际构建及真实域名证书尚不在通过范围内。
+`npm run test:unit`现包含89项脚本，新增资源预压缩、打包清单边界、启动输入与GOAT字体隔离检查。`npm run test:goat-admin-browser`在本机的独立GOAT服务前运行原生Caddy网关，覆盖资源摘要／gzip／Origin／私有路径和真实Core双端操作；加`-- --webkit`复测Safari内核。需要先准备原生Caddy 2.11.9测试工具及独立服务端构建，并确保测试端口空闲；见[管理员交接](goat-admin-handoff.md)。本机无Docker Engine，容器实际构建及真实域名证书尚不在通过范围内。
+
+GOAT 紧凑手机界面使用同一原生管理员网关脚本检查四个中央控件、无动作卡片的显式详情入口、两列牌堆、底部日志展开、默认自动选位／关闭后手动选位和回合交接。`node scripts/goat_admin_browser.mjs --size=320x568` 检查窄屏，`--webkit` 检查 WebKit，`--wide-portrait` 检查宽竖屏。合法选位与连接隔离边界由 `scripts/test_goat_auto_place.mjs` 覆盖并加入默认测试。验收范围见 [紧凑界面](goat-compact-ui.md)。

@@ -4,6 +4,18 @@
 
 当前范围：GOAT 2005.04 TCG、MR1、8000 LP、三局两胜、局间换备、约战及观战。正常随机发牌；不启用账号库、排名、录像与练习，多语言提示暂缓。已有在线恢复仅针对原页面／仍存活的服务进程；刷新不能仅凭昵称恢复席位。游戏状态在内存，重启或升级会结束活跃对局，需安排维护。
 
+## 一键启动（推荐）
+
+已安装 Docker Engine 与 Compose v2、DNS 已配置的 Linux 服务器，在交付根目录执行：
+
+```bash
+bash deployment/goat-admin/install.sh https://goat.your-domain.com
+# 已有 HTTPS 反代时：
+bash deployment/goat-admin/install.sh https://goat.your-domain.com proxy
+```
+
+脚本不自动安装 Docker（见 [Docker 官方安装说明](https://docs.docker.com/engine/install/)），不会覆盖已有 `.env`，依次执行文件校验、配置、构建、健康等待及公网准入检查。最终还需真实手机对战验收。proxy 模式需按下文先配置反代与可信来源。失败保留配置，后续用下文手动命令排查和继续。
+
 ## 1. 准备
 
 - Linux、Docker Engine 与 Docker Compose v2；首次构建需联网拉取固定镜像及 npm 锁定依赖。

@@ -8,9 +8,7 @@ import { cardStore, matStore, roomStore } from "@/stores";
 import { useI18N } from "@/ui/I18N";
 import { CardInformationLayer } from "@/ui/Shared/CardInformation";
 import boardArea from "@/ui/Shared/DuelShell/boardArea.module.scss";
-import { onlinePhaseKey } from "@/variant/duelPhases";
 import { goatPortraitLayout } from "@/variant/goatPortraitLayout";
-import { matchGame } from "@/variant/matchGame";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { Bg } from "../Bg";
@@ -21,9 +19,8 @@ import styles from "./index.module.scss";
 
 // 后面再改名
 export const Mat: React.FC = () => {
-  const { selfType, observerView, turnCount, phase } = useSnapshot(matStore);
+  const { selfType, observerView } = useSnapshot(matStore);
   const { inner } = useSnapshot(cardStore);
-  const game = useSnapshot(matchGame);
   const { language } = useI18N();
   const { hostInfo } = useSnapshot(roomStore);
   const flipped =
@@ -103,25 +100,6 @@ export const Mat: React.FC = () => {
       data-goat-portrait={isGoatEnvironment ? "true" : undefined}
       data-view-controller={flipped ? 1 : matStore.isMe(0) ? 0 : 1}
     >
-      {isGoatEnvironment && (
-        <div className={styles.portraitPhase} data-testid="goat-phase-badge">
-          <span>
-            G{game.number} · T{turnCount}
-          </span>
-          <strong>
-            {(
-              {
-                dp: "DP",
-                sp: "SP",
-                mp1: "MP1",
-                bp: "BP",
-                mp2: "MP2",
-                ep: "EP",
-              } as Record<string, string>
-            )[onlinePhaseKey(phase.currentPhase) ?? ""] ?? "—"}
-          </strong>
-        </div>
-      )}
       <CardInformationLayer
         root={viewport}
         cards={onlineInformationCards(

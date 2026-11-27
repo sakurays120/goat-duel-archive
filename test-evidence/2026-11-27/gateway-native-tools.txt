@@ -1,0 +1,1 @@
+Nginx gateway passed: IPv4/IPv6, overwritten XFF, binary frames, rejected Origin/missing IP/extra paths

@@ -12,6 +12,9 @@ import {
 } from "./public_operator_config.mjs";
 import { defaultWebsiteBaseUrl, resolveWebsiteBaseUrl } from "../src/variant/websiteLink.ts";
 
+const pythonExecutable = process.env.PYTHON_EXECUTABLE ||
+  (process.platform === "win32" ? "python" : "python3");
+
 const input = {
   duelWebSocketUrl: "wss://game.example.com/neos",
   deckImportOrigins: ["https://ladder.example.com", "http://127.0.0.1:7922"],
@@ -78,7 +81,7 @@ sys.path.insert(0,sys.argv[1])
 from public_operator_config import add_public_config_arguments,resolve_public_config
 p=argparse.ArgumentParser();add_public_config_arguments(p)
 print(json.dumps(resolve_public_config(p.parse_args(sys.argv[2:]),p)))`;
-  const call = (...args) => spawnSync("python", ["-c", code, resolve("scripts"), ...args],
+  const call = (...args) => spawnSync(pythonExecutable, ["-c", code, resolve("scripts"), ...args],
     { encoding: "utf8", env: environment });
   const inherited = call();
   assert.equal(inherited.status, 0, String(inherited.error || inherited.stderr));
@@ -109,7 +112,7 @@ test("the Python release entrypoint rejects bad public input before making a rel
   const releases = () => existsSync("releases") ? readdirSync("releases").sort() : [];
   const before = releases();
   for (const script of ["package_test_release.py"]) {
-    const result = spawnSync("python", ["scripts/" + script], {
+    const result = spawnSync(pythonExecutable, ["scripts/" + script], {
       encoding: "utf8", env: { ...process.env, VITE_DUEL_WS_URL: input.duelWebSocketUrl,
         VITE_DECK_IMPORT_ORIGINS: '["https://ladder.example.com/path"]' },
     });

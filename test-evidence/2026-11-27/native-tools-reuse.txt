@@ -1,0 +1,1 @@
+Reusing verified project-local Nginx: /Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/.audit-tmp/tools/nginx/sbin/nginx

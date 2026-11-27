@@ -1,0 +1,17 @@
+{
+  "nginxVersion": "1.30.8",
+  "pcreVersion": "10.49",
+  "pythonVersion": "3.9.6",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "binarySha256": "97dec2287e9a7058ae3959512f2546b6e5773772786c14ba424675a338d7a09c",
+  "sources": [
+    {
+      "url": "https://nginx.org/download/nginx-1.30.8.tar.gz",
+      "sha256": "f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1"
+    },
+    {
+      "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz",
+      "sha256": "929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae"
+    }
+  ]
+}

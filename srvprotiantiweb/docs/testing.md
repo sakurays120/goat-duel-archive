@@ -1,6 +1,6 @@
 # 测试分类与入口
 
-更新：2026-11-12。按依赖分类，默认入口只放能在干净检出里稳定运行的测试。仓库在 GitHub 上暂无 CI；Cloudflare 构建只校验资源并编译，不运行这些测试。
+更新：2026-11-27。按依赖分类，默认入口只放能在干净检出里稳定运行的测试。仓库在 GitHub 上暂无 CI；Cloudflare 构建只校验资源并编译，不运行这些测试。
 
 | 入口 | 范围 | 环境要求 |
 | --- | --- | --- |
@@ -9,7 +9,7 @@
 | `npm run test:goat-probe` | GOAT HostInfo 固定样本、资源结构和环境错误拒绝；已登记到 `test:unit` | Node 24，不需要浏览器或网络 |
 | `npm run check:goat` | GOAT 资源接口、协议版本、双玩家 WS 入房和规则身份；不代表完整决斗通过 | 运行中的本地 GOAT 服务；参数、启动步骤及证据见 [GOAT 接入审计](goat-m0-audit.md) |
 | `npm run check:goat-codec` | 用现有客户端 PlayerInfo 和 JoinGame 编码重复双玩家 GOAT 入房探测 | `npm ci` 后和运行中的 GOAT 服务；与独立探测互证，不纳入离线单测 |
-| `npm run test:unit` | [scripts/unit-tests.json](../scripts/unit-tests.json) 列出的逻辑测试（`scripts/test_*.mjs`），逐个独立进程运行，最后汇总失败项；全部约 7 分钟 | `npm ci` 之后即可；不需要构建、浏览器或网络 |
+| `npm run test:unit` | [scripts/unit-tests.json](../scripts/unit-tests.json) 列出的逻辑测试及本地真实网关检查，逐个独立进程运行，最后汇总失败项 | `npm ci`、Python 3与Nginx；准备工具后不需要浏览器或公网连接，见下文 |
 | 各 `test:*` 专项脚本 | 单个模块的逻辑测试或界面回归，见 `package.json` | 视脚本而定 |
 | `node scripts/<名称>_ui.mjs`（约 60 个） | 浏览器界面回归，Playwright 驱动 Chromium/WebKit；部分支持 `--built` 用构建产物验证 | 需要 `npx playwright install` 的浏览器；带 `--built` 时先 `npm run build` |
 | `npm run build:cloudflare` | 公开配置校验、环境还原、录像资源校验与 Vite 构建；不运行类型检查或逻辑测试 | 正式构建显式设置有效 `VITE_DUEL_WS_URL`；预览构建按 [分支配置](cloudflare-ci.md#固定测试入口与-wss) 读取正式站公开 WSS |
@@ -57,3 +57,13 @@ GOAT配置与手机候选：`test:goat-runtime`纳入默认逻辑清单；`test:
 参考图布局：`scripts/test_goat_portrait_geometry.mjs`加入默认逻辑清单，涵盖手牌大小、四排边界、1–15张重叠手牌、守备及观战翻转；旧`test_board_geometry.mjs`继续核对1200组旧几何不变。浏览器同时解码隐藏手牌及牌堆的卡背图片，防止相对CSS路径回归。
 
 手机完整比赛入口：`npm run test:goat-match-mobile` 使用390×844触摸事件，检查三局结算、双方各两次真实换牌、非法换备及确认按钮完整可见；比赛以投降推进，报告单独标记自然战斗BO3未验收。`npm run test:goat-side-mobile` 检查换备草稿旋转、未提交／已提交／先后手阶段恢复，可加 `--webkit` 切换引擎。它们依赖隔离本地GOAT实例，并非真机或生产验收。
+
+## 本机测试工具（macOS／Linux）
+
+先运行 `python3 scripts/prepare_native_test_tools.py`，再运行 `npm run test:unit`。准备脚本需要C编译器、make和首次联网下载；macOS可使用已有的Xcode命令行工具。脚本从[Nginx官网](https://nginx.org/en/download.html)及[PCRE2官方发布](https://github.com/PCRE2Project/pcre2/releases/tag/pcre2-10.49)取得固定版本源码，核对SHA256后编译，仅写入被忽略的`.audit-tmp/tools/`。Nginx不注册系统服务；网关测试只临时监听本机随机端口，结束后关闭。
+
+公开配置测试在macOS／Linux默认调用`python3`，Windows默认调用`python`；可用`PYTHON_EXECUTABLE`指定解释器。网关优先使用`NGINX_EXECUTABLE`，其次使用本项目准备的Nginx，再查找PATH中的`nginx`。Windows保留原有`.audit-tmp/tools/nginx-1.30.5/nginx.exe`约定。
+
+准备脚本重复执行会按安装记录核对二进制摘要，匹配时直接复用；下载、源码、编译日志和工具记录不进入源码存档。专项复测：`node scripts/test_public_operator_config.mjs`、`node scripts/test_tunnel_gateway.mjs`。后者使用真实Nginx检查IPv4／IPv6、伪造XFF覆盖、二进制WebSocket往返、缺失／混合来源IP、错误Origin及额外路径拒绝。默认不启动公开隧道，`--public`需另行准备Cloudflared及网络。
+
+本机复核（2026-11-27）：公开配置7/7通过；真实Nginx网关在自动发现与显式PATH覆盖两种情况下均通过；工具重复准备按二进制摘要复用。完整默认套件81/81脚本通过。Windows PowerShell专属分支在macOS未执行；本记录不等于Windows启动器或公网隧道验收。

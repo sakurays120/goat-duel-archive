@@ -5,7 +5,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const nginxExecutable = process.env.NGINX_EXECUTABLE || join(root, ".audit-tmp/tools/nginx-1.30.5/nginx.exe");
+const localNginx = join(root, ".audit-tmp/tools/nginx/sbin/nginx");
+export const nginxExecutable = process.env.NGINX_EXECUTABLE ||
+  (process.platform === "win32"
+    ? join(root, ".audit-tmp/tools/nginx-1.30.5/nginx.exe")
+    : existsSync(localNginx) ? localNginx : "nginx");
 const cloudflaredExecutable = process.env.CLOUDFLARED_EXECUTABLE || join(root, ".audit-tmp/tools/cloudflared.exe");
 
 export async function waitForTcp(port, child, timeoutMs = 15000) {
@@ -37,7 +41,6 @@ export async function stopChild(child) {
 }
 
 export async function startNginxGateway({ runtime, upstreamPort, gatewayPort }) {
-  if (!existsSync(nginxExecutable)) throw new Error(`Set NGINX_EXECUTABLE; missing ${nginxExecutable}`);
   const prefix = join(runtime, "nginx");
   mkdirSync(join(prefix, "logs"), { recursive: true });
   mkdirSync(join(prefix, "temp"), { recursive: true });
@@ -48,7 +51,10 @@ export async function startNginxGateway({ runtime, upstreamPort, gatewayPort }) 
     "daemon off;\nmaster_process off;\npid logs/nginx.pid;\nerror_log logs/error.log;\nevents { worker_connections 256; }\nhttp {\n" + gateway + "\n}\n");
   const args = ["-p", prefix.replaceAll("\\", "/") + "/", "-c", "nginx.conf"];
   const checked = spawnSync(nginxExecutable, [...args, "-t"], { windowsHide: true, encoding: "utf8" });
-  if (checked.error) throw checked.error;
+  if (checked.error) throw new Error(
+    `Cannot run Nginx (${nginxExecutable}). Set NGINX_EXECUTABLE or run python3 scripts/prepare_native_test_tools.py.`,
+    { cause: checked.error },
+  );
   if (checked.status !== 0) throw new Error(`nginx -t failed: ${checked.stderr}`);
   const child = spawn(nginxExecutable, args, { cwd: prefix, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
   child.on("error", () => {});

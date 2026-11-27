@@ -1,0 +1,19 @@
+(node:35769) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/mr.chiang/Documents/ChatGPT/Goat%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%90%AD%E5%BB%BA/srvprotiantiweb/src/variant/websiteLink.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/mr.chiang/Documents/ChatGPT/Goat服务器搭建/srvprotiantiweb/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ missing origins preserve legacy defaults; an explicit empty array disables message import (1.44375ms)
+✔ published fields retain the exact import allowlist and migrated website URL (3.806958ms)
+✔ origins reject paths, wildcard, normalization, credentials and malformed arrays (0.217333ms)
+✔ endpoints and navigation URLs reject unsafe or ambiguous forms (0.696125ms)
+✔ both Python packagers share Node validation; explicit CLI input overrides environment (242.7265ms)
+✔ Cloudflare rejects an invalid whitelist before changing the existing dist config (37.4825ms)
+✔ the Python release entrypoint rejects bad public input before making a release (86.240125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 376.371833

@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-11-01",
-  "note": "Logic tests that pass in a clean checkout after npm ci, without a build, browser or network. Browser scripts (*_ui.mjs) are listed in docs/testing.md.",
+  "checkedAt": "2026-11-27",
+  "note": "Logic tests plus the real local Nginx gateway regression. Requires npm ci, Python 3 and Nginx (macOS/Linux: python3 scripts/prepare_native_test_tools.py); no app build, browser or public network is needed after tool setup. See docs/testing.md.",
   "tests": [
     "scripts/test_animation_lifecycle.mjs",
     "scripts/test_board_geometry.mjs",

@@ -16,3 +16,5 @@
 *.pcap
 *.pcapng
 .DS_Store
+
+**/deployment/goat-admin/native/

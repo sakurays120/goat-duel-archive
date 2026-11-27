@@ -24,3 +24,5 @@ public/environment/
 *.pcap
 *.pcapng
 private-fixtures/
+
+**/deployment/goat-admin/native/

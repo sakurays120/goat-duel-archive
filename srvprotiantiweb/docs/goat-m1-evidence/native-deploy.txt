@@ -1,0 +1,1 @@
+PASS native WS handshake and native Node startup against compiled same-source GOAT Core; generated Nginx syntax, resource route, Origin/query/private paths; existing config refusal. Local HTTP only; public TLS/Linux/BaoTa not verified.

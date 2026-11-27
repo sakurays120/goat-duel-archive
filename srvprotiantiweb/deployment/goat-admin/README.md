@@ -103,3 +103,88 @@ docker compose --env-file deployment/goat-admin/.env \
 网页构建时生成 gzip 旁文件，原始资源字节及 SHA-256 不变。Caddy按浏览器能力直接传输预压缩文件，不在每次请求时压缩；客户端解压后仍执行原有资源校验。
 
 本机验证范围及尚未验证项见 `deployment/goat-admin/CHECKS.md`。构建上下文中没有运行时私密配置；`.env`、证书和服务器原始日志不得上传 GitHub。首次容器构建、真实域名签发和目标云主机完整对局必须由管理员完成并记录，不能把配置可解析等同于云端部署通过。
+
+## 不使用 Docker：宝塔／Node.js + Nginx（完整方案）
+
+适合已经安装 Node.js 和 Nginx、希望复用宝塔的管理员。Docker 是可选项，不是必需条件。
+
+### 1. 准备环境和目录
+
+- Linux 上准备 Node.js 24 及其 npm、Nginx、域名和 HTTPS 证书。开发测试使用 24.22.2；24.21.0 可尝试，但尚未单独验收。
+- 解压完整交付包到一个新目录，例如 `/www/wwwroot/goat-release-20261127`，不要覆盖原有项目；目录内必须同时有客户端、服务器和 deployment。
+- 用专用普通用户执行构建并运行 Node，避免 root；该用户需能写 native 运行目录，Nginx 用户需能读取网页文件并遍历上级目录。构建需要联网下载锁定 npm 依赖。
+- **先在云安全组和宿主防火墙禁止公网访问 TCP 17706、14002、17922、14000，只开放网站的 80／443（SSH 按现有管理策略保留）。** 当前后端监听并不只限回环；非 Docker 模式没有容器网络隔离，这一步必须完成。
+- 若这些端口已被其他项目占用，先调整本项目启动脚本及 Nginx 上游到同一套未占用端口，不能停止或覆盖原服务。
+
+### 2. 一条命令构建并生成配置
+
+在交付根目录执行，域名换成实际值，最后一个参数填写实际 Node 可执行文件：
+
+```bash
+bash deployment/goat-admin/install-native.sh \
+  https://goat.your-domain.com \
+  /www/server/nodejs/v24.21.0/bin/node
+```
+
+脚本依次校验交付文件、安装锁定依赖、构建并核对服务器资源、构建及预压缩网页、生成 `deployment/goat-admin/native/`。不会修改现有 Nginx、安装系统服务或自动开放端口。已有 native 目录会退出，更新请使用新版本目录。
+
+生成的配置和运行文件不要上传 GitHub。`native/config.json` 保存网站来源；`native/runtime/` 保存运行数据；网页位于 `srvprotiantiweb/dist-goat/`。
+
+### 3. 启动 Node 服务（二选一）
+
+**宝塔 Node 项目管理器：** 添加独立项目，解释器使用上面的 Node 路径，工作目录为交付根目录，启动文件为 `deployment/goat-admin/native-server.cjs`，启动参数为 `deployment/goat-admin/native/config.json`。生成的 `native/INSTALL.txt` 会列出完整绝对路径。如果面板仅接受启动命令，可填：
+
+```bash
+/www/server/nodejs/v24.21.0/bin/node \
+  deployment/goat-admin/native-server.cjs \
+  deployment/goat-admin/native/config.json
+```
+
+**管理员已有 PM2：** 在交付根目录运行（使用已配置好的 PM2，不由安装脚本全局安装）：
+
+```bash
+pm2 start deployment/goat-admin/native/ecosystem.config.cjs
+pm2 save
+pm2 status
+pm2 logs goat-platform --lines 100
+```
+
+PM2 开机自启按管理员现有环境配置；仅执行 `pm2 save` 不会自动建立系统启动服务。宝塔和 PM2 不要同时托管同一进程。
+
+本入口固定匿名 GOAT、关闭排名和 Redis，使用独立运行目录，不读取另一个项目的 `.env`。与单独在服务器目录执行 `NOSTALGIA_PROFILE=goat npm run start` 不同，它还固定网页配套的端口、来源和资源，避免与现有项目配置混用。
+
+### 4. 配置 Nginx／宝塔网站
+
+创建实际域名的网站，设置 HTTPS 证书。网站根目录设为交付目录下的 `srvprotiantiweb/dist-goat`。在这个域名的 **HTTPS server 块内**引入生成的 `native/nginx-locations.conf`；其完整路径见 `native/INSTALL.txt`。
+
+先删除／替换该 server 块中冲突的 `root`、`index`、`location /`、伪静态或默认 PHP location，不能把两套 location 直接叠加。不要更改其他域名的 server 块。示例：
+
+```nginx
+# 放在已有 listen 443 ssl、server_name 和证书配置的 server 块内部
+include /www/wwwroot/goat-release-20261127/deployment/goat-admin/native/nginx-locations.conf;
+```
+
+此片段提供 `/neos` 的 WSS 升级、固定资源接口、来源校验和私有路径隔离，不提供证书本身。检查 Nginx 配置成功后再通过宝塔重载；命令行可使用管理员实际 Nginx 路径执行 `nginx -t`，通过后才 reload。HTTP 域名应重定向到 HTTPS。
+
+可选：Nginx 支持 `http_gzip_static_module` 时，在该 server 中启用 `gzip_static on;`，直接发送构建生成的 gzip 文件。模块不可用时不要启用此指令；网站仍可运行，但首屏流量会增加。设置 `/goat-config.json` 为不缓存，避免第三方 CDN 规则覆盖。
+
+### 5. 检查和实战
+
+在交付根目录执行：
+
+```bash
+GOAT_PUBLIC_ORIGIN=https://goat.your-domain.com \
+  /www/server/nodejs/v24.21.0/bin/node deployment/goat-admin/verify-native.mjs
+```
+
+检查固定资源、HTTPS/WSS、两名玩家入场和私有路径拒绝，TLS 校验不会跳过。未通过时先排查域名、证书、反代及端口，不要向玩家开放。再用两个浏览器完成实际召唤、盖放、发动、连锁、攻击、结算和换备；最后测试 iPhone／Android 真机。
+
+### 6. 更新与回滚
+
+保留旧目录、旧 Nginx 配置和旧依赖。新版本在新目录执行构建；安排无人对局的维护窗口后，停止旧 Node 进程，用新目录的配置启动，并把 Nginx 指向新目录。检查通过后再开放。
+
+失败时停止新进程，恢复旧目录的进程配置和 Nginx，检查配置后重载。必须把网页、服务、规则资源一起回滚。重启会结束活跃对局；本方案不承诺无损热更新。日志可能包含玩家信息，不要原样上传仓库。
+
+### 验证边界
+
+原生 Node 与 Nginx 可直接运行，安装脚本提供的是源码构建和配置生成，不会凭空完成宝塔证书与站点管理。开发本机验证不代表管理员 Linux、宝塔版本、实际防火墙、Node 24.21.0、证书或真机已验收；目标环境上线前必须执行上面的检查。

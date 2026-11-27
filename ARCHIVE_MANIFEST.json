@@ -32330,8 +32330,8 @@
     },
     {
       "path": "srvprotiantiweb/.gitignore",
-      "bytes": 520,
-      "sha256": "e5af8c9c6a12c0ffe97c09a5e3d3880e9aa1591a374d7d9c18e96652941ab4d4"
+      "bytes": 554,
+      "sha256": "c4bfb1f810b7e260f73a07e2784a0b15d7ac1e3a874f8a38b5b4e0f9e869bceb"
     },
     {
       "path": "srvprotiantiweb/.gitlab-ci.yml",
@@ -32545,8 +32545,8 @@
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/CHECKS.md",
-      "bytes": 1477,
-      "sha256": "2e82ce76d0abec6d9a609b0dc26836dfed1a2e81894b9756c548df082ad06d22"
+      "bytes": 1723,
+      "sha256": "3e56266d0ff861eba4eba702d4ca9463dfc5d3b6776a678d1044e139cce07879"
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/Caddyfile.proxy",
@@ -32570,13 +32570,13 @@
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/PROJECT_README.md",
-      "bytes": 3918,
-      "sha256": "7e8206109303f0b51022f1940778dd50bdf74ccfc04217c9e96f7c1afa5acba6"
+      "bytes": 10355,
+      "sha256": "95f58555c5c518c7f21ff3cbfda92338f04f50211c6665d6edbd0683cecc4aad"
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/README.md",
-      "bytes": 6860,
-      "sha256": "fa3bc653dbf2fd914f1b4bec18107e47143100f316e89c684d4460f2dc4ed033"
+      "bytes": 12704,
+      "sha256": "e430f1106c95efda8c8090da32a5650b35fe16a6c1a260b8fc109a67fedd8383"
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/compose.tls.yaml",
@@ -32604,9 +32604,24 @@
       "sha256": "edcd962fb882f278cfa67389df54a9a759bd8fb877db7ffb346644df70170133"
     },
     {
+      "path": "srvprotiantiweb/deployment/goat-admin/install-native.sh",
+      "bytes": 1504,
+      "sha256": "83d402f4cf85dec532a56528b21b031d39226c1e21e8f6ff1e8e38e387f8b47a"
+    },
+    {
       "path": "srvprotiantiweb/deployment/goat-admin/install.sh",
       "bytes": 2019,
       "sha256": "fac92b7523bcb44679094ae023ba9da996648ef0e8efde3f912e1e2d4f97e245"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/native-server.cjs",
+      "bytes": 1478,
+      "sha256": "2000d0cdb7e2513ebdb584eab8763b572eda9560050c7b8bfd52d9e25f46af08"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/prepare-native.mjs",
+      "bytes": 3686,
+      "sha256": "b68dc54358cf32f58a1711fd55c3dd7312a0aaadc0190815211445747a2f3214"
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/render-routes.mjs",
@@ -32617,6 +32632,11 @@
       "path": "srvprotiantiweb/deployment/goat-admin/server-entrypoint.cjs",
       "bytes": 1121,
       "sha256": "b81566e10a6270dfad21d55a8ebbf1e8718c30eb6294fedd9d65c352e358d7c3"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/verify-native.mjs",
+      "bytes": 1895,
+      "sha256": "a1ea252929d3de2296d80ccc583967e197af9ee68210f50509778dc0deb4b9d7"
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/verify.mjs",
@@ -33117,6 +33137,11 @@
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-site-publication.json",
       "bytes": 550,
       "sha256": "f7fc522b3325d4afb8237faeb0c3601611326dbc89da653dc19b247d1b4bc1ec"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/native-deploy.txt",
+      "bytes": 236,
+      "sha256": "f0432b33236ba9592e6cd80baf13ebc22b85132ecf7ce8ce380c0a5fc3ac1d84"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/native-resume-unit.txt",

@@ -1,0 +1,25 @@
+{
+  "url": "https://127.0.0.1:14402",
+  "room": "goat#1795755554045",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browserVersion": "158.0.8127.38",
+  "tlsVerificationEnabled": false,
+  "privateSiteServiceAccess": false,
+  "siteAudience": "public",
+  "serviceAccessRestrictedToSiteOrigin": true,
+  "actualPublishedPageLoaded": false,
+  "administratorGateway": true,
+  "bothPlayersJoined": true,
+  "realCoreStarted": true,
+  "matchingResult": true,
+  "realSummonAndPlaceSelection": true,
+  "bothPlayersSummonedAndPlaced": true,
+  "endPhaseAndTurnHandoff": true,
+  "guestGoesFirst": true,
+  "nativeBrowserWebSocket": true,
+  "localBackendOverride": false,
+  "realDeviceVerified": false
+}

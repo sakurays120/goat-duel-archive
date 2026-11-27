@@ -470,8 +470,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/PROJECT_STATUS.md",
-      "bytes": 12748,
-      "sha256": "3f33e1ef797fef8aeeb12c391ce67a710bc803412f6b637ef3722e070e74fd3e"
+      "bytes": 12459,
+      "sha256": "bffbea834d1775eefb5eb1eb7fab5d362caf5e2abea2c3725e065068cf7465fd"
     },
     {
       "path": "srvprotiantiweb/docs/README.md",
@@ -595,8 +595,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-acceptance.md",
-      "bytes": 3537,
-      "sha256": "f86963c20b0e7206e97aa34a004d3322ef5308ba526000b62b884b4f21bf7cc7"
+      "bytes": 3231,
+      "sha256": "8a3238d9c4743e6ff49c4ab6e1c3530dc0d2507c34e9d7175df383a212a08d65"
     },
     {
       "path": "srvprotiantiweb/docs/goat-local-development.md",
@@ -1240,8 +1240,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/testing.md",
-      "bytes": 12538,
-      "sha256": "910fe974be37345afc008398e98ae3e3bfd5c29c5cc7b0713fb7f091f1b7ef21"
+      "bytes": 13141,
+      "sha256": "59842936e97f16bd745271d6e3acf44d56ee82b5bd16369677fdacef4736c40a"
     },
     {
       "path": "srvprotiantiweb/docs/upstream-audit.md",
@@ -1975,8 +1975,8 @@
     },
     {
       "path": "srvprotiantiweb/package.json",
-      "bytes": 15700,
-      "sha256": "6e2a617d7e95128b7d09f70b4a73046a6fe03b44653a77a67efe7c66d211a7f5"
+      "bytes": 15835,
+      "sha256": "9667509625b8b82c7a4cb027cca43b4e50c756167dd4a473b2c20332135701d5"
     },
     {
       "path": "srvprotiantiweb/playwright.config.ts",
@@ -3170,8 +3170,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/unit-tests.json",
-      "bytes": 3719,
-      "sha256": "c8f07e664b7c60ff8aebeebe112031e41a555f11d25779756a10034baeb7a35b"
+      "bytes": 3927,
+      "sha256": "af1cf450f50bc8b39dfddc0454c056db55cf359e3875e6b1da304fce82a680fa"
     },
     {
       "path": "srvprotiantiweb/scripts/waitroom_ui.mjs",
@@ -4650,8 +4650,8 @@
     },
     {
       "path": "srvprotiantiweb/src/styles/core.scss",
-      "bytes": 2602,
-      "sha256": "addf420a96828c25efc6802d7da781473fcfc0194dec8387a0421472180d0e48"
+      "bytes": 2911,
+      "sha256": "94530fa9925d1f0a01a8c0919f6f4145a5150e1940ff227e7c3e8237bf022d99"
     },
     {
       "path": "srvprotiantiweb/src/styles/inject.scss",
@@ -7960,8 +7960,8 @@
     },
     {
       "path": "srvprotiantiweb/vite.config.ts",
-      "bytes": 1028,
-      "sha256": "f9f96931c66a1f6ef9e0d57f879d8bee02fa339364d37f8952129509e90e2c93"
+      "bytes": 1232,
+      "sha256": "812bb8784fa01fd02b1fb8003931bfdb352946f0edfa141b65d6b5e6399119d9"
     },
     {
       "path": "srvprotiantiweb/wrangler.json",
@@ -40105,8 +40105,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-mobile-test.md",
-      "bytes": 10076,
-      "sha256": "c7693ae4d2668400c5eec90823067fd5d6f24a91421c3fdc9309fae3556e326f"
+      "bytes": 10270,
+      "sha256": "40f8e435bd7f970eddb1fff3c9fd99e115e80a473da456a73136b7d8139132a1"
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_server.cjs",
@@ -40115,8 +40115,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_site_browser.mjs",
-      "bytes": 14905,
-      "sha256": "06237703b8d21787367a965d5cc472a835b7edcb23035803ec8fc728301bb261"
+      "bytes": 16254,
+      "sha256": "233318220739f764b2963c079016f1316e2fa84237468c789a8d02e2c83e1b7e"
     },
     {
       "path": "srvprotiantiweb/scripts/prepare_goat_mobile_test.mjs",
@@ -40175,13 +40175,13 @@
     },
     {
       "path": "srvprotiantiweb/scripts/support/goat_mobile_relay.mjs",
-      "bytes": 1805,
-      "sha256": "94463180786915dec005f6ee11fdaf7a2455e5cd5894d8b57b8e0eb3c8f71b4e"
+      "bytes": 2383,
+      "sha256": "9d56832d31c25645dc140925c240dc7590bef53e4659321b73fc28fac8ec1ce8"
     },
     {
       "path": "srvprotiantiweb/scripts/support/prepare_goat_mobile_site.mjs",
-      "bytes": 1900,
-      "sha256": "32deed8b4c03657841182da609321c1bc598bd62881f121ac482b6071466660d"
+      "bytes": 2817,
+      "sha256": "010a24e8fb1450738d4abdcee8a8038ac5dcf02465ac46101af3194bfae70243"
     },
     {
       "path": "srvprotiantiweb/scripts/test_goat_mobile_relay.mjs",
@@ -40212,6 +40212,186 @@
       "path": "srvprotiantiweb/docs/goat-m1-evidence/traffic-two-turn.json",
       "bytes": 1522,
       "sha256": "fb183fbfde55ff7d49420ee6735730946d325de1abdea80bdebbf51bd858fe1e"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/precompress_goat_assets.mjs",
+      "bytes": 1566,
+      "sha256": "ecf2ab78505e29b2ba0320f242e2068618c0122818ee22224a673efb6ad3b878"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/package_goat_admin.mjs",
+      "bytes": 5402,
+      "sha256": "3c70cdecabd91a26037bef94ea37dbaa43018cf24768dd32f552dbf2523eee4a"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/goat_admin_browser.mjs",
+      "bytes": 6662,
+      "sha256": "c8132923a98959c8d261be0933586788f45500be24574e615b09203dffddae3c"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/support/goat_admin_package.mjs",
+      "bytes": 2295,
+      "sha256": "10f84d5b8eb2211af4d0b759702d9b1f3e8a25f7c6bf192e1b0b59a479cdace0"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/support/goat_static_assets.mjs",
+      "bytes": 1562,
+      "sha256": "34030e7086b7f08f5cbf98d40bb75c0d7699613cbe041370c347da2bf975b636"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_static_assets.mjs",
+      "bytes": 4165,
+      "sha256": "5b30a223604b6f970d2e10e723317d9b90ee8d93f4cd1ccac5d9036b5bba541c"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_admin_package.mjs",
+      "bytes": 2050,
+      "sha256": "a827ca56afaa4b310073f2a4d11575cc10ec714d2380631b8c0d0383f7a15f58"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_precompress.mjs",
+      "bytes": 1267,
+      "sha256": "e88572f855162457ec40843798732df3d7b6bd231dfaa98c5c0431bbe5e183d4"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_admin_entrypoint.mjs",
+      "bytes": 1697,
+      "sha256": "74b420aac1134d3ca7f5fcdff6bc4afa512c5d021ff227299af8e839066da9a9"
+    },
+    {
+      "path": "srvprotiantiweb/scripts/test_goat_fonts.mjs",
+      "bytes": 753,
+      "sha256": "203700f47fc4af48c30f55d6fc8cca63f485fe294e0516b036a10f99b0e23def"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-admin-handoff.md",
+      "bytes": 2535,
+      "sha256": "334fac96050f781570d087e1378c03ffa8422758016d846b672256a79597cef9"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/render-routes.mjs",
+      "bytes": 1782,
+      "sha256": "9f311a56d2ee698e4bdd8e712c15802b0b9ef2d4eaa17f4b4d9a1ab2832fd76b"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/Caddyfile.standalone",
+      "bytes": 180,
+      "sha256": "2007f3d833cb567e4fdbe6fece68fe6ba21900296d22999117baa654a94f39a1"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/Dockerfile.server",
+      "bytes": 1226,
+      "sha256": "57dcd558a61a3f1de270cb97b09796afdf5cc3001d1cef4cf5cdd174f5a72de3"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/Dockerfile.web",
+      "bytes": 1066,
+      "sha256": "ddb99ac643857087831aa007083a8776b2ece2364c2c8544c4996dde1409ecbd"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/healthcheck.cjs",
+      "bytes": 990,
+      "sha256": "171411edccfd69a159c764b0ec01d463a394ad8ebf8a1769332e4d53b4ffffd9"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/web-entrypoint.sh",
+      "bytes": 1194,
+      "sha256": "c7fc0612e33a0af6dd8bec52083a871a6df14e3be00ced81584ff95e927a3e61"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/verify.mjs",
+      "bytes": 1814,
+      "sha256": "e5c219999fc909a37082a2aeca1c280e1788c620924c3da8db5ddf94f6ee3741"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/README.md",
+      "bytes": 6163,
+      "sha256": "27dc3c3a2c7240ba60b5e90149c958dd6b105fe6a96c2f8b8572b457e4dfa48e"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/server-entrypoint.cjs",
+      "bytes": 1121,
+      "sha256": "b81566e10a6270dfad21d55a8ebbf1e8718c30eb6294fedd9d65c352e358d7c3"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/Caddyfile.proxy",
+      "bytes": 173,
+      "sha256": "3003903457768e10f982f04dfe320a46fce13cd172db48295c66e644efd9de2a"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/context.dockerignore",
+      "bytes": 237,
+      "sha256": "714dc8970a157438dc67d8d986532452a6611dec901d9052d1f76de754117d5e"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/compose.yaml",
+      "bytes": 2499,
+      "sha256": "1fcd452b6d8c1245a57ace149506ff6726f9335d326a8165295f73a6ddc0e4e1"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/.env.example",
+      "bytes": 443,
+      "sha256": "0ed122073d1a88eacf81fdd64ae9ca32626f5579e29652f3c96a8f7e9fee2dfe"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/image-pins.json",
+      "bytes": 620,
+      "sha256": "edcd962fb882f278cfa67389df54a9a759bd8fb877db7ffb346644df70170133"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/compose.tls.yaml",
+      "bytes": 127,
+      "sha256": "932074f7e07c8d4123d7ff540647098696ada73c7c06f725b6c56cab567441e0"
+    },
+    {
+      "path": "srvprotiantiweb/deployment/goat-admin/CHECKS.md",
+      "bytes": 1208,
+      "sha256": "a3a1007610fa54d8b743e918ac06b9a9955e9fc1b6a6292e555a298d4e8941d6"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-chromium-result.json",
+      "bytes": 701,
+      "sha256": "9c463b9d9f397385358f15abbefe2fbf5c609cdfca8f4452e54a2780e062cf6f"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-validation.json",
+      "bytes": 1218,
+      "sha256": "2728c6d30abddcc30c4b1f770f2429fe3ba88fffe77ca6f61fcaecc6f326aa12"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-browser-chromium.txt",
+      "bytes": 895,
+      "sha256": "b9f572ddb86068f594323da1104978e52be4031db7a224141320fc0c87b90e76"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-traffic.json",
+      "bytes": 1247,
+      "sha256": "1385cd152dd23d72341f847226058d911f390f5baed86a23e4ddb35e9e6c0683"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-webkit-result.json",
+      "bytes": 692,
+      "sha256": "079fc30038eea014a7b4ac0f8d2c396b7e1f8b44ac72cba80c118ac2ca53b5c9"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-browser-webkit.txt",
+      "bytes": 424,
+      "sha256": "d4c786610d467902e1671f62482d95e43021716d006d59a5303b626768b6c3ec"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-build.txt",
+      "bytes": 6723,
+      "sha256": "6b1f8cda8a42803be5a5d54d693605fd37f780e7202f095c5375f8061603cc97"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-compression.json",
+      "bytes": 5706,
+      "sha256": "1d085991aaf444e2d45cc626d71b8a9f0ed1d832e622eb1649e4d7bf96d2058a"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/admin-unit-tests.txt",
+      "bytes": 4115,
+      "sha256": "cbbc21c66aa2aed4e7832cad94d2ddf82f049e5b0eda89cbbbd9229d1f9bba2f"
     }
   ],
   "baseSnapshotTag": "archive-2026-11-26",

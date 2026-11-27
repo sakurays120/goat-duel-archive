@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import{readFileSync}from'node:fs';
+import{compileString}from'sass';
+const source=readFileSync('src/styles/core.scss','utf8');
+const goat=compileString('$neos-goat-build: true;\n'+source).css;
+const legacy=compileString('$neos-goat-build: false;\n'+source).css;
+assert.ok(!goat.includes('fonts.font.im')&&!goat.includes('@import url('),'GOAT bootstrap CSS cannot depend on a remote font stylesheet');
+assert.ok(goat.includes('--theme-font: system-ui'));
+assert.ok(legacy.includes('fonts.font.im')&&legacy.includes('--theme-font: "Electrolize"'),'Existing environments retain their configured fonts');
+console.log('PASS GOAT font isolation: no remote stylesheet dependency; existing environment fonts preserved');

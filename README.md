@@ -19,3 +19,11 @@
 本次存档完成后的新一轮结果见 [测试报告](TEST_REPORT.md)。固定源码快照保留在标签 `archive-2026-11-26`。
 
 手机验收入口：[GOAT 手机测试版](https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site)，操作和临时服务限制见[手机测试说明](srvprotiantiweb/docs/goat-mobile-test.md)。
+
+## 管理员独立部署交接
+
+当前交付为管理员自行构建运行的GOAT平台候选，不再依赖开发Mac或免费隧道。直接从仓库根目录按[管理员说明](deployment/goat-admin/README.md)设置实际HTTPS域名，选择独立证书或现有反代模式构建；无需先运行打包脚本。`SHA256SUMS`核对交付文件，`GOAT_RELEASE_TAG`区分本次镜像版本。
+
+本地88/88检查、类型与构建、原生Caddy和Chromium／WebKit双端召唤、放置及回合交接通过；网页构建预压缩、GOAT首屏不再依赖外部字体站。Docker Engine在本机不可用，目标Linux镜像首次构建、真实域名证书及云端／真机验收仍需管理员完成。临时演示通道已离线，不把旧站点当作常驻入口。
+
+可重新生成便于转交的ZIP：进入`srvprotiantiweb`安装锁定依赖后运行`npm run package:goat-admin`，详见[交接与边界](srvprotiantiweb/docs/goat-admin-handoff.md)。打包不会包含操作者的`.env`、私钥或未列入源清单的运行数据。

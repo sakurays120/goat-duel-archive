@@ -10,6 +10,15 @@ import arraybuffer from "vite-plugin-arraybuffer";
 // https://vitejs.dev/config/
 export default defineConfig({
   worker: { format: "es" },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: `$neos-goat-build: ${
+          process.env.VITE_RULE_ENVIRONMENT === "goat" ? "true" : "false"
+        };`,
+      },
+    },
+  },
   optimizeDeps: { entries: ["index.html"] },
   base: process.env.VITE_BASE_PATH || "/",
   plugins: [

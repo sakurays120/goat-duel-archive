@@ -71,3 +71,7 @@ GOAT配置与手机候选：`test:goat-runtime`纳入默认逻辑清单；`test:
 手机发布候选：`scripts/test_goat_mobile_gateway.mjs`加入默认套件（现82个脚本），使用真实Nginx检查只读资源路由、Origin、私有路径隔离及备用SSH连接的来源头处理；`npm run test:goat-mobile-public`与`goat_mobile_site_browser.mjs`使用真实公网及发布页面，不属于离线默认检查。启动、凭据处理与真机边界见[手机测试版](goat-mobile-test.md)。
 
 2026-11-27 手机测试更新：已弃用约15分钟轮换地址的localhost.run，改为tunnl会话通道与Site同源转发；当前私有页面双端开局和一致结算通过，默认83/83检查通过。自动化使用仅限Site的授权WebSocket桥接，真实手机与浏览器所有者会话握手待实测。启动和最长24小时限制见`docs/goat-mobile-test.md`。
+
+## GOAT 管理员交接候选
+
+`npm run test:unit`现包含88项脚本，新增资源预压缩、打包清单边界、启动输入与GOAT字体隔离检查。`npm run test:goat-admin-browser`在本机的独立GOAT服务前运行原生Caddy网关，覆盖资源摘要／gzip／Origin／私有路径和真实Core双端操作；加`-- --webkit`复测Safari内核。需要先准备原生Caddy 2.11.9测试工具及独立服务端构建，并确保测试端口空闲；见[管理员交接](goat-admin-handoff.md)。本机无Docker Engine，容器实际构建及真实域名证书尚不在通过范围内。

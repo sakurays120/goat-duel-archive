@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-27T04:35:35.097Z",
+  "registry": "registry-1.docker.io/library",
+  "images": [
+    {
+      "image": "node:24.22.2-bookworm",
+      "digest": "sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40"
+    },
+    {
+      "image": "node:24.22.2-bookworm-slim",
+      "digest": "sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9"
+    },
+    {
+      "image": "caddy:2.11.9-alpine",
+      "digest": "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
+    }
+  ],
+  "dockerBuildVerified": false,
+  "targetArchitectureRuntimeVerified": false
+}

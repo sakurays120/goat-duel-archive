@@ -1,0 +1,84 @@
+name: goat-platform
+services:
+  duel:
+    build:
+      context: ../..
+      dockerfile: deployment/goat-admin/Dockerfile.server
+    image: goat-platform-server:${GOAT_RELEASE_TAG:-local}
+    restart: unless-stopped
+    init: true
+    environment:
+      GOAT_PUBLIC_ORIGIN: ${GOAT_PUBLIC_ORIGIN:?Set GOAT_PUBLIC_ORIGIN in .env}
+      NOSTALGIA_PROFILE: goat
+      NODE_ENV: production
+      USE_REDIS: "false"
+      RANK_ENABLED: "false"
+      RESOURCES_DIR: /app/nostalgia-resources
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT: "120"
+      RATE_LIMIT_WINDOW: "60000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=128m,uid=1000,gid=1000
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [game]
+    healthcheck:
+      test: [CMD, node, /app/healthcheck.cjs]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    stop_grace_period: 30s
+    logging:
+      driver: local
+      options: {max-size: 10m, max-file: "3"}
+  web:
+    build:
+      context: ../..
+      dockerfile: deployment/goat-admin/Dockerfile.web
+    image: goat-platform-web:${GOAT_RELEASE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      duel: {condition: service_healthy}
+    environment:
+      GOAT_PUBLIC_ORIGIN: ${GOAT_PUBLIC_ORIGIN:?Set GOAT_PUBLIC_ORIGIN in .env}
+      GOAT_TLS_MODE: proxy
+      GOAT_TRUSTED_PROXY_CIDRS: ${GOAT_TRUSTED_PROXY_CIDRS:-127.0.0.1/32}
+      GOAT_WS_UPSTREAM: duel:14002
+      GOAT_HTTP_UPSTREAM: duel:17922
+    ports:
+      - 127.0.0.1:${GOAT_HTTP_PORT:-18080}:8080
+    read_only: true
+    tmpfs: [/tmp:rw,nosuid,noexec,size=16m]
+    volumes: [caddy_data:/data, caddy_config:/config]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    networks: [game, edge]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/healthz]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: local
+      options: {max-size: 10m, max-file: "3"}
+  verify:
+    profiles: [tools]
+    image: goat-platform-server:${GOAT_RELEASE_TAG:-local}
+    command: [node, /app/verify.mjs]
+    environment:
+      GOAT_PUBLIC_ORIGIN: ${GOAT_PUBLIC_ORIGIN:?Set GOAT_PUBLIC_ORIGIN in .env}
+    depends_on:
+      web: {condition: service_healthy}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [edge]
+networks:
+  game: {internal: true}
+  edge: {}
+volumes:
+  caddy_data: {}
+  caddy_config: {}

@@ -1,5 +1,7 @@
 # GOAT 手机测试版
 
+当前交付方式已改为[管理员独立部署包](goat-admin-handoff.md)。下文临时Sites入口保留为历史实验记录，免费对局通道已离线，不作为持续试玩地址。
+
 入口：[GOAT 手机测试版](https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site)。本轮修复发布时读取到该页已是公开访问，保留现有访问范围；本次修复没有更改分享设置。正式站点保持不变。
 
 ## 如何开始

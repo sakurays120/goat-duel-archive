@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash, X509Certificate } from "node:crypto";
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { chromium, webkit, expect } from "@playwright/test";
@@ -44,6 +45,7 @@ const origin = new URL(url).origin;
 assert.ok(origin.startsWith("https://") && (publicSite || serviceToken));
 const folder =
   ".audit-tmp/goat-mobile-live-site" +
+  (process.argv.includes("--admin-gateway") ? "-admin" : "") +
   (process.argv.includes("--wide-portrait") ? "-wide" : "") +
   (process.argv.includes("--webkit") ? "-webkit" : "");
 mkdirSync(folder, { recursive: true });
@@ -54,6 +56,21 @@ try {
     : chromium
   ).launch({
     headless: true,
+    ...(!process.argv.includes("--webkit") &&
+    process.argv.includes("--test-certificate")
+      ? {
+          args: [
+            "--ignore-certificate-errors-spki-list=" +
+              createHash("sha256")
+                .update(
+                  new X509Certificate(
+                    readFileSync(".audit-tmp/goat-local-cert/cert.pem"),
+                  ).publicKey.export({ type: "spki", format: "der" }),
+                )
+                .digest("base64"),
+          ],
+        }
+      : {}),
     ...(process.argv.includes("--webkit")
       ? {}
       : {
@@ -76,7 +93,9 @@ try {
   for (let i = 0; i < 2; i++) {
     const context = await browser.newContext({
       viewport: testViewport,
-      ...(localBackend ? { ignoreHTTPSErrors: true } : {}),
+      ...(localBackend || process.argv.includes("--test-certificate")
+        ? { ignoreHTTPSErrors: true }
+        : {}),
       isMobile: !process.argv.includes("--wide-portrait"),
       hasTouch: !process.argv.includes("--wide-portrait"),
       ...(process.argv.includes("--native-ws") && !publicSite
@@ -225,6 +244,23 @@ try {
     }
 
     page.on("pageerror", (error) => errors.push(error.message));
+    if (process.argv.includes("--admin-gateway")) {
+      page.on("requestfailed", (request) =>
+        console.log(
+          "Resource failure",
+          new URL(request.url()).pathname,
+          request.failure()?.errorText,
+        ),
+      );
+      page.on("response", (response) => {
+        if (response.status() >= 400)
+          console.log(
+            "Resource HTTP",
+            new URL(response.url()).pathname,
+            response.status(),
+          );
+      });
+    }
     pages.push(page);
     const response = await page.goto(url, { waitUntil: "domcontentloaded" });
     assert.equal(response.status(), 200);
@@ -336,13 +372,15 @@ try {
         url,
         room,
         viewport: testViewport,
-        ...(localBackend ? { ignoreHTTPSErrors: true } : {}),
+
         browserVersion: browser.version(),
-        tlsVerificationEnabled: true,
+        tlsVerificationEnabled:
+          !localBackend && !process.argv.includes("--test-certificate"),
         privateSiteServiceAccess: !publicSite,
         siteAudience: publicSite ? "public" : "private",
         serviceAccessRestrictedToSiteOrigin: true,
-        actualPublishedPageLoaded: true,
+        actualPublishedPageLoaded: !process.argv.includes("--admin-gateway"),
+        administratorGateway: process.argv.includes("--admin-gateway"),
         bothPlayersJoined: true,
         realCoreStarted: true,
         matchingResult: true,
@@ -366,7 +404,8 @@ try {
       measurement:
         "CDP encoded HTTP response bytes plus WebSocket payload bytes. Excludes TLS/TCP/IP/SSH overhead and HTTP request bytes. No request interception, browser cache initially empty; each side has its own cache.",
       localBackend,
-      tlsTestCertificateAllowed: localBackend,
+      tlsTestCertificateAllowed:
+        localBackend || process.argv.includes("--test-certificate"),
       players: traffic,
     };
     writeFileSync(
@@ -376,7 +415,7 @@ try {
     console.log("Traffic totals", JSON.stringify(result.players));
   }
   console.log(
-    "PASS published Site: real resources, two touch players, GOAT MR1/8000LP, real Core start and matching results; TLS validation enabled",
+    "PASS Site scenario: resources, both players summon/place, turn handoff and matching results (TLS scope is recorded in result.json)",
   );
 } catch (error) {
   console.error(

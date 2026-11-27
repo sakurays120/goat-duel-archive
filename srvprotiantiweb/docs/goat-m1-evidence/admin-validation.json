@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-11-27T05:05:18.049Z",
+  "scope": "Administrator delivery candidate: native Caddy and isolated matching GOAT server; not Docker or cloud production",
+  "unitScriptsPassed": 88,
+  "typeCheckPassed": true,
+  "goatBuildPassed": true,
+  "serverArchiveSourceDifferences": 0,
+  "realCaddyVersion": "2.11.9",
+  "caddyArchiveSha512": "166a8fdd183dc597ebe3a12d71e2e8eb313ab673ae8d3e286cb92bb0078d04233c23347543f7d7e8285b44136416e6718b0d106afe973de8ede4d81b6809c6bb",
+  "composeSchemaCommit": "6b3a2a93e77c30ded1aa8264307e74d1208a6eae",
+  "composeSchemaSha256": "49eb9a1e1de41315949f302f8e6221bb42acd6038977f7c0974e38596ec4cdf6",
+  "composeSchemaValidated": true,
+  "chromiumBrowserVerified": true,
+  "webkitBrowserVerified": true,
+  "bothPlayersSummonedAndPlaced": true,
+  "endPhaseAndTurnHandoff": true,
+  "localTestCertificateAllowed": true,
+  "externalGoatFontStylesheetRequired": false,
+  "database": {
+    "path": "environment/goat-200504-v1/zh-CN/cards.cdb",
+    "originalBytes": 4376576,
+    "gzipBytes": 1094801,
+    "sha256": "204b2844e0077bf509d13872529b321fa1506c722428bfb5f19a40cc6a29c5c6"
+  },
+  "dockerBuildVerified": false,
+  "productionTlsVerified": false,
+  "realDeviceVerified": false
+}

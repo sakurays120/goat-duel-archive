@@ -193,7 +193,9 @@
     "test:goat-natural-win": "node scripts/goat_interactions_browser.mjs --natural-win",
     "package:goat-candidate": "node scripts/package_goat_candidate.mjs",
     "test:goat-small-mobile": "node scripts/goat_interactions_browser.mjs --portrait --sort --size=320x568 --keyboard",
-    "test:goat-webkit-mobile": "node scripts/goat_interactions_browser.mjs --portrait --sort --size=320x568 --keyboard --webkit"
+    "test:goat-webkit-mobile": "node scripts/goat_interactions_browser.mjs --portrait --sort --size=320x568 --keyboard --webkit",
+    "package:goat-admin": "node scripts/package_goat_admin.mjs",
+    "test:goat-admin-browser": "node scripts/goat_admin_browser.mjs"
   },
   "eslintConfig": {
     "extends": [

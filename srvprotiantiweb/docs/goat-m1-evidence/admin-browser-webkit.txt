@@ -1,0 +1,6 @@
+CSS probe 200 text/css; charset=utf-8
+PASS real administrator gateway: resource pins, gzip HTTP byte identity, forbidden routes/query/origin
+Ready for Site QA JSON on stdin (input is hidden).
+PASS actual summon and place selection
+PASS phase end, turn handoff and second player's summon/place
+PASS Site scenario: resources, both players summon/place, turn handoff and matching results (TLS scope is recorded in result.json)

@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-27T04:59:21.688Z",
+  "scope": "Two fresh browser profiles: load app, join, guest goes first, both summon/place across two turns, then surrender. Not a complete naturally played duel.",
+  "measurement": "CDP encoded HTTP response bytes plus WebSocket payload bytes. Excludes TLS/TCP/IP/SSH overhead and HTTP request bytes. No request interception, browser cache initially empty; each side has its own cache.",
+  "localBackend": false,
+  "tlsTestCertificateAllowed": true,
+  "players": [
+    {
+      "player": 0,
+      "http": {
+        "siteBytes": 2576920,
+        "cardImageBytes": 483724,
+        "resourceApiBytes": 1264,
+        "otherBytes": 10313,
+        "requests": 60
+      },
+      "webSocket": {
+        "downloadPayloadBytes": 6446,
+        "uploadPayloadBytes": 460,
+        "receivedFrames": 178,
+        "sentFrames": 33
+      }
+    },
+    {
+      "player": 1,
+      "http": {
+        "siteBytes": 2576920,
+        "cardImageBytes": 520586,
+        "resourceApiBytes": 1264,
+        "otherBytes": 10273,
+        "requests": 60
+      },
+      "webSocket": {
+        "downloadPayloadBytes": 6443,
+        "uploadPayloadBytes": 450,
+        "receivedFrames": 176,
+        "sentFrames": 30
+      }
+    }
+  ]
+}

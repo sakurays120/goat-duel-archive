@@ -32590,8 +32590,8 @@
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/context.dockerignore",
-      "bytes": 237,
-      "sha256": "714dc8970a157438dc67d8d986532452a6611dec901d9052d1f76de754117d5e"
+      "bytes": 270,
+      "sha256": "f2c8c5171d3b7e64bed3c82b07fba20a00f05175c14e9d2bf45ffcb66d4e70a9"
     },
     {
       "path": "srvprotiantiweb/deployment/goat-admin/healthcheck.cjs",

@@ -17,3 +17,5 @@
 **/private-fixtures
 **/*.log
 **/.DS_Store
+
+**/deployment/goat-admin/native

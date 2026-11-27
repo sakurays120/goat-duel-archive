@@ -1,12 +1,14 @@
 {
   "project_id": "appgprj_6b08e0814f2c8191bec75966166d3aa0",
-  "deployment_id": "appgdep_6b08ec445f4c8191ab7c6f493a0aa74a",
-  "version_id": "appgprj_6b08e0814f2c8191bec75966166d3aa0~appgver_17830d32158c8191934f20b000193bbb",
+  "deployment_id": "appgdep_6b08fb6adad08191bae8d796b3974689",
+  "version_id": "appgprj_6b08e0814f2c8191bec75966166d3aa0~appgver_6bf25206ec248191839de2ff019bc32b",
   "status": "succeeded",
   "url": "https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site",
-  "sourceCommit": "5a872919b9193cf4d7c5539ef202fc397906968f",
+  "sourceCommit": "58868debac6ed6c150f83c3901903eab6900d252",
   "frontendRelay": true,
   "connector": "tunnl",
-  "ownerPrivate": true,
-  "deviceVerified": false
+  "ownerPrivate": false,
+  "deviceVerified": false,
+  "accessMode": "public",
+  "sharingChangedByThisFix": false
 }

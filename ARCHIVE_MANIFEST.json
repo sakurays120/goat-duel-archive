@@ -5000,8 +5000,8 @@
     },
     {
       "path": "srvprotiantiweb/src/ui/Duel/PlayMat/Card/index.tsx",
-      "bytes": 25277,
-      "sha256": "aa0d9659612b37525dfa7725078f5aebf770dceb9275e82fed370197a3e57b0e"
+      "bytes": 25529,
+      "sha256": "0a10f601d2822eb174ff89770a234a14907f965a85bb8f31da6976a2b7f97fbd"
     },
     {
       "path": "srvprotiantiweb/src/ui/Duel/PlayMat/Card/springs/attack.ts",
@@ -40105,8 +40105,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-mobile-test.md",
-      "bytes": 6233,
-      "sha256": "3115d3afdca6c4868979316d506ee17638810b952d13ca8de7db10a8558639f5"
+      "bytes": 8560,
+      "sha256": "fd2dd143576d098b65409316254f88a72c6d25b487cb109ead07a917a9150e45"
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_server.cjs",
@@ -40115,8 +40115,8 @@
     },
     {
       "path": "srvprotiantiweb/scripts/goat_mobile_site_browser.mjs",
-      "bytes": 6554,
-      "sha256": "1dbd4e6d7b76d43d9c6d570fcdc0dac086de59fb7fa4dc2bd531ccccaedc939d"
+      "bytes": 11208,
+      "sha256": "8e74001a3cb07cd3e2a390fc38163eaa50da1fa03ea1334616ebec5546553bed"
     },
     {
       "path": "srvprotiantiweb/scripts/prepare_goat_mobile_test.mjs",
@@ -40145,8 +40145,8 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-site-publication.json",
-      "bytes": 487,
-      "sha256": "ce5adbbb19848e55d3ce1057a8f2ae793de7879d0d70af482559a78a22cf3a2d"
+      "bytes": 550,
+      "sha256": "f7fc522b3325d4afb8237faeb0c3601611326dbc89da653dc19b247d1b4bc1ec"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-public-match-result.json",
@@ -40155,13 +40155,13 @@
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site-result.json",
-      "bytes": 639,
-      "sha256": "9a36e45eeb3966a805f22d35a3676830c9bdcedf81964bbcf601a26cdcafc8de"
+      "bytes": 515,
+      "sha256": "53107ab0670c9d223835b6f687cfd0d46d84f648a4795b961c8cd7b38ae1bc9c"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-live-site.png",
-      "bytes": 371987,
-      "sha256": "32c33b48b124a707c501fe09630c55e3bad720049550935893a2828e556ca7cc"
+      "bytes": 441922,
+      "sha256": "a7cb7e0872e9ba770712b881996185c57501257334ecf15e1c326cfd0fa12508"
     },
     {
       "path": "srvprotiantiweb/docs/goat-m1-evidence/mobile-final-unit.txt",
@@ -40187,6 +40187,21 @@
       "path": "srvprotiantiweb/scripts/test_goat_mobile_relay.mjs",
       "bytes": 1987,
       "sha256": "27012ad422c6f66509a552893dd122ff8c0561c7185a0a1269c4dfb3f5093cac"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/action-menu-regression-before.json",
+      "bytes": 483,
+      "sha256": "a5414b94a436e1e51ebd8719703aa278849e3b4317226ed6a6c6db8d7aa81834"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/action-menu-wide-result.json",
+      "bytes": 735,
+      "sha256": "fa0b07c7aa7a80576dda91387b3bf8cf02417b124895496c985dff3679fd3131"
+    },
+    {
+      "path": "srvprotiantiweb/docs/goat-m1-evidence/action-menu-webkit-result.json",
+      "bytes": 724,
+      "sha256": "9e949fec38333af09605468a194c1ccfa8676bb20785d10af00b009abb50a12c"
     }
   ],
   "baseSnapshotTag": "archive-2026-11-26",

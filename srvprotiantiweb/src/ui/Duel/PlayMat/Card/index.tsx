@@ -40,6 +40,7 @@ import { replayFieldWords } from "@/ui/Shared/DuelBoard/sceneWords";
 import { fieldPosition, fieldPositionLabel } from "@/variant/fieldSelection";
 import { previewMessages } from "@/variant/previewMessages";
 import { rememberedCode } from "@/variant/rememberedCard";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import {
   displayActiveOptionModal,
@@ -77,7 +78,9 @@ export const Card: React.FC<{
   const container = getUIContainer();
   const portrait = useMediaQuery("(orientation: portrait)");
   const mobile = useMobileInterface();
-  const actionFirst = portrait && mobile;
+  // GOAT uses the same action-first interaction in desktop portrait and on phones.
+  // Opening details on the same click can cover the only available command menu.
+  const actionFirst = isGoatEnvironment || (portrait && mobile);
   const { language } = useI18N();
   const words = previewMessages(language);
   const card = cardStore.inner[idx];

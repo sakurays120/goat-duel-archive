@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { chromium, expect } from "@playwright/test";
+import { chromium, webkit, expect } from "@playwright/test";
 
 // Service access is read from hidden stdin, never stored or forwarded off-site.
 if (process.stdin.isTTY) process.stdin.setRawMode(true);
-console.log("Ready for private Site QA JSON on stdin (input is hidden).");
+console.log("Ready for Site QA JSON on stdin (input is hidden).");
 const input = await new Promise((done) => {
   let text = "";
   const read = (chunk) => {
@@ -25,31 +25,63 @@ try {
 } catch {
   throw Error("Invalid private QA input");
 }
+const inputMethod = process.argv.includes("--wide-portrait") ? "click" : "tap";
+const testViewport = process.argv.includes("--wide-portrait")
+  ? { width: 1226, height: 1430 }
+  : { width: 390, height: 844 };
+const publicSite = process.argv.includes("--public-site");
 const origin = new URL(url).origin;
-assert.ok(origin.startsWith("https://") && serviceToken);
-const folder = ".audit-tmp/goat-mobile-live-site";
+assert.ok(origin.startsWith("https://") && (publicSite || serviceToken));
+const folder =
+  ".audit-tmp/goat-mobile-live-site" +
+  (process.argv.includes("--wide-portrait") ? "-wide" : "") +
+  (process.argv.includes("--webkit") ? "-webkit" : "");
 mkdirSync(folder, { recursive: true });
 let browser;
 try {
-  browser = await chromium.launch({
+  browser = await (process.argv.includes("--webkit")
+    ? webkit
+    : chromium
+  ).launch({
     headless: true,
-    executablePath:
-      process.env.PLAYWRIGHT_BROWSER_EXECUTABLE ||
-      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ...(process.argv.includes("--webkit")
+      ? {}
+      : {
+          executablePath:
+            process.env.PLAYWRIGHT_BROWSER_EXECUTABLE ||
+            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        }),
   });
-  const requireServer = createRequire(new URL("../../Nostalgia-duel-server/package.json", import.meta.url));
+  const requireServer = createRequire(
+    new URL("../../Nostalgia-duel-server/package.json", import.meta.url),
+  );
   const AuthenticatedSocket = requireServer("ws");
   const sockets = [];
-  browser.on("disconnected",()=>{for(const socket of sockets)socket.terminate();});
+  browser.on("disconnected", () => {
+    for (const socket of sockets) socket.terminate();
+  });
   const pages = [],
     errors = [];
   const room = `goat#${Date.now()}`;
   for (let i = 0; i < 2; i++) {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      isMobile: true,
-      hasTouch: true,
+      viewport: testViewport,
+      isMobile: !process.argv.includes("--wide-portrait"),
+      hasTouch: !process.argv.includes("--wide-portrait"),
+      ...(process.argv.includes("--native-ws") && !publicSite
+        ? {
+            extraHTTPHeaders: {
+              "OAI-Sites-Authorization": `Bearer ${serviceToken}`,
+            },
+          }
+        : {}),
     });
+    if (process.argv.includes("--native-ws"))
+      await context.route("**/*", async (route) => {
+        const headers = { ...route.request().headers() };
+        delete headers["oai-sites-authorization"];
+        await route.continue({ headers });
+      });
     await context.route(`${origin}/**`, async (route) => {
       assert.equal(new URL(route.request().url()).origin, origin);
       try {
@@ -57,7 +89,9 @@ try {
           maxRedirects: 0,
           headers: {
             ...route.request().headers(),
-            "OAI-Sites-Authorization": `Bearer ${serviceToken}`,
+            ...(!publicSite
+              ? { "OAI-Sites-Authorization": `Bearer ${serviceToken}` }
+              : {}),
           },
         });
         if (response.status() >= 300 && response.status() < 400) {
@@ -71,20 +105,39 @@ try {
     });
     // The real private Site requires service authorization on the WS handshake.
     // Bridge binary frames without changing game packets; credentials stay on-site.
-    await context.routeWebSocket(origin.replace("https://", "wss://") + "/neos", (route) => {
-      const socket = new AuthenticatedSocket(route.url(), {
-        headers: { Origin: origin, "OAI-Sites-Authorization": `Bearer ${serviceToken}` },
-        followRedirects: false,
-      });
-      sockets.push(socket);
-      const pending=[];
-      route.onMessage((message)=>socket.readyState===1 ? socket.send(message) : pending.push(message));
-      socket.on("open",()=>{for(const message of pending)socket.send(message);pending.length=0;});
-      socket.on("message",(message,binary)=>route.send(binary?message:message.toString()));
-      socket.on("error",()=>{errors.push("Private Site WebSocket transport failed");void route.close();});
-      socket.on("close",()=>void route.close());
-      route.onClose(()=>socket.close());
-    });
+    if (!process.argv.includes("--native-ws"))
+      await context.routeWebSocket(
+        origin.replace("https://", "wss://") + "/neos",
+        (route) => {
+          const socket = new AuthenticatedSocket(route.url(), {
+            headers: {
+              Origin: origin,
+              "OAI-Sites-Authorization": `Bearer ${serviceToken}`,
+            },
+            followRedirects: false,
+          });
+          sockets.push(socket);
+          const pending = [];
+          route.onMessage((message) =>
+            socket.readyState === 1
+              ? socket.send(message)
+              : pending.push(message),
+          );
+          socket.on("open", () => {
+            for (const message of pending) socket.send(message);
+            pending.length = 0;
+          });
+          socket.on("message", (message, binary) =>
+            route.send(binary ? message : message.toString()),
+          );
+          socket.on("error", () => {
+            errors.push("Private Site WebSocket transport failed");
+            void route.close();
+          });
+          socket.on("close", () => void route.close());
+          route.onClose(() => socket.close());
+        },
+      );
     await context.addInitScript(() => localStorage.setItem("language", "cn"));
     const page = await context.newPage();
     page.on("pageerror", (error) => errors.push(error.message));
@@ -100,33 +153,87 @@ try {
     ).toBeVisible();
     if (!i)
       await page.screenshot({ path: folder + "/home.png", fullPage: true });
-    await page.getByRole("button", { name: "进入联机", exact: true }).tap();
+    await page
+      .getByRole("button", { name: "进入联机", exact: true })
+      [inputMethod]();
     await page.locator("#player-nickname").fill(`Phone Site QA ${i}`);
     await page.locator("#room-name").fill(room);
-    await page.getByTestId("connect-submit").tap();
+    await page.getByTestId("connect-submit")[inputMethod]();
     await expect(page.getByTestId("waitroom")).toBeVisible({ timeout: 30000 });
     await expect(page.getByTestId("room-host-info")).toContainText("MR: 1");
     await expect(page.getByTestId("room-host-info")).toContainText("LP: 8000");
-    await page.getByTestId("waitroom-ready-toggle").tap();
+    await page.getByTestId("waitroom-ready-toggle")[inputMethod]();
     await expect(page.getByTestId("waitroom-ready-toggle")).toHaveAttribute(
       "data-player-ready",
       "true",
     );
   }
   const [a, b] = pages;
-  await a.getByTestId("waitroom-start").tap();
-  await a.getByTestId("waitroom-mora-rock").tap();
-  await b.getByTestId("waitroom-mora-scissors").tap();
-  await a.getByTestId("waitroom-tp-first").tap();
+  await a.getByTestId("waitroom-start")[inputMethod]();
+  await a.getByTestId("waitroom-mora-rock")[inputMethod]();
+  await b.getByTestId("waitroom-mora-scissors")[inputMethod]();
+  await a
+    .getByTestId(
+      process.argv.includes("--guest-first")
+        ? "waitroom-tp-second"
+        : "waitroom-tp-first",
+    )
+    [inputMethod]();
   for (const page of pages) {
     await expect(page.getByTestId("goat-phase-badge")).toContainText("G1", {
       timeout: 30000,
     });
     await expect(page.getByTestId("duel-player-life").first()).toBeVisible();
   }
+  const actor = process.argv.includes("--guest-first") ? b : a;
+  const actionable = actor.locator(
+    '[data-testid="duel-card"][data-card-zone="HAND"][data-card-idle-actions*="SUMMON"]',
+  );
+  await expect(actionable.first()).toBeVisible({ timeout: 30000 });
+  await actionable.first()[inputMethod]();
+  await expect(actor.getByTestId("duel-card-detail")).not.toBeVisible();
+  await actor.getByTestId("duel-action-summon")[inputMethod]();
+  const place = actor.locator(
+    '[data-testid="duel-zone"][data-place-selectable="true"]',
+  );
+  await expect(place.first()).toBeVisible({ timeout: 15000 });
+  await place.first()[inputMethod]();
+  await expect(
+    actor.locator('[data-testid="duel-card"][data-card-zone="MZONE"]'),
+  ).not.toHaveCount(0, { timeout: 15000 });
+  console.log("PASS actual summon and place selection");
+  await actor.getByTestId("duel-phase-select")[inputMethod]();
+  await actor.getByTestId("duel-phase-end")[inputMethod]();
+  const nextActor = actor === a ? b : a;
+  const nextCard = nextActor
+    .locator(
+      '[data-testid="duel-card"][data-card-zone="HAND"][data-card-idle-actions*="SUMMON"]',
+    )
+    .first();
+  await expect(nextCard).toBeVisible({ timeout: 30000 });
+  await nextCard[inputMethod]();
+  await expect(nextActor.getByTestId("duel-card-detail")).not.toBeVisible();
+  await nextActor.getByTestId("duel-action-summon")[inputMethod]();
+  const nextPlace = nextActor
+    .locator('[data-testid="duel-zone"][data-place-selectable="true"]')
+    .first();
+  await expect(nextPlace).toBeVisible({ timeout: 15000 });
+  await nextPlace[inputMethod]();
+  const nextController = await nextActor
+    .getByTestId("duel-board-viewport")
+    .getAttribute("data-view-controller");
+  await expect(
+    nextActor
+      .locator(
+        `[data-testid="duel-card"][data-card-zone="MZONE"][data-card-controller="${nextController}"]`,
+      )
+      .first(),
+  ).toBeVisible({ timeout: 15000 });
+  await expect(nextActor.getByTestId("goat-phase-badge")).toContainText("T2");
+  console.log("PASS phase end, turn handoff and second player's summon/place");
   await a.screenshot({ path: folder + "/duel.png", fullPage: true });
-  await a.getByTestId("duel-surrender").tap();
-  await a.getByTestId("duel-surrender-confirm").tap();
+  await a.getByTestId("duel-surrender")[inputMethod]();
+  await a.getByTestId("duel-surrender-confirm")[inputMethod]();
   await expect(a.getByTestId("duel-end-modal")).toHaveAttribute(
     "data-duel-result",
     "defeated",
@@ -144,15 +251,21 @@ try {
       {
         url,
         room,
-        viewport: { width: 390, height: 844 },
+        viewport: testViewport,
         browserVersion: browser.version(),
         tlsVerificationEnabled: true,
-        privateSiteServiceAccess: true,
+        privateSiteServiceAccess: !publicSite,
+        siteAudience: publicSite ? "public" : "private",
         serviceAccessRestrictedToSiteOrigin: true,
         actualPublishedPageLoaded: true,
         bothPlayersJoined: true,
         realCoreStarted: true,
         matchingResult: true,
+        realSummonAndPlaceSelection: true,
+        bothPlayersSummonedAndPlaced: true,
+        endPhaseAndTurnHandoff: true,
+        guestGoesFirst: process.argv.includes("--guest-first"),
+        nativeBrowserWebSocket: process.argv.includes("--native-ws"),
         realDeviceVerified: false,
       },
       null,
@@ -160,10 +273,34 @@ try {
     ) + "\n",
   );
   console.log(
-    "PASS published private Site: real resources, two touch players, GOAT MR1/8000LP, real Core start and matching results; TLS validation enabled",
+    "PASS published Site: real resources, two touch players, GOAT MR1/8000LP, real Core start and matching results; TLS validation enabled",
   );
 } catch (error) {
-  console.error(String(error.stack).replaceAll(serviceToken, "[redacted]"));
+  console.error(
+    String(error.stack).replaceAll(
+      serviceToken || "__no_secret__",
+      "[redacted]",
+    ),
+  );
+  for (const [i, page] of (
+    browser?.contexts().flatMap((c) => c.pages()) || []
+  ).entries()) {
+    try {
+      await page.screenshot({
+        path: folder + `/failure-${i}.png`,
+        fullPage: true,
+      });
+      console.log(
+        "UI diagnostic",
+        i,
+        await page
+          .locator('[data-testid="duel-card"][data-card-zone="HAND"]')
+          .evaluateAll((cs) =>
+            cs.map((c) => c.getAttribute("data-card-idle-actions")),
+          ),
+      );
+    } catch {}
+  }
   process.exitCode = 1;
 } finally {
   await browser?.close();

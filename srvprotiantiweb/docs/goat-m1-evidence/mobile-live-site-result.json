@@ -1,21 +1,17 @@
 {
   "url": "https://goat-phone-test-sakurays120.vinouslark5.chatgpt.site",
-  "room": "goat#1795746936026",
-  "viewport": {
-    "width": 390,
-    "height": 844
-  },
-  "browserVersion": "158.0.8127.38",
-  "tlsVerificationEnabled": true,
-  "privateSiteServiceAccess": true,
-  "serviceAccessRestrictedToSiteOrigin": true,
-  "actualPublishedPageLoaded": true,
-  "bothPlayersJoined": true,
-  "realCoreStarted": true,
-  "matchingResult": true,
+  "sourceCommit": "58868debac6ed6c150f83c3901903eab6900d252",
+  "siteAudience": "public",
+  "nativeBrowserWebSocket": true,
+  "serviceAccessCredentialsUsed": false,
+  "bothPlayersSummonedAndPlaced": true,
+  "endPhaseAndTurnHandoff": true,
+  "matchingResults": true,
+  "checks": [
+    "action-menu-wide-result.json",
+    "action-menu-webkit-result.json"
+  ],
   "realDeviceVerified": false,
-  "frontendRelay": true,
-  "authenticatedWebSocketBridgeForAutomation": true,
-  "browserHandshakeWithOwnerSessionVerified": false,
-  "checkedAt": "2026-11-27T02:36:00Z"
+  "typeCheckPassed": true,
+  "buildPassed": true
 }

@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-27",
+  "siteSourceCommit": "5a872919b9193cf4d7c5539ef202fc397906968f",
+  "viewport": {"width": 1226, "height": 1430},
+  "nativeBrowserWebSocket": true,
+  "guestGoesFirst": true,
+  "summonReachedPlacePrompt": true,
+  "placeClickFailed": true,
+  "observedBlocker": "ant-drawer-body intercepted pointer events over the selectable monster zone",
+  "scope": "Automated reproduction of details-panel interference; does not prove every reported wait has this cause."
+}

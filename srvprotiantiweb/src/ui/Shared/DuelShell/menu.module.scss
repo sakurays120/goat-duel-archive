@@ -312,17 +312,25 @@
   border: 1px solid #cad6d9;
   box-shadow: 0 2px 8px #657b8914;
   border-radius: 12px;
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) repeat(3, minmax(44px, 1fr));
+  width: min(284px, var(--goat-controls-width, 69vw));
   align-items: stretch;
   > button {
-    height: 56px;
+    min-width: 44px;
+    width: 100%;
+    height: 48px;
+    justify-content: center;
+    gap: 4px;
+    padding-inline: 2px;
     color: #344655;
     background: #f3f7f6;
     border: 1px solid #d2dfdf;
     border-radius: 8px;
   }
   .phaseCircle {
-    height: 56px;
-    width: 66px;
+    height: 48px;
+    width: 100%;
     border-radius: 8px;
     border: 1px solid #94b8ba;
     small { color: #567781; }
@@ -331,3 +339,7 @@
 }
 .goatCompact .phaseCircle strong { color: #344655; }
 .goatCompact > button:disabled { color: #526977; background: #f7f9f5; }
+
+.goatCompact > button:not(:disabled):active {
+  background: #ddecec;
+}

@@ -10,6 +10,7 @@ import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 import { displayActiveOptionModal, runActiveAction } from "./Message";
 import { interactTypeToString } from "./utils";
 
+const HOLD_DELAY_MS = 500;
 const { HAND, MZONE, SZONE, GRAVE } = ygopro.CardZone;
 const { SUMMON, SP_SUMMON, MSET, SSET, ACTIVATE } = InteractType;
 type Card = (typeof cardStore.inner)[number];
@@ -31,7 +32,80 @@ function actionsAt(card: Card, zone: ygopro.CardZone) {
   );
 }
 
-async function dropCard(card: Card, destination: Destination) {
+function chooseNearDrop(
+  options: { response: number; info: string }[],
+  signal: AbortSignal,
+  point: { x: number; y: number },
+  name: string,
+  setCancel: (cancel: (() => void) | undefined) => void,
+): Promise<number | undefined> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve(undefined);
+      return;
+    }
+    const overlay = document.createElement("div");
+    overlay.className = "duel-drop-overlay";
+    const menu = document.createElement("div");
+    menu.className = "duel-drop-menu";
+    menu.dataset.testid = "duel-drop-menu";
+    menu.setAttribute("role", "group");
+    menu.setAttribute("aria-label", name);
+    const cancel = () => finish();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopImmediatePropagation();
+        cancel();
+      }
+    };
+    function finish(choice?: number) {
+      signal.removeEventListener("abort", cancel);
+      document.removeEventListener("keydown", onKey, true);
+      setCancel(undefined);
+      overlay.remove();
+      resolve(choice);
+    }
+    for (const option of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = option.info;
+      button.addEventListener("click", () => finish(option.response));
+      menu.append(button);
+    }
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) cancel();
+    });
+    overlay.append(menu);
+    document.body.append(overlay);
+    const bounds = overlay.getBoundingClientRect();
+    const { width, height } = menu.getBoundingClientRect();
+    const x = point.x - bounds.left;
+    const y = point.y - bounds.top;
+    const above = y - height - 14;
+    menu.style.left = `${Math.max(
+      8,
+      Math.min(x - width / 2, bounds.width - width - 8),
+    )}px`;
+    menu.style.top = `${Math.max(
+      8,
+      Math.min(above >= 8 ? above : y + 14, bounds.height - height - 8),
+    )}px`;
+    setCancel(cancel);
+    signal.addEventListener("abort", cancel, { once: true });
+    document.addEventListener("keydown", onKey, true);
+  });
+}
+
+async function dropCard(
+  card: Card,
+  destination: Destination,
+  choose: (
+    options: { response: number; info: string }[],
+    signal: AbortSignal,
+    name: string,
+  ) => Promise<number | undefined> = (options, signal, name) =>
+    displayActiveOptionModal(name, options, signal, true),
+) {
   const container = getUIContainer();
   await runActiveAction(container, async (lease) => {
     const actions = actionsAt(card, destination.zone);
@@ -51,11 +125,10 @@ async function dropCard(card: Card, destination: Destination) {
           ? getCardStr(card.meta, (action.activateIndex ?? 0) & 0xf) ?? "发动"
           : "发动",
     }));
-    const choice = await displayActiveOptionModal(
-      card.meta.text.name ?? String(card.code),
+    const choice = await choose(
       options,
       lease.signal,
-      true,
+      card.meta.text.name ?? String(card.code),
     );
     if (choice === undefined || !lease.valid()) return;
     const action = actions[choice];
@@ -79,6 +152,8 @@ export function HandDrag() {
     let drag:
       | {
           id: number;
+          touch: boolean;
+          menuOpened?: boolean;
           card: Card;
           element: HTMLElement;
           x: number;
@@ -93,8 +168,11 @@ export function HandDrag() {
     let frame = 0;
     let point = { x: 0, y: 0 };
     let hovered: HTMLElement | undefined;
+    let holdTimer: number | undefined;
+    let cancelMenu: (() => void) | undefined;
     const highlighted = new Set<HTMLElement>();
     const clear = () => {
+      window.clearTimeout(holdTimer);
       cancelAnimationFrame(frame);
       frame = 0;
       drag?.ghost?.remove();
@@ -148,6 +226,7 @@ export function HandDrag() {
     };
     const paint = () => {
       frame = 0;
+      if (drag?.menuOpened) return;
       if (!valid() || !drag?.ghost) {
         clear();
         return;
@@ -155,18 +234,44 @@ export function HandDrag() {
       drag.ghost.style.transform = `translate3d(${point.x - 28}px, ${
         point.y - 78
       }px, 0)`;
-      hovered?.removeAttribute("data-drag-over");
-      hovered =
+      const target =
         document
           .elementsFromPoint(point.x, point.y)
           .map((element) =>
             element.closest<HTMLElement>('[data-testid="duel-zone"]'),
           )
           .find((element) => element && highlighted.has(element)) ?? undefined;
-      hovered?.setAttribute("data-drag-over", "true");
+      if (target === hovered) return;
+      window.clearTimeout(holdTimer);
+      hovered?.removeAttribute("data-drag-over");
+      hovered = target;
+      if (!target) return;
+      target.setAttribute("data-drag-over", "true");
+      if (!drag.touch) return;
+      holdTimer = window.setTimeout(() => {
+        if (
+          !drag ||
+          !valid() ||
+          hovered !== target ||
+          !target.isConnected ||
+          !eligible(target, drag.card)
+        )
+          return;
+        const anchor = { ...point };
+        void dropCard(
+          drag.card,
+          destinationOf(target),
+          (options, signal, name) => {
+            if (drag) drag.menuOpened = true;
+            return chooseNearDrop(options, signal, anchor, name, (cancel) => {
+              cancelMenu = cancel;
+            });
+          },
+        );
+      }, HOLD_DELAY_MS);
     };
     const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0 || drag) return;
+      if (!event.isPrimary || event.button !== 0 || drag || cancelMenu) return;
       if (
         Array.from(document.querySelectorAll(".ant-modal-wrap")).some(
           (element) => element.getClientRects().length > 0,
@@ -190,6 +295,7 @@ export function HandDrag() {
         return;
       drag = {
         id: event.pointerId,
+        touch: event.pointerType !== "mouse",
         card,
         element,
         x: event.clientX,
@@ -200,7 +306,7 @@ export function HandDrag() {
       };
     };
     const move = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag || event.pointerId !== drag.id || drag.menuOpened) return;
       if (!valid()) {
         clear();
         return;
@@ -250,10 +356,16 @@ export function HandDrag() {
         paint();
         suppressClickUntil = Date.now() + 400;
       }
+      if (event.type === "pointercancel") cancelMenu?.();
       const card = drag?.card;
       const destination = hovered && destinationOf(hovered);
       const accepted =
-        event.type === "pointerup" && valid() && active && card && destination;
+        event.type === "pointerup" &&
+        !drag?.touch &&
+        valid() &&
+        active &&
+        card &&
+        destination;
       clear();
       if (accepted) void dropCard(card!, destination!);
     };
@@ -268,7 +380,10 @@ export function HandDrag() {
         event.stopImmediatePropagation();
       }
     };
-    const cancel = () => clear();
+    const cancel = () => {
+      cancelMenu?.();
+      clear();
+    };
     document.addEventListener("pointerdown", down);
     document.addEventListener("pointermove", move, { passive: false });
     document.addEventListener("pointerup", end);
@@ -278,7 +393,7 @@ export function HandDrag() {
     window.addEventListener("resize", cancel);
     document.addEventListener("visibilitychange", cancel);
     return () => {
-      clear();
+      cancel();
       document.removeEventListener("pointerdown", down);
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", end);

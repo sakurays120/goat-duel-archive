@@ -260,7 +260,7 @@ try {
       })),
       {
         canvas: "rgb(255, 248, 232)",
-        body: "rgba(0, 0, 0, 0)",
+        body: "rgb(255, 248, 232)",
         field: "rgb(255, 248, 232)",
       },
     );
@@ -287,6 +287,7 @@ try {
     );
     await a.screenshot({ path: folder + "/opening.png", fullPage: true });
   }
+  let checkSpellDragOrder;
   if (portrait && engine === "chromium" && !sorting) {
     const touch = await a.context().newCDPSession(a);
     const menu = a.getByTestId("duel-drop-menu");
@@ -305,8 +306,8 @@ try {
     const target = await center(zones.last());
     const send = (type, ...touchPoints) =>
       touch.send("Input.dispatchTouchEvent", { type, touchPoints });
-    const dragTo = async (point) => {
-      const start = await handCard.evaluate((element) => {
+    const dragTo = async (point, source = handCard) => {
+      const start = await source.evaluate((element) => {
         const rect = element.getBoundingClientRect();
         for (let x = rect.left + 4; x < rect.right - 4; x += 4) {
           const y = rect.top + rect.height / 2;
@@ -320,6 +321,20 @@ try {
       await send("touchMove", point);
     };
     const responseCount = () => a.evaluate(() => window.__goatSent.length);
+    checkSpellDragOrder = async () => {
+      const zone = a.locator(
+        `[data-testid="duel-zone"][data-zone="SZONE"][data-controller="${controller}"][data-sequence="0"]`,
+      );
+      await dragTo(await center(zone), card(a, fixture.equip, "HAND"));
+      await expect(menu).toBeVisible();
+      assert.deepEqual(await menu.getByRole("button").allTextContents(), [
+        "EFFECT",
+        "SET",
+      ]);
+      await send("touchEnd");
+      await expect(menu).toBeHidden();
+      actions.push("spell drag shows EFFECT before SET");
+    };
     const before = await responseCount();
     await dragTo(next);
     await send("touchEnd");
@@ -331,10 +346,10 @@ try {
     );
 
     await dragTo(next);
-    await a.waitForTimeout(240);
+    await a.waitForTimeout(120);
     await expect(menu).toBeHidden();
     await send("touchMove", target);
-    await a.waitForTimeout(260);
+    await a.waitForTimeout(120);
     await expect(menu).toBeHidden();
     await expect(menu).toBeVisible();
     const active = menu.locator('[data-slide-active="true"]');
@@ -394,11 +409,12 @@ try {
         attributeFilter: ["data-drag-over"],
       });
     });
-    await dragTo(target);
+    const zone = await zones.last().boundingBox();
+    await dragTo({ x: zone.x + zone.width / 2, y: zone.y + zone.height + 7 });
     await expect(menu).toBeVisible();
     const holdDuration = await a.evaluate(() => window.__goatHoldDuration);
     assert.ok(
-      holdDuration >= 380 && holdDuration < 490,
+      holdDuration >= 180 && holdDuration < 290,
       `hold took ${holdDuration} ms`,
     );
     const buttons = menu.getByRole("button");
@@ -589,6 +605,7 @@ try {
   }
   actions.push("decline optional counter-trap activation after summon");
   await expect(card(a, fixture.secondMonster, "MZONE")).toBeVisible();
+  await checkSpellDragOrder?.();
   await play(a, fixture.equip, "HAND", "activate");
   await expect(modal(a)).toBeVisible();
   if (portrait) {
@@ -789,7 +806,33 @@ try {
     "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
   );
   await phase(a, "battle");
-  await play(a, fixture.attacker, "MZONE", "attack", false);
+  if (portrait && engine === "chromium" && !sorting) {
+    const touch = await a.context().newCDPSession(a);
+    const attacker = card(a, fixture.attacker, "MZONE");
+    const defender = card(a, fixture.defender, "MZONE");
+    await expect(attacker).toHaveAttribute("data-card-idle-actions", /ATTACK/);
+    const center = async (locator) => {
+      const { x, y, width, height } = await locator.boundingBox();
+      return { x: x + width / 2, y: y + height / 2 };
+    };
+    const send = (type, ...touchPoints) =>
+      touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const start = await center(attacker);
+    await send("touchStart", start);
+    await send("touchMove", { x: start.x, y: start.y - 22 });
+    await send("touchMove", await center(defender));
+    const button = a
+      .getByTestId("duel-drop-menu")
+      .getByRole("button", { name: /^ATK/ });
+    await expect(button).toBeVisible();
+    await send("touchMove", await center(button));
+    await expect(button).toHaveAttribute("data-slide-active", "true");
+    await send("touchEnd");
+    await expect(button).toBeHidden();
+    actions.push("touch drag confirms ATK over the opponent's monster");
+  } else {
+    await play(a, fixture.attacker, "MZONE", "attack", false);
+  }
   const remaining = String(4000 - fixture.expectedDamage);
   // Rush Recklessly remains in A's hand, so the real core offers optional
   // attack/damage timing windows. Decline each displayed chain, without
@@ -818,6 +861,10 @@ try {
             )
             .first();
           if (await target.count()) {
+            assert.ok(
+              !(portrait && engine === "chromium" && !sorting),
+              "drag attack must submit its selected monster without a second prompt",
+            );
             if ((await target.getAttribute("data-field-selected")) !== "true")
               await target.locator(".ant-pro-checkcard")[press]();
             const submit = page.locator(

@@ -13,6 +13,7 @@ import {
   setPlacementIntent,
   setPositionPreference,
 } from "@/service/duel/autoPlace";
+import { setDragAttack } from "@/service/duel/dragAttack";
 import { settingStore } from "@/stores/settingStore";
 import { useI18N } from "@/ui/I18N";
 import { duelInteractionMessages } from "@/variant/duelInteraction";
@@ -85,6 +86,7 @@ export interface ActiveAction {
   placeZone?: ygopro.CardZone;
   placeSequence?: number;
   positionPreference?: PositionPreference;
+  attackTargetUuid?: string;
   response: number;
   responseSource?: "idle" | "battle";
   label: string;
@@ -114,6 +116,7 @@ export async function runActiveAction(
     return lease.submit(() => {
       setPlacementIntent(container, action.placeZone, action.placeSequence);
       setPositionPreference(container, action.positionPreference);
+      setDragAttack(container, action.attackTargetUuid);
       if (action.responseSource === "battle")
         sendSelectBattleCmdResponse(container.conn, action.response);
       else sendSelectIdleCmdResponse(container.conn, action.response);

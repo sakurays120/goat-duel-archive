@@ -11,11 +11,13 @@ import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 import { runActiveAction } from "./Message";
 import { interactTypeToString } from "./utils";
 
-const HOLD_DELAY_MS = 400;
+const HOLD_DELAY_MS = 200;
+const ATTACK_DELAY_MS = 100;
+const SNAP_DISTANCE = 14;
 const MENU_CLEARANCE = 30;
 const SLIDE_THRESHOLD = 12;
 const { HAND, MZONE, SZONE, GRAVE } = ygopro.CardZone;
-const { SUMMON, SP_SUMMON, MSET, SSET, ACTIVATE } = InteractType;
+const { SUMMON, SP_SUMMON, MSET, SSET, ACTIVATE, ATTACK } = InteractType;
 type Card = (typeof cardStore.inner)[number];
 type DragAction = Card["idleInteractivities"][number];
 interface DropOption {
@@ -38,10 +40,16 @@ interface Destination {
   controller: number;
   zone: ygopro.CardZone;
   sequence: number;
+  attackTargetUuid?: string;
 }
 
 /** Only commands advertised by the current Core question can start a gesture. */
 function actionsAt(card: Card, zone: ygopro.CardZone) {
+  if (card.location.zone === MZONE)
+    return card.idleInteractivities.filter(
+      (action) =>
+        action.interactType === ATTACK && action.responseSource === "battle",
+    );
   const monster = ((card.meta.data.type ?? 0) & 1) !== 0;
   return card.idleInteractivities.filter(({ interactType: action }) =>
     zone === MZONE
@@ -171,8 +179,17 @@ async function dropCard(
     const multipleEffects =
       actions.filter(({ interactType }) => interactType === ACTIVATE).length >
       1;
-    const options = actions.flatMap((action): DropOption[] => {
+    const orderedActions =
+      destination.zone === SZONE && ((card.meta.data.type ?? 0) & 2) !== 0
+        ? [
+            ...actions.filter((action) => action.interactType === ACTIVATE),
+            ...actions.filter((action) => action.interactType !== ACTIVATE),
+          ]
+        : actions;
+    const options = orderedActions.flatMap((action): DropOption[] => {
       switch (action.interactType) {
+        case ATTACK:
+          return [{ action, label: "ATK", description: "攻击目标怪兽" }];
         case SUMMON:
           return [{ action, label: "NS", description: "攻击表示 · 通常召唤" }];
         case MSET:
@@ -225,9 +242,15 @@ async function dropCard(
       responseSource: action.responseSource,
       positionPreference:
         position === undefined ? undefined : { code: card.code, position },
-      placeZone: destination.zone === GRAVE ? undefined : destination.zone,
+      attackTargetUuid: destination.attackTargetUuid,
+      placeZone:
+        destination.zone === GRAVE || destination.attackTargetUuid
+          ? undefined
+          : destination.zone,
       placeSequence:
-        destination.zone === GRAVE ? undefined : destination.sequence,
+        destination.zone === GRAVE || destination.attackTargetUuid
+          ? undefined
+          : destination.sequence,
       label: `${interactTypeToString(action.interactType)} · ${
         card.meta.text.name
       }`,
@@ -242,6 +265,7 @@ export function HandDrag() {
       | {
           id: number;
           touch: boolean;
+          sourceZone: ygopro.CardZone;
           menuOpened?: boolean;
           card: Card;
           element: HTMLElement;
@@ -286,7 +310,7 @@ export function HandDrag() {
       !drag.conn.resuming &&
       drag.command === matStore.phase.command &&
       cardStore.inner.includes(drag.card) &&
-      drag.card.location.zone === HAND &&
+      drag.card.location.zone === drag.sourceZone &&
       drag.card.idleInteractivities.length > 0 &&
       drag.actions.every((action) =>
         drag!.card.idleInteractivities.includes(action),
@@ -296,8 +320,22 @@ export function HandDrag() {
       zone: Number(element.dataset.zoneValue),
       sequence: Number(element.dataset.sequence ?? 0),
     });
+    const opponentAt = (destination: Destination) =>
+      cardStore.inner.find(
+        ({ location }) =>
+          !location.is_overlay &&
+          location.zone === MZONE &&
+          location.controller === destination.controller &&
+          location.sequence === destination.sequence,
+      );
     const eligible = (element: HTMLElement, card: Card) => {
       const destination = destinationOf(element);
+      if (card.location.zone === MZONE)
+        return (
+          destination.zone === MZONE &&
+          destination.controller !== card.location.controller &&
+          !!opponentAt(destination)
+        );
       if (destination.controller !== card.location.controller) return false;
       if (!actionsAt(card, destination.zone).length) return false;
       if (destination.zone === GRAVE) return true;
@@ -362,16 +400,34 @@ export function HandDrag() {
         if (gesture?.menuOpened && drag === gesture) clear();
       });
     };
-    const targetAtPoint = () =>
-      document
-        .elementsFromPoint(point.x, point.y)
-        .map((element) =>
-          element.closest<HTMLElement>('[data-testid="duel-zone"]'),
-        )
-        .find(
-          (element): element is HTMLElement =>
-            element !== null && highlighted.has(element),
+    const targetAtPoint = () => {
+      let nearest: HTMLElement | undefined;
+      let distance = SNAP_DISTANCE;
+      for (const element of highlighted) {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const dx = Math.max(left - point.x, 0, point.x - right);
+        const dy = Math.max(top - point.y, 0, point.y - bottom);
+        const gap = Math.hypot(dx, dy);
+        if (gap === 0) return element;
+        if (gap < distance) {
+          nearest = element;
+          distance = gap;
+        }
+      }
+      if (nearest || !drag?.touch) return nearest;
+      // The preview floats above the thumb. Its center can catch a card slot
+      // even if the finger is still just below the row.
+      return [...highlighted].find((element) => {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const previewY = point.y - 32;
+        return (
+          point.x >= left &&
+          point.x <= right &&
+          previewY >= top &&
+          previewY <= bottom
         );
+      });
+    };
     const paint = () => {
       frame = 0;
       if (drag?.menuOpened) return;
@@ -390,24 +446,33 @@ export function HandDrag() {
       if (!target) return;
       target.setAttribute("data-drag-over", "true");
       if (!drag.touch) return;
-      holdTimer = window.setTimeout(() => {
-        if (
-          !drag ||
-          !valid() ||
-          targetAtPoint() !== target ||
-          !target.isConnected ||
-          !eligible(target, drag.card)
-        )
-          return;
-        const bounds = target.getBoundingClientRect();
-        drag.ghost?.style.setProperty(
-          "transform",
-          `translate3d(${bounds.x + bounds.width / 2 - 32}px, ${
-            bounds.y + bounds.height / 2 - 46
-          }px, 0)`,
-        );
-        openMenu(drag.card, destinationOf(target));
-      }, HOLD_DELAY_MS);
+      holdTimer = window.setTimeout(
+        () => {
+          if (
+            !drag ||
+            !valid() ||
+            targetAtPoint() !== target ||
+            !target.isConnected ||
+            !eligible(target, drag.card)
+          )
+            return;
+          const bounds = target.getBoundingClientRect();
+          drag.ghost?.style.setProperty(
+            "transform",
+            `translate3d(${bounds.x + bounds.width / 2 - 32}px, ${
+              bounds.y + bounds.height / 2 - 46
+            }px, 0)`,
+          );
+          const destination = destinationOf(target);
+          if (drag.sourceZone === MZONE) {
+            const opponent = opponentAt(destination);
+            if (!opponent) return;
+            destination.attackTargetUuid = opponent.uuid;
+          }
+          openMenu(drag.card, destination);
+        },
+        drag.sourceZone === MZONE ? ATTACK_DELAY_MS : HOLD_DELAY_MS,
+      );
     };
     const down = (event: PointerEvent) => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -428,7 +493,8 @@ export function HandDrag() {
       if (
         !element ||
         !card ||
-        card.location.zone !== HAND ||
+        (card.location.zone !== HAND &&
+          (card.location.zone !== MZONE || event.pointerType === "mouse")) ||
         !isMe(card.location.controller) ||
         !matStore.phase.command ||
         ![MZONE, SZONE, GRAVE].some((zone) => actionsAt(card, zone).length)
@@ -437,6 +503,7 @@ export function HandDrag() {
       drag = {
         id: event.pointerId,
         touch: event.pointerType !== "mouse",
+        sourceZone: card.location.zone,
         card,
         element,
         x: event.clientX,
@@ -462,7 +529,7 @@ export function HandDrag() {
         const dx = event.clientX - drag.x,
           dy = event.clientY - drag.y;
         if (Math.hypot(dx, dy) < 10) return;
-        if (Math.abs(dx) > Math.abs(dy)) {
+        if (drag.sourceZone === HAND && Math.abs(dx) > Math.abs(dy)) {
           clear();
           return;
         }
@@ -512,9 +579,10 @@ export function HandDrag() {
         const gesture = drag;
         const selected =
           event.type === "pointerup" && valid() && menu?.release(point);
-        if (selected) keepPreviewUntilResolved(gesture);
+        if (selected && gesture.sourceZone === HAND)
+          keepPreviewUntilResolved(gesture);
         else menu?.cancel();
-        clear(Boolean(selected));
+        clear(Boolean(selected) && gesture.sourceZone === HAND);
         return;
       }
       const card = drag?.card;

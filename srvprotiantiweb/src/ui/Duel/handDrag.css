@@ -10,8 +10,11 @@
     [data-card-idle-actions*="MSET"],
     [data-card-idle-actions*="SSET"],
     [data-card-idle-actions*="ACTIVATE"]
-  ) {
+  ),
+[data-goat-portrait="true"]
+  [data-testid="duel-card"][data-card-zone="MZONE"][data-card-idle-actions*="ATTACK"] {
   touch-action: none;
+  -webkit-touch-callout: none;
 }
 [data-testid="duel-card"][data-card-zone="HAND"] img {
   -webkit-user-drag: none;
@@ -44,7 +47,6 @@
   object-fit: contain;
 }
 [data-testid="duel-zone"][data-drag-candidate="true"] {
-  background: #cef0da !important;
   border: 2px solid #4d9a71 !important;
   box-shadow: none !important;
 }

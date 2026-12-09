@@ -147,6 +147,26 @@ img {
   }
 
   html.goat-duel-theme body {
+    background-color: var(--duel-field-color);
     color-scheme: light;
+
+    // Give Safari solid, viewport-attached surfaces to sample at both insets.
+    &::before,
+    &::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      background-color: var(--duel-field-color);
+      pointer-events: none;
+    }
+    &::before {
+      top: 0;
+      height: max(1px, env(safe-area-inset-top));
+    }
+    &::after {
+      bottom: 0;
+      height: max(1px, env(safe-area-inset-bottom));
+    }
   }
 }

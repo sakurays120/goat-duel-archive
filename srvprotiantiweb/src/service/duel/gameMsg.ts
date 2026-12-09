@@ -24,6 +24,7 @@ import onMsgChaining from "./chaining";
 import onMsgChainSolved from "./chainSolved";
 import onConfirmCards from "./confirmCards";
 import { updateDeckVisibility } from "./deckVisibility";
+import { setDragAttack } from "./dragAttack";
 import onMsgDraw from "./draw";
 import onMsgFieldDisabled from "./fieldDisabled";
 import onMsgFilpSummoned from "./flipSummoned";
@@ -110,6 +111,18 @@ export default async function handleGameMsg(
     return;
   }
   if (isUIContainer(container)) {
+    if (
+      (ActiveList.includes(msg.gameMsg) && msg.gameMsg !== "select_card") ||
+      [
+        "attack",
+        "start",
+        "reload_field",
+        "new_turn",
+        "new_phase",
+        "win",
+      ].includes(msg.gameMsg)
+    )
+      setDragAttack(container);
     if (
       ActiveList.includes(msg.gameMsg) ||
       ["start", "reload_field", "new_turn", "new_phase", "win"].includes(

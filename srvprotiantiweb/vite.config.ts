@@ -34,6 +34,11 @@ export default defineConfig({
             injectTo: "head",
           },
           {
+            tag: "meta",
+            attrs: { name: "color-scheme", content: "light" },
+            injectTo: "head",
+          },
+          {
             tag: "style",
             children: `html{--goat-canvas-color:${goatCanvasColor};background-color:var(--goat-canvas-color);color-scheme:light}`,
             injectTo: "head",

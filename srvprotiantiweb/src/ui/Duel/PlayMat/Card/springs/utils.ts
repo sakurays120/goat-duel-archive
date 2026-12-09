@@ -11,6 +11,13 @@ export const asyncStart = <T extends {}>(
   return async (p: Partial<T> & { config?: SpringConfig }) => {
     await waitForDuelForeground(signal);
     if (signal?.aborted) return;
+    // Duration-based moves should release the serial message queue promptly
+    // if WebKit misses their completion callback.
+    const duration = p.config?.duration;
+    const deadline =
+      typeof duration === "number" && Number.isFinite(duration)
+        ? Math.max(350, duration + 200)
+        : 3000;
     return new Promise<void>((resolve, reject) => {
       let settled = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -48,7 +55,7 @@ export const asyncStart = <T extends {}>(
           if (document.hidden) api.pause();
           else {
             api.resume();
-            timer = setTimeout(() => finish(true), 3000);
+            timer = setTimeout(() => finish(true), deadline);
           }
         } catch {
           onFailure();
@@ -57,7 +64,7 @@ export const asyncStart = <T extends {}>(
       const onAbort = () => finish(false, true);
       // Only a stalled foreground animation gets a deadline. Message backlog
       // and background suspension never fast-forward spectator history.
-      timer = setTimeout(() => finish(true), 3000);
+      timer = setTimeout(() => finish(true), deadline);
       document.addEventListener("visibilitychange", onVisibility);
       signal?.addEventListener("abort", onAbort, { once: true });
       try {

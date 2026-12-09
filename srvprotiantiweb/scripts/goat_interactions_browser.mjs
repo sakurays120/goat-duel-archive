@@ -122,8 +122,15 @@ try {
             );
             data = bytes;
           }
-          if (data instanceof Uint8Array && data[2] === 1)
+          if (data instanceof Uint8Array && data[2] === 1) {
             window.__goatSent.push(Array.from(data));
+            if (window.__goatResponseDelay) {
+              const delay = window.__goatResponseDelay;
+              window.__goatResponseDelay = 0;
+              window.setTimeout(() => send.call(this, data), delay);
+              return;
+            }
+          }
           return send.call(this, data);
         };
       },
@@ -136,9 +143,19 @@ try {
     const page = await context.newPage();
     pages.push(page);
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("http://127.0.0.1:4174/", {
+    const navigation = await page.goto("http://127.0.0.1:4174/", {
       waitUntil: "domcontentloaded",
     });
+    assert.match(
+      await navigation.text(),
+      /<meta name="theme-color" content="#fff8e8"/,
+    );
+    assert.equal(
+      await page
+        .locator("html")
+        .evaluate((root) => getComputedStyle(root).backgroundColor),
+      "rgb(255, 248, 232)",
+    );
     await expect(page.locator('main[data-ready="true"]')).toBeVisible({
       timeout: 45000,
     });
@@ -233,6 +250,20 @@ try {
       "content",
       "#fff8e8",
     );
+    assert.deepEqual(
+      await a.evaluate(() => ({
+        canvas: getComputedStyle(document.documentElement).backgroundColor,
+        body: getComputedStyle(document.body).backgroundColor,
+        field: getComputedStyle(
+          document.querySelector('[data-testid="duel-background"]'),
+        ).backgroundColor,
+      })),
+      {
+        canvas: "rgb(255, 248, 232)",
+        body: "rgba(0, 0, 0, 0)",
+        field: "rgb(255, 248, 232)",
+      },
+    );
     await a.getByTestId("duel-phase-select").tap();
     const shuffle = a.getByTestId("duel-shuffle-hand");
     await expect(shuffle).toBeVisible();
@@ -300,14 +331,14 @@ try {
     );
 
     await dragTo(next);
-    await a.waitForTimeout(300);
+    await a.waitForTimeout(240);
     await expect(menu).toBeHidden();
     await send("touchMove", target);
     await a.waitForTimeout(260);
     await expect(menu).toBeHidden();
     await expect(menu).toBeVisible();
-    await send("touchEnd");
-    await expect(menu).toBeVisible();
+    const active = menu.locator('[data-slide-active="true"]');
+    await expect(active).toHaveCount(0);
     const bounds = await menu.boundingBox();
     assert.ok(
       bounds.x >= 0 &&
@@ -317,20 +348,94 @@ try {
       "menu stays inside the viewport near the edge",
     );
     await a.screenshot({ path: folder + "/drop-menu.png" });
-    await a.touchscreen.tap(5, 5);
+    await send("touchEnd");
     await expect(menu).toBeHidden();
-    assert.equal(await responseCount(), before, "dismissal sends no response");
+    await expect(handCard).not.toHaveAttribute("data-hand-dragging");
+    assert.equal(await responseCount(), before, "stationary release cancels");
 
     await dragTo(target);
     await expect(menu).toBeVisible();
+    const set = menu.getByRole("button", { name: /^SET/ });
+    await send("touchMove", await center(set));
+    await expect(active).toHaveText("SET");
+    await send("touchMove", target);
+    await expect(active).toHaveCount(0);
     await send("touchEnd");
+    await expect(menu).toBeHidden();
+    assert.equal(await responseCount(), before, "release outside cancels");
+
+    await dragTo(target);
+    await expect(menu).toBeVisible();
+    await send("touchCancel");
+    await expect(menu).toBeHidden();
+    await expect(a.locator(".duel-hand-ghost")).toHaveCount(0);
+    assert.equal(
+      await responseCount(),
+      before,
+      "system cancellation sends no response",
+    );
+
+    await a.evaluate(() => {
+      window.__goatHoldDuration = undefined;
+      const observer = new MutationObserver(() => {
+        const now = performance.now();
+        if (document.querySelector('[data-testid="duel-drop-menu"]')) {
+          window.__goatHoldDuration = now - entered;
+          observer.disconnect();
+        } else if (document.querySelector('[data-drag-over="true"]')) {
+          entered ??= now;
+        }
+      });
+      let entered;
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["data-drag-over"],
+      });
+    });
+    await dragTo(target);
+    await expect(menu).toBeVisible();
+    const holdDuration = await a.evaluate(() => window.__goatHoldDuration);
+    assert.ok(
+      holdDuration >= 380 && holdDuration < 490,
+      `hold took ${holdDuration} ms`,
+    );
     const buttons = menu.getByRole("button");
     assert.deepEqual(await buttons.allTextContents(), ["NS", "SET"]);
     for (const button of await buttons.all()) {
-      const target = await button.boundingBox();
-      assert.ok(target.width >= 44 && target.height >= 44);
+      const rect = await button.boundingBox();
+      assert.ok(rect.width >= 52 && rect.height >= 52);
     }
-    await menu.getByRole("button", { name: /^NS/ }).tap();
+    const ghost = a.locator(".duel-hand-ghost");
+    const ghostPosition = await ghost.boundingBox();
+    await send("touchMove", await center(set));
+    await expect(active).toHaveText("SET");
+    await send(
+      "touchMove",
+      await center(menu.getByRole("button", { name: /^NS/ })),
+    );
+    await expect(active).toHaveText("NS");
+    await a.screenshot({ path: folder + "/drop-menu-slide.png" });
+    assert.deepEqual(await ghost.boundingBox(), ghostPosition);
+    assert.equal(
+      await responseCount(),
+      before,
+      "sliding previews without submitting",
+    );
+    await a.evaluate(() => {
+      window.__goatResponseDelay = 900;
+    });
+    await send("touchEnd");
+    await expect(menu).toBeHidden();
+    await expect(ghost).toHaveClass(/duel-hand-ghost-pending/);
+    await expect(handCard).toHaveAttribute("data-hand-dragging", "true");
+    assert.deepEqual(await ghost.boundingBox(), ghostPosition);
+    assert.equal(
+      await responseCount(),
+      before + 1,
+      "one response before the server replies",
+    );
     const sequence = await zones.last().getAttribute("data-sequence");
     await expect(card(a, openingMonster, "MZONE")).toBeVisible();
     await expect(
@@ -338,8 +443,9 @@ try {
         `[data-testid="duel-card"][data-card-code="${openingMonster}"][data-card-zone="MZONE"][data-card-sequence="${sequence}"]`,
       ),
     ).toBeVisible();
+    await expect(ghost).toHaveCount(0);
     actions.push(
-      "touch drag waits at the target, resets on target change, dismisses outside and summons at the chosen slot",
+      "touch drag waits at the target, resets on target change, cancels outside, and slides between options without lifting until the chosen slot is confirmed",
     );
   } else {
     await play(a, openingMonster, "HAND", sorting ? "mset" : "summon");

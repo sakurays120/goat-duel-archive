@@ -1,6 +1,7 @@
 import "./handDrag.css";
 
 import { useEffect } from "react";
+import { subscribe } from "valtio";
 
 import { getCardStr, ygopro } from "@/api";
 import { getUIContainer } from "@/container/compat";
@@ -10,7 +11,9 @@ import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 import { runActiveAction } from "./Message";
 import { interactTypeToString } from "./utils";
 
-const HOLD_DELAY_MS = 500;
+const HOLD_DELAY_MS = 400;
+const MENU_CLEARANCE = 30;
+const SLIDE_THRESHOLD = 12;
 const { HAND, MZONE, SZONE, GRAVE } = ygopro.CardZone;
 const { SUMMON, SP_SUMMON, MSET, SSET, ACTIVATE } = InteractType;
 type Card = (typeof cardStore.inner)[number];
@@ -21,6 +24,15 @@ interface DropOption {
   description: string;
   detail?: string;
   position?: ygopro.CardPosition;
+}
+interface Point {
+  x: number;
+  y: number;
+}
+interface DropMenu {
+  cancel: () => void;
+  slide: (point: Point) => void;
+  release: (point: Point) => boolean;
 }
 interface Destination {
   controller: number;
@@ -43,9 +55,9 @@ function actionsAt(card: Card, zone: ygopro.CardZone) {
 function chooseNearDrop(
   options: DropOption[],
   signal: AbortSignal,
-  point: { x: number; y: number },
+  point: Point,
   name: string,
-  setCancel: (cancel: (() => void) | undefined) => void,
+  setMenu: (menu: DropMenu | undefined) => void,
 ): Promise<DropOption | undefined> {
   return new Promise((resolve) => {
     if (signal.aborted) {
@@ -59,6 +71,13 @@ function chooseNearDrop(
     menu.dataset.testid = "duel-drop-menu";
     menu.setAttribute("role", "group");
     menu.setAttribute("aria-label", name);
+    const optionsByButton = new Map<Element, DropOption>();
+    let highlighted: Element | undefined;
+    const buttonAt = ({ x, y }: Point) => {
+      if (Math.hypot(x - point.x, y - point.y) < SLIDE_THRESHOLD) return;
+      const button = document.elementFromPoint(x, y)?.closest("button");
+      return button && optionsByButton.has(button) ? button : undefined;
+    };
     const cancel = () => finish();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -69,7 +88,7 @@ function chooseNearDrop(
     function finish(choice?: DropOption) {
       signal.removeEventListener("abort", cancel);
       document.removeEventListener("keydown", onKey, true);
-      setCancel(undefined);
+      setMenu(undefined);
       overlay.remove();
       resolve(choice);
     }
@@ -87,6 +106,7 @@ function chooseNearDrop(
         detail.textContent = option.detail;
         button.append(detail);
       }
+      optionsByButton.set(button, option);
       button.addEventListener("click", () => finish(option));
       menu.append(button);
     }
@@ -99,16 +119,37 @@ function chooseNearDrop(
     const { width, height } = menu.getBoundingClientRect();
     const x = point.x - bounds.left;
     const y = point.y - bounds.top;
-    const above = y - height - 14;
+    const above = y - height - MENU_CLEARANCE;
     menu.style.left = `${Math.max(
       8,
       Math.min(x - width / 2, bounds.width - width - 8),
     )}px`;
     menu.style.top = `${Math.max(
       8,
-      Math.min(above >= 8 ? above : y + 14, bounds.height - height - 8),
+      Math.min(
+        above >= 8 ? above : y + MENU_CLEARANCE,
+        bounds.height - height - 8,
+      ),
     )}px`;
-    setCancel(cancel);
+    setMenu({
+      cancel,
+      slide(point) {
+        const button = buttonAt(point);
+        if (button === highlighted) return;
+        highlighted?.removeAttribute("data-slide-active");
+        highlighted = button;
+        highlighted?.setAttribute("data-slide-active", "true");
+      },
+      release(point) {
+        const button = buttonAt(point);
+        const choice =
+          button && button === highlighted
+            ? optionsByButton.get(button)
+            : undefined;
+        finish(choice);
+        return choice !== undefined;
+      },
+    });
     signal.addEventListener("abort", cancel, { once: true });
     document.addEventListener("keydown", onKey, true);
   });
@@ -124,7 +165,7 @@ async function dropCard(
   ) => Promise<DropOption | undefined>,
 ) {
   const container = getUIContainer();
-  await runActiveAction(container, async (lease) => {
+  return runActiveAction(container, async (lease) => {
     const actions = actionsAt(card, destination.zone);
     if (!actions.length) return;
     const multipleEffects =
@@ -207,6 +248,7 @@ export function HandDrag() {
           x: number;
           y: number;
           ghost?: HTMLElement;
+          finishPreview?: () => void;
           conn: ReturnType<typeof getUIContainer>["conn"];
           command: typeof matStore.phase.command;
           actions: Card["idleInteractivities"];
@@ -217,14 +259,17 @@ export function HandDrag() {
     let point = { x: 0, y: 0 };
     let hovered: HTMLElement | undefined;
     let holdTimer: number | undefined;
-    let cancelMenu: (() => void) | undefined;
+    let menu: DropMenu | undefined;
+    let pendingPreview: (() => void) | undefined;
     const highlighted = new Set<HTMLElement>();
-    const clear = () => {
+    const clear = (keepPreview = false) => {
       window.clearTimeout(holdTimer);
       cancelAnimationFrame(frame);
       frame = 0;
-      drag?.ghost?.remove();
-      drag?.element.removeAttribute("data-hand-dragging");
+      if (!keepPreview) {
+        drag?.ghost?.remove();
+        drag?.element.removeAttribute("data-hand-dragging");
+      }
       highlighted.forEach((element) => {
         element.removeAttribute("data-drag-candidate");
         element.removeAttribute("data-drag-over");
@@ -272,15 +317,61 @@ export function HandDrag() {
         )
       );
     };
+    const keepPreviewUntilResolved = (gesture: NonNullable<typeof drag>) => {
+      const { ghost, element, conn, card } = gesture;
+      if (!ghost) return;
+      ghost.classList.add("duel-hand-ghost-pending");
+      const finish = () => {
+        stopCards();
+        stopMat();
+        conn.signal.removeEventListener("abort", finish);
+        conn.ws.removeEventListener("close", finish);
+        ghost.remove();
+        element.removeAttribute("data-hand-dragging");
+        gesture.finishPreview = undefined;
+        pendingPreview = undefined;
+      };
+      const check = () => {
+        if (
+          getUIContainer().conn !== conn ||
+          conn.signal.aborted ||
+          conn.resuming ||
+          !cardStore.inner.includes(card) ||
+          card.location.zone !== HAND ||
+          matStore.phase.command
+        )
+          finish();
+      };
+      const stopCards = subscribe(cardStore, check);
+      const stopMat = subscribe(matStore, check);
+      conn.signal.addEventListener("abort", finish, { once: true });
+      conn.ws.addEventListener("close", finish, { once: true });
+      gesture.finishPreview = pendingPreview = finish;
+    };
     const openMenu = (card: Card, destination: Destination) => {
       const anchor = { ...point };
+      const gesture = drag;
       void dropCard(card, destination, (options, signal, name) => {
-        if (drag) drag.menuOpened = true;
-        return chooseNearDrop(options, signal, anchor, name, (cancel) => {
-          cancelMenu = cancel;
+        if (gesture) gesture.menuOpened = true;
+        return chooseNearDrop(options, signal, anchor, name, (nextMenu) => {
+          menu = nextMenu;
         });
+      }).then((submitted) => {
+        if (submitted) return;
+        gesture?.finishPreview?.();
+        if (gesture?.menuOpened && drag === gesture) clear();
       });
     };
+    const targetAtPoint = () =>
+      document
+        .elementsFromPoint(point.x, point.y)
+        .map((element) =>
+          element.closest<HTMLElement>('[data-testid="duel-zone"]'),
+        )
+        .find(
+          (element): element is HTMLElement =>
+            element !== null && highlighted.has(element),
+        );
     const paint = () => {
       frame = 0;
       if (drag?.menuOpened) return;
@@ -291,13 +382,7 @@ export function HandDrag() {
       drag.ghost.style.transform = `translate3d(${point.x - 28}px, ${
         point.y - 78
       }px, 0)`;
-      const target =
-        document
-          .elementsFromPoint(point.x, point.y)
-          .map((element) =>
-            element.closest<HTMLElement>('[data-testid="duel-zone"]'),
-          )
-          .find((element) => element && highlighted.has(element)) ?? undefined;
+      const target = targetAtPoint();
       if (target === hovered) return;
       window.clearTimeout(holdTimer);
       hovered?.removeAttribute("data-drag-over");
@@ -309,16 +394,25 @@ export function HandDrag() {
         if (
           !drag ||
           !valid() ||
-          hovered !== target ||
+          targetAtPoint() !== target ||
           !target.isConnected ||
           !eligible(target, drag.card)
         )
           return;
+        const bounds = target.getBoundingClientRect();
+        drag.ghost?.style.setProperty(
+          "transform",
+          `translate3d(${bounds.x + bounds.width / 2 - 32}px, ${
+            bounds.y + bounds.height / 2 - 46
+          }px, 0)`,
+        );
         openMenu(drag.card, destinationOf(target));
       }, HOLD_DELAY_MS);
     };
     const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0 || drag || cancelMenu) return;
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClickUntil = 0;
+      if (drag || menu || pendingPreview) return;
       if (
         Array.from(document.querySelectorAll(".ant-modal-wrap")).some(
           (element) => element.getClientRects().length > 0,
@@ -353,9 +447,15 @@ export function HandDrag() {
       };
     };
     const move = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id || drag.menuOpened) return;
+      if (!drag || event.pointerId !== drag.id) return;
       if (!valid()) {
+        menu?.cancel();
         clear();
+        return;
+      }
+      if (drag.menuOpened) {
+        event.preventDefault();
+        menu?.slide({ x: event.clientX, y: event.clientY });
         return;
       }
       if (!drag.ghost) {
@@ -396,14 +496,27 @@ export function HandDrag() {
       if (!frame) frame = requestAnimationFrame(paint);
     };
     const end = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id) return;
+      if (
+        !drag ||
+        event.pointerId !== drag.id ||
+        (event.type === "lostpointercapture" && event.target !== drag.element)
+      )
+        return;
       const active = !!drag.ghost;
       if (active) {
         point = { x: event.clientX, y: event.clientY };
         paint();
         suppressClickUntil = Date.now() + 400;
       }
-      if (event.type === "pointercancel") cancelMenu?.();
+      if (drag?.menuOpened) {
+        const gesture = drag;
+        const selected =
+          event.type === "pointerup" && valid() && menu?.release(point);
+        if (selected) keepPreviewUntilResolved(gesture);
+        else menu?.cancel();
+        clear(Boolean(selected));
+        return;
+      }
       const card = drag?.card;
       const destination = hovered && destinationOf(hovered);
       const accepted =
@@ -417,24 +530,21 @@ export function HandDrag() {
       if (accepted) openMenu(card, destination);
     };
     const click = (event: MouseEvent) => {
-      if (
-        Date.now() < suppressClickUntil &&
-        (event.target as Element).closest(
-          '[data-testid="duel-card"], [data-testid="duel-zone"]',
-        )
-      ) {
+      if (event.detail > 0 && Date.now() < suppressClickUntil) {
         event.preventDefault();
         event.stopImmediatePropagation();
       }
     };
     const cancel = () => {
-      cancelMenu?.();
+      menu?.cancel();
+      pendingPreview?.();
       clear();
     };
     document.addEventListener("pointerdown", down);
     document.addEventListener("pointermove", move, { passive: false });
     document.addEventListener("pointerup", end);
     document.addEventListener("pointercancel", end);
+    document.addEventListener("lostpointercapture", end);
     document.addEventListener("click", click, true);
     window.addEventListener("blur", cancel);
     window.addEventListener("resize", cancel);
@@ -445,6 +555,7 @@ export function HandDrag() {
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", end);
       document.removeEventListener("pointercancel", end);
+      document.removeEventListener("lostpointercapture", end);
       document.removeEventListener("click", click, true);
       window.removeEventListener("blur", cancel);
       window.removeEventListener("resize", cancel);

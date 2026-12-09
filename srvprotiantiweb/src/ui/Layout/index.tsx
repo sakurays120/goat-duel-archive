@@ -22,7 +22,7 @@ import {
   ResourceLoadError,
 } from "@/infra/resource";
 import { replayCaptureStatus } from "@/replay/capture";
-import { initStore } from "@/stores";
+import { initStore, RoomStage, roomStore } from "@/stores";
 import { settingStore } from "@/stores/settingStore";
 import { RpsFeedback } from "@/ui/RpsFeedback";
 import { basePath, environmentId, getLanguage } from "@/variant";
@@ -33,7 +33,11 @@ import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { setCssProperties } from "../Duel/PlayMat/css";
 import { I18NSelector, useI18N } from "../I18N";
-import { disconnectSrvpro, reconnectSrvpro } from "../Match/util";
+import {
+  disconnectSrvpro,
+  isGoatRankedSession,
+  reconnectSrvpro,
+} from "../Match/util";
 import { openSettingPanel, SettingPanel } from "../Setting";
 import styles from "./index.module.scss";
 import { initDeck, initForbidden, initI18N, initSqlite } from "./utils";
@@ -221,14 +225,17 @@ export const Component = () => {
               }
             >
               <span>{connection.detail}</span>
-              {connection.state === "disconnected" && (
-                <Button
-                  data-testid="resume-connection"
-                  onClick={() => void reconnectSrvpro()}
-                >
-                  {text.retry}
-                </Button>
-              )}
+              {connection.state === "disconnected" &&
+                !(
+                  isGoatRankedSession() && roomStore.stage === RoomStage.WAITING
+                ) && (
+                  <Button
+                    data-testid="resume-connection"
+                    onClick={() => void reconnectSrvpro()}
+                  >
+                    {text.retry}
+                  </Button>
+                )}
               <NavLink to="/match">{text.back}</NavLink>
             </div>,
             document.body,

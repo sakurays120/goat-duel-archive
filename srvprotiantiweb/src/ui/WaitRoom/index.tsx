@@ -50,11 +50,14 @@ import { I18NSelector, useI18N } from "@/ui/I18N";
 import { requireSession } from "@/ui/requireSession";
 import { Background, IconFont, useChat } from "@/ui/Shared";
 import { DuelPanel } from "@/ui/Shared/DuelPanel";
+import { connectionStore } from "@/variant/connection";
 import { deckMessages } from "@/variant/deckMessages";
+import { goatMessages } from "@/variant/goatMessages";
 import { displayPlayerId } from "@/variant/playerIds";
 import { roomMessages } from "@/variant/roomMessages";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
+import { disconnectSrvpro, isGoatRankedSession } from "../Match/util";
 import { Chat } from "./Chat";
 import styles from "./index.module.scss";
 import { Mora, MoraPopover, Tp, TpPopover } from "./Popover";
@@ -90,6 +93,13 @@ export const Component: React.FC = () => {
   const me = room.getMePlayer();
   const ready = me?.state === PlayerState.READY;
   const observer = room.selfType === SelfType.OBSERVER;
+  const ranked = isGoatRankedSession();
+  const goatText = goatMessages(language);
+  const connection = useSnapshot(connectionStore);
+  const rankedOffline = ranked && connection.state !== "connected";
+  const opponent = room.players.find(
+    (player) => player && !player.isMe && player.state !== PlayerState.LEAVE,
+  );
   const seatCount = room.hostInfo?.mode === 2 ? 4 : 2;
   const mySeat = room.players.findIndex((player) => player?.isMe);
   const navigate = useNavigate();
@@ -105,7 +115,13 @@ export const Component: React.FC = () => {
   };
 
   const onReady = () => {
-    if (!me || observer || roomStore.stage !== RoomStage.WAITING) return;
+    if (
+      !me ||
+      observer ||
+      rankedOffline ||
+      roomStore.stage !== RoomStage.WAITING
+    )
+      return;
     if (ready) {
       setPendingState(PlayerState.NO_READY);
       sendHsNotReady(container.conn);
@@ -172,10 +188,11 @@ export const Component: React.FC = () => {
       <div className={styles.content}>
         <header className={styles.toolbar}>
           <div className={styles.titleGroup}>
-            <h1>{text.title}</h1>
+            <h1>{ranked ? goatText.rankedTitle : text.title}</h1>
             <I18NSelector />
           </div>
           <SideButtons
+            ranked={ranked}
             collapsed={collapsed}
             mobile={mobile}
             chatOpen={mobileChatOpen}
@@ -220,10 +237,12 @@ export const Component: React.FC = () => {
               </p>
             )}
             <Controller
+              allowRoleChange={!ranked}
               selectedDeck={deck}
               disabled={
                 room.stage !== RoomStage.WAITING ||
                 observer ||
+                rankedOffline ||
                 pendingState !== undefined
               }
               onDeckChange={onDeckSelected}
@@ -264,6 +283,12 @@ export const Component: React.FC = () => {
             >
               {observer
                 ? text.observerHint
+                : ranked && !opponent
+                ? goatText.waitingOpponent
+                : ranked && !ready
+                ? goatText.opponentFound
+                : ranked && opponent?.state !== PlayerState.READY
+                ? goatText.waitingOpponentReady
                 : ready
                 ? text.readyHint
                 : text.confirmHint}
@@ -279,7 +304,7 @@ export const Component: React.FC = () => {
                 size="large"
                 icon={ready ? <CloseOutlined /> : <CheckOutlined />}
                 className={styles.readyButton}
-                disabled={!me || !deck}
+                disabled={!me || !deck || rankedOffline}
                 loading={pendingState !== undefined}
                 onClick={onReady}
               >
@@ -287,6 +312,7 @@ export const Component: React.FC = () => {
               </Button>
             )}
             <ActionButton
+              offline={rankedOffline}
               onMoraSelect={(mora) => {
                 sendHandResult(getUIContainer().conn, mora);
                 roomStore.stage = RoomStage.HAND_SELECTED;
@@ -353,9 +379,10 @@ const PlayerZone: React.FC<{
 
 const Controller: React.FC<{
   selectedDeck?: IDeck;
+  allowRoleChange: boolean;
   disabled: boolean;
   onDeckChange: (deckName: string) => void;
-}> = ({ selectedDeck, disabled, onDeckChange }) => {
+}> = ({ selectedDeck, allowRoleChange, disabled, onDeckChange }) => {
   const container = getUIContainer();
   const { language } = useI18N();
   const text = roomMessages(language);
@@ -390,32 +417,35 @@ const Controller: React.FC<{
           } ${selectedDeck.side.length}`}</small>
         )}
       </div>
-      <Button
-        data-testid="waitroom-role-toggle"
-        size="large"
-        disabled={room.stage !== RoomStage.WAITING}
-        icon={<IconFont type="icon-record" size={18} />}
-        onClick={() => {
-          if (room.selfType !== SelfType.OBSERVER)
-            sendHsToObserver(container.conn);
-          else sendHsToDuelList(container.conn);
-        }}
-      >
-        {room.selfType === SelfType.OBSERVER
-          ? text.joinDuelist
-          : text.joinSpectator}
-        {!!room.observerCount && ` (${room.observerCount})`}
-      </Button>
+      {allowRoleChange && (
+        <Button
+          data-testid="waitroom-role-toggle"
+          size="large"
+          disabled={room.stage !== RoomStage.WAITING}
+          icon={<IconFont type="icon-record" size={18} />}
+          onClick={() => {
+            if (room.selfType !== SelfType.OBSERVER)
+              sendHsToObserver(container.conn);
+            else sendHsToDuelList(container.conn);
+          }}
+        >
+          {room.selfType === SelfType.OBSERVER
+            ? text.joinDuelist
+            : text.joinSpectator}
+          {!!room.observerCount && ` (${room.observerCount})`}
+        </Button>
+      )}
     </div>
   );
 };
 
 const SideButtons: React.FC<{
+  ranked: boolean;
   switchCollapse: () => void;
   collapsed: boolean;
   mobile: boolean;
   chatOpen: boolean;
-}> = ({ switchCollapse, collapsed, mobile, chatOpen }) => {
+}> = ({ ranked, switchCollapse, collapsed, mobile, chatOpen }) => {
   const navigate = useNavigate();
   const { language } = useI18N();
   const text = roomMessages(language);
@@ -436,21 +466,23 @@ const SideButtons: React.FC<{
         danger
         icon={<LogoutOutlined />}
         onClick={() => {
-          closeSocket(getUIContainer().conn);
+          if (ranked) disconnectSrvpro();
+          else closeSocket(getUIContainer().conn);
           resetUniverse();
           navigate("/match");
         }}
       >
-        {text.leave}
+        {ranked ? goatMessages(language).leaveRanked : text.leave}
       </Button>
     </div>
   );
 };
 
 const ActionButton: React.FC<{
+  offline: boolean;
   onMoraSelect: (mora: Mora) => void;
   onTpSelect: (tp: Tp) => void;
-}> = ({ onMoraSelect, onTpSelect }) => {
+}> = ({ offline, onMoraSelect, onTpSelect }) => {
   const container = getUIContainer();
   const room = useSnapshot(roomStore);
   const { t: i18n } = useTranslation("WaitRoom");
@@ -468,9 +500,11 @@ const ActionButton: React.FC<{
   const waiting = stage === RoomStage.WAITING;
   const disabled =
     waiting && (!isHost || !allReady || room.selfType === SelfType.OBSERVER);
-  const actionDisabled = waiting
-    ? disabled
-    : stage !== RoomStage.HAND_SELECTING && stage !== RoomStage.TP_SELECTING;
+  const actionDisabled =
+    offline ||
+    (waiting
+      ? disabled
+      : stage !== RoomStage.HAND_SELECTING && stage !== RoomStage.TP_SELECTING);
   return (
     <MoraPopover onSelect={onMoraSelect}>
       <TpPopover onSelect={onTpSelect}>

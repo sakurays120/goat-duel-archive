@@ -4,13 +4,23 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const compiled = await build({
-  entryPoints: ["src/variant/goatCompatibility.ts"],
+  stdin: {
+    contents: `
+      export * from "./src/variant/goatCompatibility.ts";
+      export { isRoomCommand } from "./src/variant/roomLink.ts";
+      export { isValidGoatRankedIdentity, isValidGoatRoom } from "./src/variant/ruleEnvironment.ts";
+    `,
+    resolveDir: process.cwd(),
+  },
   bundle: true,
   write: false,
   format: "esm",
   platform: "node",
 });
 const {
+  isValidGoatRoom,
+  isValidGoatRankedIdentity,
+  isRoomCommand,
   assertGoatHostInfo,
   assertGoatServerResources,
   goatResourceDigest,
@@ -25,6 +35,39 @@ const {
   ).toString("base64")}`
 );
 const pin = JSON.parse(readFileSync("src/variant/goat-resources.json"));
+test("accepts the GOAT ladder room and existing numeric friend rooms", () => {
+  assert.equal(isRoomCommand("goat#TT"), true);
+  assert.equal(isRoomCommand("goat#1001"), false);
+  for (const room of ["goat#TT", "goat#1001", "goat#" + "1".repeat(14)])
+    assert.equal(isValidGoatRoom(room), true, room);
+  for (const room of [
+    "",
+    "TT",
+    "goat#tt",
+    "goat#TT1",
+    "goat#TT ",
+    "goat#" + "1".repeat(15),
+  ])
+    assert.equal(isValidGoatRoom(room), false, room);
+});
+
+test("validates the ranked identity within the browser's PlayerInfo limit", () => {
+  for (const input of ["玩家$0123", "Name$A0b1Z2", "x".repeat(14) + "$0123"])
+    assert.equal(isValidGoatRankedIdentity(input), true, input);
+  for (const input of [
+    "Solo",
+    " $0123",
+    "Name:Tag$0123",
+    "Name$012",
+    "Name$0123456",
+    "Name$全角123",
+    "Name$0123\n",
+    "Name$$0123",
+    "x".repeat(15) + "$0123",
+  ])
+    assert.equal(isValidGoatRankedIdentity(input), false, input);
+});
+
 const host = {
   lflist: 2979475014,
   rule: 1,
@@ -82,6 +125,15 @@ test("requires the pinned server deployment resources before connecting", () => 
     },
   };
   assert.doesNotThrow(() => assertGoatServerResources(server));
+  const ladderLock = "a".repeat(64);
+  const ladder = structuredClone(server);
+  ladder.fixedNostalgia.lock.sha256 = ladderLock;
+  assert.doesNotThrow(() => assertGoatServerResources(ladder, ladderLock));
+  assert.throws(() => assertGoatServerResources(ladder), /GOAT/);
+  assert.throws(() => assertGoatServerResources(server, ladderLock), /GOAT/);
+  ladder.fixedNostalgia.formats.goat.cardPool.count -= 1;
+  assert.throws(() => assertGoatServerResources(ladder, ladderLock), /GOAT/);
+
   for (const invalid of [
     null,
     {},

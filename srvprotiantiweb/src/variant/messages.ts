@@ -326,11 +326,10 @@ export const siteMessages = (language: string) => {
     ...text,
     title: "GOAT 网页决斗",
     subtitle: "2005 年 4 月禁限表 · MR1 · BO3 · 卡片资料暂为中文",
-    nicknameHint:
-      "输入测试昵称，最多 19 个 UTF-16 字符。当前为普通约战，不提供天梯注册。",
-    roomHintBefore: "双方输入相同房号，例如 goat#1001。",
-    roomHintAfter: "房号由 goat# 和数字组成；将完整房号发给朋友即可加入。",
+    nicknameHint: "好友约战请输入昵称，最多 19 个 UTF-16 字符。",
+    roomHintBefore: "天梯房名为 goat#TT。",
+    roomHintAfter: "好友约战请填写相同的数字房名，例如 goat#1001。",
     roomRules: "",
-    invalidRoom: "房号须为 goat# 加数字，例如 goat#1001，合计最多 19 个字符。",
+    invalidRoom: "请输入 goat#TT 或 goat# 加数字，合计最多 19 个字符。",
   };
 };

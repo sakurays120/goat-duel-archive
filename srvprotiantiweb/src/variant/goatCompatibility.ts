@@ -61,7 +61,10 @@ export function acceptGoatRoomInfo(connection: object, host: HostInfo) {
   verifiedConnections.add(connection);
 }
 
-export function assertGoatServerResources(value: unknown) {
+export function assertGoatServerResources(
+  value: unknown,
+  expectedLockSha256 = pin.serverLockSha256,
+) {
   const server = value as {
     schemaVersion?: number;
     fixedNostalgia?: {
@@ -80,7 +83,7 @@ export function assertGoatServerResources(value: unknown) {
   if (
     server?.schemaVersion !== 1 ||
     fixed?.schemaVersion !== 1 ||
-    fixed.lock?.sha256 !== pin.serverLockSha256 ||
+    fixed.lock?.sha256 !== expectedLockSha256 ||
     goat?.cardPool?.count !== pin.cardPool.count ||
     goat.cardPool.cardIdsSha256 !== pin.cardPool.cardIdsSha256 ||
     goat.lflist?.hash !== pin.lflistHash ||

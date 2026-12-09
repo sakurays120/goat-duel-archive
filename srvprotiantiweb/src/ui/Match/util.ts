@@ -29,6 +29,7 @@ import {
   assertGoatServerResources,
   prepareGoatRoomResume,
 } from "@/variant/goatCompatibility";
+import { goatMessages } from "@/variant/goatMessages";
 import { getGoatReconnectToken } from "@/variant/goatReconnect";
 import { goatInstance } from "@/variant/goatRuntime";
 import {
@@ -41,7 +42,12 @@ import { matchGame } from "@/variant/matchGame";
 import { siteMessages } from "@/variant/messages";
 import { resetQuickCommands } from "@/variant/quickCommands";
 import { isRoomCommand } from "@/variant/roomLink";
-import { isGoatEnvironment, isValidGoatRoom } from "@/variant/ruleEnvironment";
+import {
+  goatRankedRoom,
+  isGoatEnvironment,
+  isValidGoatRankedIdentity,
+  isValidGoatRoom,
+} from "@/variant/ruleEnvironment";
 import { requestSpectatorSeat } from "@/variant/spectatorSession";
 
 let activeConnection: WebSocketStream | undefined;
@@ -70,6 +76,10 @@ let session:
       };
     }
   | undefined;
+export function isGoatRankedSession() {
+  return isGoatEnvironment && session?.join.passWd === goatRankedRoom;
+}
+
 let recovery: Promise<void> | undefined;
 let checking: WebSocketStream | undefined;
 let wasHidden = false;
@@ -348,10 +358,16 @@ export const finishSrvproReplays = async () => {
 };
 
 // 连接SRVPRO服务
-export const connectSrvpro = async (params: Join) => {
+export const connectSrvpro = async (params: Join, signal?: AbortSignal) => {
+  signal?.throwIfAborted();
   if (isGoatEnvironment) {
+    if (
+      params.passWd === goatRankedRoom &&
+      !isValidGoatRankedIdentity(params.player)
+    )
+      throw new Error(goatMessages(getLanguage()).rankedIdentity);
     if (!isValidGoatRoom(params.passWd))
-      throw new Error("GOAT 房号须为 goat# 加数字，例如 goat#1001。");
+      throw new Error("请输入 goat#TT 或 goat# 加数字，合计最多 19 个字符。");
     const instance = goatInstance();
     if (instance.maintenance)
       throw new Error("服务器正在维护，请稍后重新打开页面。");
@@ -359,10 +375,14 @@ export const connectSrvpro = async (params: Join) => {
       throw new Error("当前实例暂未开放观战。");
     const versionUrl = instance.resourceVersionUrl;
     if (!versionUrl) throw new Error("站点尚未配置 GOAT 服务器资源校验地址。");
-    await loadResource(versionUrl, async (response) =>
-      assertGoatServerResources(await response.json()),
+    const serverResources: unknown = await loadResource(
+      versionUrl,
+      (response) => response.json(),
+      true,
     );
+    assertGoatServerResources(serverResources, instance.serverLockSha256);
   }
+  signal?.throwIfAborted();
   // 初始化sqlite
   if (
     initStore.sqlite.progress !== 1 ||

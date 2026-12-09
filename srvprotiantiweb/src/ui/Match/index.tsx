@@ -31,7 +31,12 @@ import {
   type RoomLink,
   websiteObserverNickname,
 } from "@/variant/roomLink";
-import { isGoatEnvironment, isValidGoatRoom } from "@/variant/ruleEnvironment";
+import {
+  goatRankedRoom,
+  isGoatEnvironment,
+  isValidGoatRankedIdentity,
+  isValidGoatRoom,
+} from "@/variant/ruleEnvironment";
 import { webEntryMessages } from "@/variant/webEntryMessages";
 import { localizedWebsiteUrl } from "@/variant/websiteLink";
 
@@ -133,12 +138,15 @@ export const JoinRoomForm = ({
     () => link?.room ?? (spectate ? "" : readJoinForm().roomName),
   );
   const [connecting, setConnecting] = useState(false);
+  const rankedAttempt = useRef<AbortController>();
   const { joined, errorMsg, selfType, stage } = useSnapshot(roomStore);
   const connection = useSnapshot(connectionStore);
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { language } = useI18N();
   const text = siteMessages(language);
+  const goatText = goatMessages(language);
+  const ranked = isGoatEnvironment && !spectate && roomName === goatRankedRoom;
   const endpointError = validateDuelWebSocketUrl(language);
   const roomListUrl = localizedWebsiteUrl(
     communityLinks.website,
@@ -195,6 +203,11 @@ export const JoinRoomForm = ({
   useEffect(() => {
     if (errorMsg) {
       message.error(errorMsg);
+      if (rankedAttempt.current && !roomStore.joined) {
+        rankedAttempt.current.abort();
+        rankedAttempt.current = undefined;
+        disconnectSrvpro();
+      }
       setConnecting(false);
       roomStore.errorMsg = undefined;
     }
@@ -204,9 +217,47 @@ export const JoinRoomForm = ({
     if (connection.state === "disconnected") setConnecting(false);
   }, [connection.state]);
 
+  const cancelRankedJoin = useCallback(() => {
+    rankedAttempt.current?.abort();
+    rankedAttempt.current = undefined;
+    disconnectSrvpro();
+    setConnecting(false);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (!rankedAttempt.current || roomStore.joined) return;
+      rankedAttempt.current.abort();
+      disconnectSrvpro();
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!ranked || !connecting || joined || connection.state !== "connected")
+      return;
+    const timeout = window.setTimeout(() => {
+      if (roomStore.joined) return;
+      cancelRankedJoin();
+      message.error(goatText.rankedJoinTimeout);
+    }, 15000);
+    return () => window.clearTimeout(timeout);
+  }, [
+    ranked,
+    connecting,
+    joined,
+    connection.state,
+    cancelRankedJoin,
+    message,
+    goatText,
+  ]);
+
   const connect = useCallback(async () => {
+    if (connecting) return;
     if (invalidLink) return message.error(text.invalidRoomLink);
     if (endpointError) return message.error(endpointError);
+    if (ranked && !isValidGoatRankedIdentity(nickname))
+      return message.error(goatText.rankedIdentity);
     const nicknameParts = nickname.split("$");
     if (
       !nickname.trim() ||
@@ -233,18 +284,35 @@ export const JoinRoomForm = ({
       saveJoinForm({ nickname, roomName: "" });
     }
     setConnecting(true);
+    const attempt = ranked ? new AbortController() : undefined;
+    rankedAttempt.current = attempt;
     try {
-      await connectSrvpro({
-        ip: duelWebSocketUrl,
-        player: nickname,
-        passWd: roomName,
-        spectate,
-      });
+      await connectSrvpro(
+        {
+          ip: duelWebSocketUrl,
+          player: nickname,
+          passWd: roomName,
+          spectate,
+        },
+        attempt?.signal,
+      );
     } catch (error) {
+      if (attempt?.signal.aborted) return;
       setConnecting(false);
       message.error(error instanceof Error ? error.message : String(error));
     }
-  }, [invalidLink, endpointError, nickname, roomName, spectate, message, text]);
+  }, [
+    connecting,
+    invalidLink,
+    endpointError,
+    nickname,
+    roomName,
+    spectate,
+    ranked,
+    message,
+    text,
+    goatText,
+  ]);
 
   useEffect(() => {
     if ((!spectate && !autoConnect) || !link?.autojoin || autoStarted.current)
@@ -296,6 +364,10 @@ export const JoinRoomForm = ({
         <Input
           id="player-nickname"
           value={nickname}
+          disabled={ranked && connecting}
+          aria-describedby={ranked ? "ranked-identity-hint" : undefined}
+          autoCapitalize={ranked ? "none" : undefined}
+          spellCheck={ranked ? false : undefined}
           maxLength={19}
           onChange={(event) => {
             setNickname(event.target.value);
@@ -304,7 +376,11 @@ export const JoinRoomForm = ({
           }}
           autoComplete="off"
         />
-        {!spectate && <small>{text.nicknameHint}</small>}
+        {!spectate && (
+          <small id={ranked ? "ranked-identity-hint" : undefined}>
+            {ranked ? goatText.rankedIdentity : text.nicknameHint}
+          </small>
+        )}
         {isGoatEnvironment && !spectate && (
           <p data-testid="goat-refresh-hint">
             {goatMessages(language).keepPage}
@@ -329,6 +405,7 @@ export const JoinRoomForm = ({
           id="room-name"
           aria-describedby="room-hint"
           value={roomName}
+          disabled={ranked && connecting}
           maxLength={19}
           onChange={(event) => {
             setRoomName(event.target.value);
@@ -346,7 +423,8 @@ export const JoinRoomForm = ({
                   otherwise type M#TT or paste a waiting room's name and
                   open a room instead of joining the ladder queue. */}
               {(() => {
-                const at = text.roomHintBefore.indexOf("TT");
+                const ladderRoom = isGoatEnvironment ? goatRankedRoom : "TT";
+                const at = text.roomHintBefore.indexOf(ladderRoom);
                 if (at < 0) return text.roomHintBefore;
                 return (
                   <>
@@ -355,18 +433,31 @@ export const JoinRoomForm = ({
                       type="button"
                       className={styles.fillLadderRoom}
                       data-testid="room-fill-tt"
-                      aria-label={text.fillLadderRoom}
-                      title={text.fillLadderRoom}
+                      aria-label={
+                        isGoatEnvironment
+                          ? goatText.joinRanked
+                          : text.fillLadderRoom
+                      }
+                      title={
+                        isGoatEnvironment
+                          ? goatText.joinRanked
+                          : text.fillLadderRoom
+                      }
+                      disabled={ranked && connecting}
                       onClick={() => {
-                        setRoomName("TT");
+                        setRoomName(ladderRoom);
                         setInvalidLink(false);
-                        saveJoinForm({ roomName: "TT" });
-                        document.getElementById("room-name")?.focus();
+                        saveJoinForm({ roomName: ladderRoom });
+                        document
+                          .getElementById(
+                            isGoatEnvironment ? "player-nickname" : "room-name",
+                          )
+                          ?.focus();
                       }}
                     >
-                      TT
+                      {ladderRoom}
                     </button>
-                    {text.roomHintBefore.slice(at + 2)}
+                    {text.roomHintBefore.slice(at + ladderRoom.length)}
                   </>
                 );
               })()}
@@ -419,8 +510,16 @@ export const JoinRoomForm = ({
           disabled={!!endpointError}
           onClick={connect}
         >
-          {spectate ? text.spectate : text.join}
+          {spectate ? text.spectate : ranked ? goatText.joinRanked : text.join}
         </Button>
+        {ranked && connecting && (
+          <>
+            <p role="status">{goatText.joiningRanked}</p>
+            <Button onClick={cancelRankedJoin}>
+              {goatText.cancelRankedJoin}
+            </Button>
+          </>
+        )}
         {link && (
           <Button onClick={() => navigate("/match")}>{text.back}</Button>
         )}

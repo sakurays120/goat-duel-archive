@@ -21,6 +21,7 @@ export interface GoatRuntimeConfig {
     protocolVersion: number;
     webSocketUrl: string;
     resourceVersionUrl: string;
+    serverLockSha256: string;
     maintenance: boolean;
     features: {
       match: true;
@@ -88,6 +89,15 @@ export function validateGoatRuntimeConfig(input: unknown): GoatRuntimeConfig {
     const item = object(raw),
       features = object(item.features),
       id = label(item.id);
+    const serverLockSha256 =
+      item.serverLockSha256 === undefined
+        ? pin.serverLockSha256
+        : item.serverLockSha256;
+    if (
+      typeof serverLockSha256 !== "string" ||
+      !/^[0-9a-f]{64}$/.test(serverLockSha256)
+    )
+      throw Error("GOAT 服务器资源锁摘要无效。");
     if (
       ids.has(id) ||
       item.environmentId !== "goat" ||
@@ -110,6 +120,7 @@ export function validateGoatRuntimeConfig(input: unknown): GoatRuntimeConfig {
       protocolVersion: pin.protocolVersion,
       webSocketUrl: address(item.webSocketUrl, "wss"),
       resourceVersionUrl: address(item.resourceVersionUrl, "http"),
+      serverLockSha256,
       maintenance: item.maintenance,
       features: {
         match: true as const,

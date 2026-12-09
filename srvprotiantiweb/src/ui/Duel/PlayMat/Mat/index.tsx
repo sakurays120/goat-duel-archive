@@ -65,8 +65,7 @@ export const Mat: React.FC = () => {
           `${
             element.getBoundingClientRect().top +
             goatPortraitLayout(element.clientWidth, element.clientHeight)
-              .phaseTop +
-            2
+              .phaseTop
           }px`,
         );
       const scale = Math.min(

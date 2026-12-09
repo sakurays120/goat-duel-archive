@@ -10,6 +10,7 @@ import { requireSession } from "@/ui/requireSession";
 import { AudioUnlockHint } from "@/ui/Shared/AudioUnlockHint";
 import { DuelSidebarContext, duelSidebarQuery } from "@/ui/Shared/DuelPanel";
 
+import { HandDrag } from "./HandDrag";
 import {
   ActionConfirm,
   ActionHistory,
@@ -81,6 +82,7 @@ export const Component: React.FC = () => {
       <Alert />
       <DuelSidebar wide={wide} />
       <Mat />
+      <HandDrag />
       <CardModal />
       <CardListModal />
       <HintNotification />

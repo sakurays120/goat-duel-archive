@@ -197,3 +197,10 @@
     .game { display:none; }
   }
 }
+
+.container.goatPortrait {
+  --bg-color: #fffdf5;
+  .life-bar { color: #344655; border: 1px solid #cad6d9; box-shadow: none; }
+  .extra { color: #627681; }
+  .timer-container { color: #526977; background: transparent; }
+}

@@ -220,6 +220,16 @@ export function zoneRect(g: BoardGeometry, spot: BoardSpot): ZoneRect {
     : { x: -x, y: -y, width, height, rotation: rotation + 180 };
   const p = g.portrait;
   if (p) {
+    if (spot.zone !== "hand") {
+      rect.width = g.BLOCK_WIDTH;
+      rect.height = g.BLOCK_HEIGHT_M;
+      if (["deck", "extra", "grave", "removed"].includes(spot.zone) ||
+          (spot.zone === "spell" && spot.sequence === 5)) {
+        const side = spot.zone === "extra" ||
+          (spot.zone === "spell" && spot.sequence === 5) ? -1 : 1;
+        rect.x = side * (spot.near ? 1 : -1) * 3 * (g.BLOCK_WIDTH + g.COL_GAP);
+      }
+    }
     const monster = spot.near ? p.nearMonsterY : p.farMonsterY;
     const spell = spot.near ? p.nearSpellY : p.farSpellY;
     if (spot.zone === "monster") rect.y = monster;

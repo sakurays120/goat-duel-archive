@@ -79,6 +79,7 @@ function confirmAction(label: string, signal: AbortSignal) {
 
 export interface ActiveAction {
   placeZone?: ygopro.CardZone;
+  placeSequence?: number;
   response: number;
   responseSource?: "idle" | "battle";
   label: string;
@@ -106,7 +107,7 @@ export async function runActiveAction(
     )
       return false;
     return lease.submit(() => {
-      setPlacementIntent(container, action.placeZone);
+      setPlacementIntent(container, action.placeZone, action.placeSequence);
       if (action.responseSource === "battle")
         sendSelectBattleCmdResponse(container.conn, action.response);
       else sendSelectIdleCmdResponse(container.conn, action.response);

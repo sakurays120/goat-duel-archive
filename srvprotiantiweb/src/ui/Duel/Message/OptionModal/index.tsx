@@ -25,6 +25,7 @@ const defaultStore = {
   title: "",
   isOpen: false,
   active: false,
+  direct: false,
   min: 1,
   requestId: 0,
   randomRps: false,
@@ -115,31 +116,40 @@ export const OptionModal = () => {
         ? { onCancel: () => rs(undefined), closeIcon: <CloseOutlined /> }
         : {})}
       footer={
-        <>
-          {active && (
+        snap.direct ? (
+          <Button
+            onClick={() => rs(undefined)}
+            data-testid="duel-active-option-cancel"
+          >
+            {text.cancel}
+          </Button>
+        ) : (
+          <>
+            {active && (
+              <Button
+                data-testid="duel-active-option-cancel"
+                onClick={() => rs(undefined)}
+              >
+                {text.cancel}
+              </Button>
+            )}
             <Button
-              data-testid="duel-active-option-cancel"
-              onClick={() => rs(undefined)}
+              data-testid="duel-option-reset"
+              onClick={() =>
+                setSelecteds(Array.from({ length: maxPage }, () => []))
+              }
             >
-              {text.cancel}
+              {text.reset}
             </Button>
-          )}
-          <Button
-            data-testid="duel-option-reset"
-            onClick={() =>
-              setSelecteds(Array.from({ length: maxPage }, () => []))
-            }
-          >
-            {text.reset}
-          </Button>
-          <Button
-            data-testid="duel-option-submit"
-            disabled={selecteds.flat().length !== min}
-            onClick={onSummit}
-          >
-            {t("Confirm")}
-          </Button>
-        </>
+            <Button
+              data-testid="duel-option-submit"
+              disabled={selecteds.flat().length !== min}
+              onClick={onSummit}
+            >
+              {t("Confirm")}
+            </Button>
+          </>
+        )
       }
     >
       <div data-testid="duel-option-modal" data-option-min={min}>
@@ -156,41 +166,60 @@ export const OptionModal = () => {
           />
         )}
         <Selector page={page} maxPage={maxPage} onChange={setPage as any} />
-        {grouped.map(
-          (options, i) =>
-            i === page && (
-              <div className={styles.container} key={i}>
-                <CheckCard.Group
-                  bordered
-                  multiple
-                  value={selecteds[i]}
-                  className={styles["check-card-group"]}
-                  onChange={(values: any) => {
-                    const v = selecteds.map((x, i) =>
-                      i === page ? values : x,
-                    );
-                    setSelecteds(v);
-                  }}
-                >
-                  {options.map((option, idx) => (
-                    <div
-                      key={idx}
-                      data-testid="duel-option-item"
-                      data-option-response={option.response}
-                      data-option-text={option.info}
-                      onDoubleClick={() => onQuickSelect(option.response)}
-                    >
-                      <CheckCard
-                        className={styles["check-card"]}
-                        description={option.info}
-                        value={option.response}
-                      />
-                    </div>
-                  ))}
-                </CheckCard.Group>
-              </div>
-            ),
-        )}
+        {snap.direct &&
+          options.map((option) => (
+            <Button
+              key={option.response}
+              block
+              data-testid="duel-drag-option"
+              autoInsertSpace={false}
+              style={{
+                minHeight: 48,
+                height: "auto",
+                whiteSpace: "normal",
+                marginBottom: 10,
+              }}
+              onClick={() => submitCurrent(option.response)}
+            >
+              {option.info}
+            </Button>
+          ))}
+        {!snap.direct &&
+          grouped.map(
+            (options, i) =>
+              i === page && (
+                <div className={styles.container} key={i}>
+                  <CheckCard.Group
+                    bordered
+                    multiple
+                    value={selecteds[i]}
+                    className={styles["check-card-group"]}
+                    onChange={(values: any) => {
+                      const v = selecteds.map((x, i) =>
+                        i === page ? values : x,
+                      );
+                      setSelecteds(v);
+                    }}
+                  >
+                    {options.map((option, idx) => (
+                      <div
+                        key={idx}
+                        data-testid="duel-option-item"
+                        data-option-response={option.response}
+                        data-option-text={option.info}
+                        onDoubleClick={() => onQuickSelect(option.response)}
+                      >
+                        <CheckCard
+                          className={styles["check-card"]}
+                          description={option.info}
+                          value={option.response}
+                        />
+                      </div>
+                    ))}
+                  </CheckCard.Group>
+                </div>
+              ),
+          )}
       </div>
     </NeosModal>
   );
@@ -225,6 +254,7 @@ export const displayOptionModal = async (
   const requestId = ++store.requestId;
   store.randomRps = config?.randomRps === true;
   store.active = false;
+  store.direct = false;
   store.title = title;
   store.options = options;
   store.min = min;
@@ -277,6 +307,7 @@ export const displayActiveOptionModal = (
   title: string,
   options: Options,
   signal: AbortSignal,
+  direct = false,
 ) => {
   if (signal.aborted) return Promise.resolve(undefined);
   store.requestId++;
@@ -286,6 +317,7 @@ export const displayActiveOptionModal = (
   store.options = options;
   store.min = 1;
   store.active = true;
+  store.direct = direct;
   store.isOpen = true;
   return new Promise<number | undefined>((resolve) => {
     const abort = () => settle(undefined);

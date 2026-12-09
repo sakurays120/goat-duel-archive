@@ -2,6 +2,16 @@ import { ygopro } from "@/api";
 import { type Container } from "@/container";
 
 // Only an explicitly submitted summon/set action permits automatic placement.
+const preferredPlaces = new WeakMap<
+  Container,
+  { conn: Container["conn"]; zone: ygopro.CardZone; sequence: number }
+>();
+export function takePreferredPlace(container: Container) {
+  const place = preferredPlaces.get(container);
+  preferredPlaces.delete(container);
+  return place?.conn === container.conn ? place : undefined;
+}
+
 const intents = new WeakMap<
   Container,
   { conn: Container["conn"]; zone: ygopro.CardZone }
@@ -9,8 +19,12 @@ const intents = new WeakMap<
 export function setPlacementIntent(
   container: Container,
   zone?: ygopro.CardZone,
+  sequence?: number,
 ) {
   intents.delete(container);
+  preferredPlaces.delete(container);
+  if (zone !== undefined && sequence !== undefined)
+    preferredPlaces.set(container, { conn: container.conn, zone, sequence });
   if (zone !== undefined)
     intents.set(container, { conn: container.conn, zone });
 }

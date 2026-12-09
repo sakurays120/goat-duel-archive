@@ -36,7 +36,7 @@
 
 @media (orientation: portrait) and (max-width:1024px) {
   .viewport[data-goat-portrait="true"] {
-    [data-testid="duel-zone"] {border:1px solid #4a596b;border-radius:8px;box-shadow:inset 0 0 12px #0003;}
+    [data-testid="duel-zone"] {border:1px dashed #a8b8ba;border-radius:8px;box-shadow:none;}
     &[data-view-controller="0"] [data-controller="0"][data-testid="duel-zone"],
     &[data-view-controller="1"] [data-controller="1"][data-testid="duel-zone"] {border-color:#327c91;}
     &[data-view-controller="0"] [data-controller="1"][data-testid="duel-zone"],

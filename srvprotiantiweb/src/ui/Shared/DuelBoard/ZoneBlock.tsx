@@ -37,6 +37,17 @@ export function ZoneBlock({
   disabled?: boolean;
   [data: `data-${string}`]: unknown;
 }) {
+  const zone = rest["data-zone"];
+  const label =
+    zone === "EXTRA" || (zone === "MZONE" && Number(rest["data-sequence"]) >= 5)
+      ? "EX"
+      : zone === "GRAVE"
+      ? "GY"
+      : zone === "REMOVED"
+      ? "BAN."
+      : zone === "SZONE" && Number(rest["data-sequence"]) === 5
+      ? "FIELD"
+      : undefined;
   return (
     <div
       {...rest}
@@ -46,6 +57,17 @@ export function ZoneBlock({
       })}
       style={{ ...zoneRectStyle(rect), ...style }}
     >
+      {label && (
+        <span
+          className={styles.zoneLabel}
+          style={
+            { "--zone-label-rotate": `${-rect.rotation}deg` } as CSSProperties
+          }
+          aria-hidden="true"
+        >
+          {label}
+        </span>
+      )}
       {children}
       {disabled && <div className={styles["disabled-cross"]} />}
     </div>

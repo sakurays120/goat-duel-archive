@@ -4,7 +4,11 @@ import { InteractType } from "@/stores";
 import { settingStore } from "@/stores/settingStore";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
-import { automaticPlace, takePlacementIntent } from "./autoPlace";
+import {
+  automaticPlace,
+  takePlacementIntent,
+  takePreferredPlace,
+} from "./autoPlace";
 
 type MsgSelectPlace = ygopro.StocGameMessage.MsgSelectPlace;
 
@@ -16,15 +20,26 @@ export default async (container: Container, selectPlace: MsgSelectPlace) => {
 
   const intent = takePlacementIntent(container);
   const candidates = selectPlace.places;
+  const preferred = takePreferredPlace(container);
+  const requested =
+    selectPlace.count === 1 &&
+    preferred &&
+    candidates.find(
+      (place) =>
+        place.controller === selectPlace.player &&
+        place.zone === preferred.zone &&
+        place.sequence === preferred.sequence,
+    );
   const automatic =
-    isGoatEnvironment && settingStore.autoPlace
+    requested ||
+    (isGoatEnvironment && settingStore.autoPlace
       ? automaticPlace(
           selectPlace.count,
           selectPlace.player,
           candidates,
           intent,
         )
-      : undefined;
+      : undefined);
   if (
     selectPlace.count === 1 &&
     candidates.length > 0 &&

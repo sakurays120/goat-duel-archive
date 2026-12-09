@@ -12,11 +12,11 @@ export function goatPortraitLayout(
 ) {
   const scale = Math.min(
     1.2,
-    Math.max(1, width) / 860,
+    Math.max(1, width) / 932,
     Math.max(1, height) / 600,
   );
   const logicalHeight = Math.max(600, height / scale);
-  const nearHand = clamp(logicalHeight * 0.23, 170, 278),
+  const nearHand = clamp(logicalHeight * 0.23, 170, 292),
     farHand = clamp(logicalHeight * 0.07, 44, 92),
     gap = clamp(logicalHeight * 0.016, 10, 22);
   const row = clamp(
@@ -31,16 +31,29 @@ export function goatPortraitLayout(
     64,
     176,
   );
-  const farHandY = -logicalHeight / 2 + 8 + farHand / 2,
+  let farHandY = -logicalHeight / 2 + 8 + farHand / 2,
     nearHandY = logicalHeight / 2 - 8 - nearHand / 2;
-  const farSpellY = farHandY + farHand / 2 + 16 + row / 2,
+  let farSpellY = farHandY + farHand / 2 + 16 + row / 2,
     farMonsterY = farSpellY + row + gap;
-  const nearSpellY = nearHandY - nearHand / 2 - 16 - row / 2,
+  let nearSpellY = nearHandY - nearHand / 2 - 16 - row / 2,
     nearMonsterY = nearSpellY - row - gap;
   const phaseY = (farMonsterY + nearMonsterY) / 2 - 8 / scale;
+  // Keep the toolbar and both monster rows close even on tall phones.
+  const centerGap = Math.max(96 / scale, row);
+  const farShift = Math.max(0, phaseY - centerGap / 2 - row / 2 - farMonsterY);
+  const nearShift = Math.min(
+    0,
+    phaseY + centerGap / 2 + row / 2 - nearMonsterY,
+  );
+  farMonsterY += farShift;
+  farSpellY += farShift;
+  farHandY += farShift;
+  nearMonsterY += nearShift;
+  nearSpellY += nearShift;
+  nearHandY += nearShift;
   const geometry: BoardGeometry = {
     ...boardGeometry({ wide: false, masterRule: 1, roomy: false }),
-    BOARD_WIDTH: 860,
+    BOARD_WIDTH: 932,
     BOARD_HEIGHT: logicalHeight,
     BLOCK_WIDTH: 124,
     BLOCK_HEIGHT_M: row,
@@ -62,7 +75,7 @@ export function goatPortraitLayout(
       nearSpellY: flipped ? -farSpellY : nearSpellY,
       farSpellY: flipped ? -nearSpellY : farSpellY,
       phaseY: flipped ? -phaseY : phaseY,
-      banishY: flipped ? -(phaseY - 28 / scale) : phaseY - 28 / scale,
+      banishY: flipped ? -phaseY : phaseY,
       handWidth: 804,
     },
   };

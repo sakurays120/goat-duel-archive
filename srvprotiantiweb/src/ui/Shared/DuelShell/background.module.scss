@@ -8,11 +8,12 @@
   max-height: 100%;
   overflow: hidden;
   width: 100%;
-  background-color: #010514;
+  background-color: #fff8e8;
   z-index: -1;
   display: flex;
   justify-content: center;
-  @include utils.noise-bg;
+  background-image: radial-gradient(#cdbf9b55 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 // A pre-softened gradient instead of filter: blur(500px+): WebKit allocates a
@@ -24,8 +25,8 @@
   height: 100vh;
   background: radial-gradient(
     closest-side,
-    rgba(0, 129, 79, 0.3),
-    rgba(28, 1, 97, 0.16) 55%,
+    rgba(125, 192, 218, 0.12),
+    rgba(150, 198, 218, 0.06) 55%,
     rgba(28, 1, 97, 0)
   );
   transition:
@@ -35,8 +36,8 @@
 .opponent .inner {
   background: radial-gradient(
     closest-side,
-    rgba(129, 0, 0, 0.3),
-    rgba(84, 0, 95, 0.14) 55%,
+    rgba(238, 170, 155, 0.12),
+    rgba(238, 170, 155, 0.06) 55%,
     rgba(84, 0, 95, 0)
   );
   transform: translateY(-50%);

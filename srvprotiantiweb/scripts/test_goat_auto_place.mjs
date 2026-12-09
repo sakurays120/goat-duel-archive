@@ -6,7 +6,7 @@ const server = await createServer({
   logLevel: "error",
 });
 try {
-  const { automaticPlace, setPlacementIntent, takePlacementIntent } =
+  const { automaticPlace, setPlacementIntent, takePlacementIntent, takePreferredPlace } =
     await server.ssrLoadModule("/src/service/duel/autoPlace.ts");
   const { normalizeSetting } = await server.ssrLoadModule(
     "/src/stores/settingStore/config.ts",
@@ -39,6 +39,16 @@ try {
   setPlacementIntent(c, 2);
   setPlacementIntent(c);
   assert.equal(takePlacementIntent(c), undefined);
+  setPlacementIntent(c, 2, 4);
+  assert.equal(takePlacementIntent(c), 2);
+  assert.equal(takePreferredPlace(c).sequence, 4);
+  assert.equal(takePreferredPlace(c), undefined);
+  setPlacementIntent(c, 2, 3);
+  c.conn = {};
+  assert.equal(takePreferredPlace(c), undefined);
+  setPlacementIntent(c, 2, 3);
+  setPlacementIntent(c);
+  assert.equal(takePreferredPlace(c), undefined);
   console.log(
     "PASS automatic placement: consent, allowed zones, single response, connection isolation and explicit manual preference",
   );

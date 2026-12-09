@@ -1,4 +1,5 @@
 declare const classNames: {
+  readonly zoneLabel: "zoneLabel";
   readonly layer: "layer";
   readonly block: "block";
   readonly highlight: "highlight";

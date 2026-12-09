@@ -1,0 +1,58 @@
+[data-testid="duel-card"][data-card-zone="HAND"] {
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-testid="duel-card"][data-card-zone="HAND"] img {
+  -webkit-user-drag: none;
+}
+[data-hand-dragging="true"] {
+  opacity: 0.35 !important;
+}
+.duel-hand-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 64px;
+  aspect-ratio: 59 / 86;
+  z-index: 1500;
+  pointer-events: none;
+  border-radius: 4px;
+  background: #fff8e8;
+  box-shadow: 0 8px 22px #354e6040;
+  opacity: 0.94;
+  overflow: hidden;
+  will-change: transform;
+}
+.duel-hand-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[data-testid="duel-zone"][data-drag-candidate="true"] {
+  background: #cef0da !important;
+  border: 2px solid #4d9a71 !important;
+  box-shadow: none !important;
+}
+[data-testid="duel-zone"][data-drag-over="true"] {
+  background: #a8e0bf !important;
+  outline: 3px solid #248652;
+  outline-offset: -3px;
+}
+body:has([data-goat-portrait="true"]) .ant-modal-content,
+body:has([data-goat-portrait="true"]) .ant-modal-header {
+  background: #fffdf5;
+  color: #344655;
+}
+body:has([data-goat-portrait="true"]) .ant-modal-title,
+body:has([data-goat-portrait="true"]) .ant-modal-close,
+body:has([data-goat-portrait="true"]) .ant-modal-body,
+body:has([data-goat-portrait="true"]) .ant-modal-body .ant-typography {
+  color: #344655;
+}
+body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
+  background: #f3f7f6;
+  border-color: #b8cdcd;
+  color: #344655;
+}

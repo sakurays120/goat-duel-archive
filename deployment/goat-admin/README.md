@@ -16,6 +16,20 @@ bash deployment/goat-admin/install.sh https://goat.your-domain.com proxy
 
 脚本不自动安装 Docker（见 [Docker 官方安装说明](https://docs.docker.com/engine/install/)），不会覆盖已有 `.env`，依次执行文件校验、配置、构建、健康等待及公网准入检查。最终还需真实手机对战验收。proxy 模式需按下文先配置反代与可信来源。失败保留配置，后续用下文手动命令排查和继续。
 
+### 从 GitHub 源码部署
+
+在服务器安装 Docker Engine 与 Compose v2，并把域名指向这台服务器。若由 Caddy 签发证书，请放行 TCP 80 和 443。以下命令从 `main` 部署独立约战服。
+
+```sh
+git clone --branch main --single-branch https://github.com/sakurays120/goat-duel-archive.git
+cd goat-duel-archive
+cp deployment/goat-admin/.env.example deployment/goat-admin/.env
+```
+
+将 `deployment/goat-admin/.env` 的 `GOAT_PUBLIC_ORIGIN` 设为自己的 HTTPS 域名，例如 `https://goat.your-domain.com`。可将 `GOAT_RELEASE_TAG` 改为 `git rev-parse --short HEAD` 输出的提交号。Git 检出使用下文的 Compose 命令；一键安装脚本校验的是归档交付包的文件清单。
+
+按「2A」构建启动，然后按「3」验收。iPhone Safari 打开网站，和另一位玩家各填不同昵称、相同的 `goat#1001`，双方准备后由房主开始。如果服务器已有 Nginx 或宝塔 HTTPS 站点，占用了 80 或 443，请按「2B」部署。如果要玩现有天梯，请看文末「接入现有 GOAT 天梯」。
+
 ## 1. 准备
 
 - Linux、Docker Engine 与 Docker Compose v2；首次构建需联网拉取固定镜像及 npm 锁定依赖。
@@ -188,3 +202,21 @@ GOAT_PUBLIC_ORIGIN=https://goat.your-domain.com \
 ### 验证边界
 
 原生 Node 与 Nginx 可直接运行，安装脚本提供的是源码构建和配置生成，不会凭空完成宝塔证书与站点管理。开发本机验证不代表管理员 Linux、宝塔版本、实际防火墙、Node 24.21.0、证书或真机已验收；目标环境上线前必须执行上面的检查。
+
+## 接入现有 GOAT 天梯
+
+已有 WSS 时，在网页的 `goat-config.json` 中配置目标实例的 `webSocketUrl`、`resourceVersionUrl` 和 `serverLockSha256`。若跨域，WSS 网关须接受网页的 Origin，资源接口须允许该网页 Origin 读取响应。网页排位房名为 `goat#TT`，玩家名填写正式服的 `昵称$PIN`。
+
+需要反代时，使用 [仅网页的 Compose](compose.ranked-web.yaml)。它通过已有 Docker 网络访问正式服，只启动网页容器。先在有权限的环境读取正式服实际运行的 `GET /api/resources/version`，以 [网页资源清单](../../srvprotiantiweb/src/variant/goat-resources.json) 核对两个 schema 版本均为 1、GOAT 卡池数量和卡号摘要、禁限表 hash 和服务器侧禁限表 SHA‑256。确认后，用响应的 `fixedNostalgia.lock.sha256` 作为该实例的预期值。
+
+| 变量 | 填写内容 |
+| --- | --- |
+| `GOAT_PUBLIC_ORIGIN` | iPhone 可通过受信任 TLS 访问的私有 HTTPS origin |
+| `GOAT_LADDER_NETWORK` | 正式服容器所在的现有 Docker 网络名 |
+| `GOAT_WS_UPSTREAM` | 正式服在该网络上的服务名及 YGOPro WebSocket 端口，例如 `nostalgia-duel-server:4002` |
+| `GOAT_HTTP_UPSTREAM` | 同一正式服的 HTTP 上游，例如 `nostalgia-duel-server:7922` |
+| `GOAT_SERVER_LOCK_SHA256` | 已核对的正式服资源锁摘要 |
+
+在本目录配置这些变量后，运行 `docker compose -f compose.ranked-web.yaml up -d --build`。私有 HTTPS 网关将站点转发到网页宿主机的 `127.0.0.1:18080`（可用 `GOAT_HTTP_PORT` 调整），并透传 WebSocket Upgrade。网页容器分别将 `/neos` 和 `/api/resources/version` 转发到两个上游端口。共享 Docker 网络时无需为 `4002` 添加宿主机端口映射。若网页和天梯分属不同宿主机，使用能通过私网访问天梯的 HTTPS 网关提供这两个路径，并配置网页的三个实例字段。
+
+上线后先检查网页实际读取的 `goat-config.json` 和资源响应，再从网页 Origin 确认 `/neos` 握手返回 101。最后使用获准的测试账号从 iPhone Safari 以 `goat#TT` 入队，核对匹配和结算。

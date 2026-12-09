@@ -7,6 +7,8 @@ config.instances[0].name = "GOAT";
 config.instances[0].webSocketUrl = "{$GOAT_WS_ORIGIN}/neos";
 config.instances[0].resourceVersionUrl =
   "{$GOAT_PUBLIC_ORIGIN}/api/resources/version";
+config.instances[0].serverLockSha256 =
+  `{$GOAT_SERVER_LOCK_SHA256:${config.instances[0].serverLockSha256}}`;
 config.instances[0].maintenance = false;
 const json = JSON.stringify(config, null, 2);
 writeFileSync(

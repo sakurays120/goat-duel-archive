@@ -13,7 +13,22 @@ assert.equal(
   validate(valid).instances[0].webSocketUrl,
   valid.instances[0].webSocketUrl,
 );
+const deploymentPin = "a".repeat(64);
+assert.equal(
+  validate({
+    ...valid,
+    instances: [{ ...valid.instances[0], serverLockSha256: deploymentPin }],
+  }).instances[0].serverLockSha256,
+  deploymentPin,
+);
+const { serverLockSha256, ...legacyInstance } = valid.instances[0];
+assert.equal(
+  validate({ ...valid, instances: [legacyInstance] }).instances[0]
+    .serverLockSha256,
+  serverLockSha256,
+);
 const invalids = [
+  { instances: [{ ...valid.instances[0], serverLockSha256: "unknown" }] },
   { schemaVersion: 2 },
   { selectedInstanceId: "absent" },
   { environment: { ...valid.environment, databaseSha256: "wrong" } },

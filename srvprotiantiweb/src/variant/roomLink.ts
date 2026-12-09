@@ -49,6 +49,7 @@ export function normalizeRoomLink(url: URL): URL | undefined {
 export function isRoomCommand(room: string): boolean {
   return (
     /^(TT|S|M|T|R|W|IP|RC)$/i.test(room.trim()) ||
+    room === "goat#TT" ||
     /^(AI|R#|(?:RECOVER|RC)\d)/i.test(room.trim())
   );
 }

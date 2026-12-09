@@ -43,6 +43,8 @@ export function defaultGoatRuntimeConfig(env = process.env) {
         protocolVersion: pin.protocolVersion,
         webSocketUrl: env.VITE_DUEL_WS_URL ?? "",
         resourceVersionUrl: env.VITE_GOAT_RESOURCE_VERSION_URL ?? "",
+        serverLockSha256:
+          env.VITE_GOAT_SERVER_LOCK_SHA256 ?? pin.serverLockSha256,
         maintenance: false,
         features: {
           match: true,

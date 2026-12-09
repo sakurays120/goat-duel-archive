@@ -8,6 +8,7 @@ import { mobileMessages } from "@/variant/mobileMessages";
 import MsgHint = ygopro.StocGameMessage.MsgHint;
 import { Container } from "@/container";
 
+import { noteDragAttackHint } from "./dragAttack";
 import { fetchEsHintMeta } from "./util";
 
 export default async (container: Container, hint: MsgHint) => {
@@ -58,6 +59,7 @@ export default async (container: Container, hint: MsgHint) => {
       break;
     }
     case MsgHint.HintType.HINT_SELECTMSG: {
+      noteDragAttackHint(container, hint.hint_data);
       fetchSelectHintMeta({
         selectHintData: hint.hint_data,
         esHint: "",

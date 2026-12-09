@@ -26,6 +26,7 @@ interface DropOption {
   description: string;
   detail?: string;
   position?: ygopro.CardPosition;
+  directAttack?: boolean;
 }
 interface Point {
   x: number;
@@ -41,6 +42,7 @@ interface Destination {
   zone: ygopro.CardZone;
   sequence: number;
   attackTargetUuid?: string;
+  directAttack?: boolean;
 }
 
 /** Only commands advertised by the current Core question can start a gesture. */
@@ -188,8 +190,26 @@ async function dropCard(
         : actions;
     const options = orderedActions.flatMap((action): DropOption[] => {
       switch (action.interactType) {
-        case ATTACK:
-          return [{ action, label: "ATK", description: "攻击目标怪兽" }];
+        case ATTACK: {
+          const options: DropOption[] = destination.attackTargetUuid
+            ? [
+                {
+                  action,
+                  label: "ATK",
+                  description: "攻击目标怪兽",
+                  directAttack: false,
+                },
+              ]
+            : [];
+          if (action.directAttackAble)
+            options.push({
+              action,
+              label: "Dir. ATK",
+              description: "直接攻击玩家",
+              directAttack: true,
+            });
+          return options;
+        }
         case SUMMON:
           return [{ action, label: "NS", description: "攻击表示 · 通常召唤" }];
         case MSET:
@@ -242,13 +262,16 @@ async function dropCard(
       responseSource: action.responseSource,
       positionPreference:
         position === undefined ? undefined : { code: card.code, position },
-      attackTargetUuid: destination.attackTargetUuid,
+      attackTargetUuid: choice.directAttack
+        ? undefined
+        : destination.attackTargetUuid,
+      directAttack: choice.directAttack,
       placeZone:
-        destination.zone === GRAVE || destination.attackTargetUuid
+        destination.zone === GRAVE || card.location.zone === MZONE
           ? undefined
           : destination.zone,
       placeSequence:
-        destination.zone === GRAVE || destination.attackTargetUuid
+        destination.zone === GRAVE || card.location.zone === MZONE
           ? undefined
           : destination.sequence,
       label: `${interactTypeToString(action.interactType)} · ${
@@ -272,6 +295,8 @@ export function HandDrag() {
           x: number;
           y: number;
           ghost?: HTMLElement;
+          arrow?: HTMLElement;
+          origin?: Point;
           finishPreview?: () => void;
           conn: ReturnType<typeof getUIContainer>["conn"];
           command: typeof matStore.phase.command;
@@ -287,6 +312,7 @@ export function HandDrag() {
     let pendingPreview: (() => void) | undefined;
     const highlighted = new Set<HTMLElement>();
     const clear = (keepPreview = false) => {
+      drag?.arrow?.remove();
       window.clearTimeout(holdTimer);
       cancelAnimationFrame(frame);
       frame = 0;
@@ -330,12 +356,18 @@ export function HandDrag() {
       );
     const eligible = (element: HTMLElement, card: Card) => {
       const destination = destinationOf(element);
-      if (card.location.zone === MZONE)
+      if (card.location.zone === MZONE) {
+        if (destination.controller === card.location.controller) return false;
+        if (destination.zone === MZONE && opponentAt(destination)) return true;
         return (
-          destination.zone === MZONE &&
-          destination.controller !== card.location.controller &&
-          !!opponentAt(destination)
+          [MZONE, SZONE].includes(destination.zone) &&
+          destination.sequence < 5 &&
+          card.idleInteractivities.some(
+            (action) =>
+              action.interactType === ATTACK && action.directAttackAble,
+          )
         );
+      }
       if (destination.controller !== card.location.controller) return false;
       if (!actionsAt(card, destination.zone).length) return false;
       if (destination.zone === GRAVE) return true;
@@ -415,6 +447,18 @@ export function HandDrag() {
         }
       }
       if (nearest || !drag?.touch) return nearest;
+      if (drag.sourceZone === MZONE) {
+        return [...highlighted].find((element) => {
+          const rect = element.getBoundingClientRect();
+          return (
+            Number(element.dataset.zoneValue) === SZONE &&
+            point.y < rect.top &&
+            point.y >= 0 &&
+            point.x >= rect.left &&
+            point.x <= rect.right
+          );
+        });
+      }
       // The preview floats above the thumb. Its center can catch a card slot
       // even if the finger is still just below the row.
       return [...highlighted].find((element) => {
@@ -428,16 +472,27 @@ export function HandDrag() {
         );
       });
     };
+    const updateArrow = () => {
+      if (!drag?.arrow || !drag.origin) return;
+      const dx = point.x - drag.origin.x;
+      const dy = point.y - drag.origin.y;
+      drag.arrow.style.width = `${Math.hypot(dx, dy)}px`;
+      drag.arrow.style.transform = `translate(${drag.origin.x}px, ${
+        drag.origin.y
+      }px) rotate(${Math.atan2(dy, dx)}rad)`;
+    };
     const paint = () => {
       frame = 0;
       if (drag?.menuOpened) return;
-      if (!valid() || !drag?.ghost) {
+      if (!valid() || !drag || (!drag.ghost && !drag.arrow)) {
         clear();
         return;
       }
-      drag.ghost.style.transform = `translate3d(${point.x - 28}px, ${
-        point.y - 78
-      }px, 0)`;
+      if (drag.ghost)
+        drag.ghost.style.transform = `translate3d(${point.x - 28}px, ${
+          point.y - 78
+        }px, 0)`;
+      updateArrow();
       const target = targetAtPoint();
       if (target === hovered) return;
       window.clearTimeout(holdTimer);
@@ -465,9 +520,10 @@ export function HandDrag() {
           );
           const destination = destinationOf(target);
           if (drag.sourceZone === MZONE) {
-            const opponent = opponentAt(destination);
-            if (!opponent) return;
-            destination.attackTargetUuid = opponent.uuid;
+            const opponent =
+              destination.zone === MZONE ? opponentAt(destination) : undefined;
+            destination.attackTargetUuid = opponent?.uuid;
+            destination.directAttack = !opponent;
           }
           openMenu(drag.card, destination);
         },
@@ -522,10 +578,12 @@ export function HandDrag() {
       }
       if (drag.menuOpened) {
         event.preventDefault();
-        menu?.slide({ x: event.clientX, y: event.clientY });
+        point = { x: event.clientX, y: event.clientY };
+        updateArrow();
+        menu?.slide(point);
         return;
       }
-      if (!drag.ghost) {
+      if (!drag.ghost && !drag.arrow) {
         const dx = event.clientX - drag.x,
           dy = event.clientY - drag.y;
         if (Math.hypot(dx, dy) < 10) return;
@@ -533,21 +591,34 @@ export function HandDrag() {
           clear();
           return;
         }
-        const ghost = document.createElement("div");
-        ghost.className = "duel-hand-ghost";
-        const face =
-          drag.element.querySelector<HTMLElement>('[style*="--src"]');
-        if (face) {
-          const clone = face.cloneNode(true) as HTMLElement;
-          clone.style.position = "relative";
-          clone.style.width = "100%";
-          clone.style.height = "100%";
-          clone.style.transform = "none";
-          ghost.append(clone);
-        } else ghost.textContent = drag.card.meta.text.name ?? "";
-        document.body.append(ghost);
-        drag.ghost = ghost;
-        drag.element.setAttribute("data-hand-dragging", "true");
+        if (drag.sourceZone === MZONE) {
+          const rect = drag.element.getBoundingClientRect();
+          const arrow = document.createElement("div");
+          arrow.className = "duel-attack-drag-arrow";
+          arrow.dataset.testid = "duel-attack-drag-arrow";
+          document.body.append(arrow);
+          drag.arrow = arrow;
+          drag.origin = {
+            x: rect.x + rect.width / 2,
+            y: rect.y + rect.height / 2,
+          };
+        } else {
+          const ghost = document.createElement("div");
+          ghost.className = "duel-hand-ghost";
+          const face =
+            drag.element.querySelector<HTMLElement>('[style*="--src"]');
+          if (face) {
+            const clone = face.cloneNode(true) as HTMLElement;
+            clone.style.position = "relative";
+            clone.style.width = "100%";
+            clone.style.height = "100%";
+            clone.style.transform = "none";
+            ghost.append(clone);
+          } else ghost.textContent = drag.card.meta.text.name ?? "";
+          document.body.append(ghost);
+          drag.ghost = ghost;
+          drag.element.setAttribute("data-hand-dragging", "true");
+        }
         drag.element.setPointerCapture(event.pointerId);
         document
           .querySelectorAll<HTMLElement>('[data-testid="duel-zone"]')
@@ -569,7 +640,7 @@ export function HandDrag() {
         (event.type === "lostpointercapture" && event.target !== drag.element)
       )
         return;
-      const active = !!drag.ghost;
+      const active = !!drag.ghost || !!drag.arrow;
       if (active) {
         point = { x: event.clientX, y: event.clientY };
         paint();

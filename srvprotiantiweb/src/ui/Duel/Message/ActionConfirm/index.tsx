@@ -87,6 +87,7 @@ export interface ActiveAction {
   placeSequence?: number;
   positionPreference?: PositionPreference;
   attackTargetUuid?: string;
+  directAttack?: boolean;
   response: number;
   responseSource?: "idle" | "battle";
   label: string;
@@ -116,7 +117,7 @@ export async function runActiveAction(
     return lease.submit(() => {
       setPlacementIntent(container, action.placeZone, action.placeSequence);
       setPositionPreference(container, action.positionPreference);
-      setDragAttack(container, action.attackTargetUuid);
+      setDragAttack(container, action.attackTargetUuid, action.directAttack);
       if (action.responseSource === "battle")
         sendSelectBattleCmdResponse(container.conn, action.response);
       else sendSelectIdleCmdResponse(container.conn, action.response);

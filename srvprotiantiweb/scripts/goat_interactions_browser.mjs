@@ -825,6 +825,10 @@ try {
       .getByTestId("duel-drop-menu")
       .getByRole("button", { name: /^ATK/ });
     await expect(button).toBeVisible();
+    await expect(a.getByTestId("duel-attack-drag-arrow")).toBeVisible();
+    await expect(a.locator(".duel-hand-ghost")).toHaveCount(0);
+    await expect(attacker).not.toHaveAttribute("data-hand-dragging");
+    await a.screenshot({ path: folder + "/attack-arrow.png" });
     await send("touchMove", await center(button));
     await expect(button).toHaveAttribute("data-slide-active", "true");
     await send("touchEnd");

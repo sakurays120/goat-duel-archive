@@ -124,3 +124,29 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
   display: block;
   font-weight: 400;
 }
+
+.duel-attack-drag-arrow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 7px;
+  margin-top: -3.5px;
+  border: 1px solid #735627;
+  border-radius: 5px;
+  background: #f6ce73;
+  box-shadow: 0 1px 4px #354e6055;
+  transform-origin: 0 50%;
+  z-index: 1505;
+  pointer-events: none;
+}
+.duel-attack-drag-arrow::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 19px;
+  height: 19px;
+  background: #f6ce73;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 30% 50%);
+  transform: translateY(-50%);
+}

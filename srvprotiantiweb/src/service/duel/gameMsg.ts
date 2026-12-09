@@ -112,7 +112,12 @@ export default async function handleGameMsg(
   }
   if (isUIContainer(container)) {
     if (
-      (ActiveList.includes(msg.gameMsg) && msg.gameMsg !== "select_card") ||
+      (ActiveList.includes(msg.gameMsg) &&
+        msg.gameMsg !== "select_card" &&
+        !(
+          msg.gameMsg === "select_yes_no" &&
+          msg.select_yes_no.effect_description === 31
+        )) ||
       [
         "attack",
         "start",

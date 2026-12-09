@@ -4,15 +4,25 @@ import { type Container } from "@/container";
 const ATTACK_TARGET_HINT = 549;
 const attacks = new WeakMap<
   Container,
-  { conn: Container["conn"]; targetUuid: string; targetPrompt: boolean }
+  {
+    conn: Container["conn"];
+    targetUuid?: string;
+    direct?: boolean;
+    targetPrompt: boolean;
+  }
 >();
 
-export function setDragAttack(container: Container, targetUuid?: string) {
+export function setDragAttack(
+  container: Container,
+  targetUuid?: string,
+  direct?: boolean,
+) {
   attacks.delete(container);
-  if (targetUuid) {
+  if (targetUuid || direct !== undefined) {
     attacks.set(container, {
       conn: container.conn,
       targetUuid,
+      direct,
       targetPrompt: false,
     });
   }
@@ -46,4 +56,9 @@ export function takeDragAttackTarget(
         ?.uuid === attack.targetUuid,
   );
   return { target };
+}
+
+export function dragAttackDirectChoice(container: Container) {
+  const attack = attacks.get(container);
+  return attack?.conn === container.conn ? attack.direct : undefined;
 }

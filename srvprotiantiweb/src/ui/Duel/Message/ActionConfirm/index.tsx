@@ -8,7 +8,11 @@ import {
   type ActionLease,
   claimActionRequest,
 } from "@/service/duel/actionRequest";
-import { setPlacementIntent } from "@/service/duel/autoPlace";
+import {
+  type PositionPreference,
+  setPlacementIntent,
+  setPositionPreference,
+} from "@/service/duel/autoPlace";
 import { settingStore } from "@/stores/settingStore";
 import { useI18N } from "@/ui/I18N";
 import { duelInteractionMessages } from "@/variant/duelInteraction";
@@ -80,6 +84,7 @@ function confirmAction(label: string, signal: AbortSignal) {
 export interface ActiveAction {
   placeZone?: ygopro.CardZone;
   placeSequence?: number;
+  positionPreference?: PositionPreference;
   response: number;
   responseSource?: "idle" | "battle";
   label: string;
@@ -108,6 +113,7 @@ export async function runActiveAction(
       return false;
     return lease.submit(() => {
       setPlacementIntent(container, action.placeZone, action.placeSequence);
+      setPositionPreference(container, action.positionPreference);
       if (action.responseSource === "battle")
         sendSelectBattleCmdResponse(container.conn, action.response);
       else sendSelectIdleCmdResponse(container.conn, action.response);

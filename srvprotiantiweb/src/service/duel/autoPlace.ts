@@ -60,3 +60,38 @@ export function automaticPlace(
     return;
   return [...places].sort((a, b) => a.sequence - b.sequence)[0];
 }
+
+export interface PositionPreference {
+  code: number;
+  position: ygopro.CardPosition;
+}
+
+const preferredPositions = new WeakMap<
+  Container,
+  { conn: Container["conn"]; preference: PositionPreference }
+>();
+
+export function setPositionPreference(
+  container: Container,
+  preference?: PositionPreference,
+) {
+  preferredPositions.delete(container);
+  if (preference)
+    preferredPositions.set(container, { conn: container.conn, preference });
+}
+
+export function takePreferredPosition(
+  container: Container,
+  code: number,
+  legal: readonly ygopro.CardPosition[],
+) {
+  const saved = preferredPositions.get(container);
+  preferredPositions.delete(container);
+  if (
+    saved?.conn === container.conn &&
+    saved.preference.code === code &&
+    legal.includes(saved.preference.position)
+  ) {
+    return saved.preference.position;
+  }
+}

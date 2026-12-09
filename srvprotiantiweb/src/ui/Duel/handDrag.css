@@ -65,32 +65,45 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
 
 .duel-drop-menu {
   position: absolute;
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
   width: max-content;
   max-width: min(230px, calc(100% - 16px));
   max-height: calc(100% - 16px);
   overflow: auto;
-  padding: 5px;
+  padding: 3px;
   border: 1px solid #cad6d9;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fffdf5;
   box-shadow: 0 4px 16px #354e6040;
 }
 
 .duel-drop-menu button {
+  min-width: 44px;
   min-height: 44px;
-  padding: 4px 10px;
+  max-width: 100%;
+  padding: 4px 8px;
   border: 1px solid #d2dfdf;
   border-radius: 8px;
   background: #f3f7f6;
   color: #344655;
   font: inherit;
-  font-size: 14px;
-  text-align: start;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
 .duel-drop-menu button:active {
   background: #ddecec;
+}
+
+.duel-drop-menu button:has(small) {
+  width: 100%;
+}
+
+.duel-drop-menu small {
+  display: block;
+  font-weight: 400;
 }

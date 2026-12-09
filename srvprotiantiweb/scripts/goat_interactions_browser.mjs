@@ -324,7 +324,13 @@ try {
     await dragTo(target);
     await expect(menu).toBeVisible();
     await send("touchEnd");
-    await menu.getByRole("button", { name: /通常召唤/ }).tap();
+    const buttons = menu.getByRole("button");
+    assert.deepEqual(await buttons.allTextContents(), ["NS", "SET"]);
+    for (const button of await buttons.all()) {
+      const target = await button.boundingBox();
+      assert.ok(target.width >= 44 && target.height >= 44);
+    }
+    await menu.getByRole("button", { name: /^NS/ }).tap();
     const sequence = await zones.last().getAttribute("data-sequence");
     await expect(card(a, openingMonster, "MZONE")).toBeVisible();
     await expect(

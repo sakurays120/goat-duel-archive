@@ -1,7 +1,7 @@
 import { type Container } from "@/container";
 import { isUIContainer } from "@/container/compat";
 
-import { setPlacementIntent } from "./autoPlace";
+import { setPlacementIntent, setPositionPreference } from "./autoPlace";
 
 interface Request {
   source: "idle" | "battle";
@@ -29,6 +29,7 @@ export function beginActionRequest(
 ) {
   invalidateActionRequest(container);
   setPlacementIntent(container);
+  setPositionPreference(container);
   requests.set(container, {
     source,
     cancellation: new AbortController(),

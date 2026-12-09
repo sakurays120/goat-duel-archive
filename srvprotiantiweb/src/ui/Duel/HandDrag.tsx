@@ -7,13 +7,21 @@ import { getUIContainer } from "@/container/compat";
 import { cardStore, InteractType, isMe, matStore } from "@/stores";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
-import { displayActiveOptionModal, runActiveAction } from "./Message";
+import { runActiveAction } from "./Message";
 import { interactTypeToString } from "./utils";
 
 const HOLD_DELAY_MS = 500;
 const { HAND, MZONE, SZONE, GRAVE } = ygopro.CardZone;
 const { SUMMON, SP_SUMMON, MSET, SSET, ACTIVATE } = InteractType;
 type Card = (typeof cardStore.inner)[number];
+type DragAction = Card["idleInteractivities"][number];
+interface DropOption {
+  action: DragAction;
+  label: string;
+  description: string;
+  detail?: string;
+  position?: ygopro.CardPosition;
+}
 interface Destination {
   controller: number;
   zone: ygopro.CardZone;
@@ -33,12 +41,12 @@ function actionsAt(card: Card, zone: ygopro.CardZone) {
 }
 
 function chooseNearDrop(
-  options: { response: number; info: string }[],
+  options: DropOption[],
   signal: AbortSignal,
   point: { x: number; y: number },
   name: string,
   setCancel: (cancel: (() => void) | undefined) => void,
-): Promise<number | undefined> {
+): Promise<DropOption | undefined> {
   return new Promise((resolve) => {
     if (signal.aborted) {
       resolve(undefined);
@@ -58,7 +66,7 @@ function chooseNearDrop(
         cancel();
       }
     };
-    function finish(choice?: number) {
+    function finish(choice?: DropOption) {
       signal.removeEventListener("abort", cancel);
       document.removeEventListener("keydown", onKey, true);
       setCancel(undefined);
@@ -68,8 +76,18 @@ function chooseNearDrop(
     for (const option of options) {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = option.info;
-      button.addEventListener("click", () => finish(option.response));
+      button.textContent = option.label;
+      button.title = option.description;
+      button.setAttribute(
+        "aria-label",
+        `${option.label} · ${option.description}`,
+      );
+      if (option.detail) {
+        const detail = document.createElement("small");
+        detail.textContent = option.detail;
+        button.append(detail);
+      }
+      button.addEventListener("click", () => finish(option));
       menu.append(button);
     }
     overlay.addEventListener("click", (event) => {
@@ -100,42 +118,72 @@ async function dropCard(
   card: Card,
   destination: Destination,
   choose: (
-    options: { response: number; info: string }[],
+    options: DropOption[],
     signal: AbortSignal,
     name: string,
-  ) => Promise<number | undefined> = (options, signal, name) =>
-    displayActiveOptionModal(name, options, signal, true),
+  ) => Promise<DropOption | undefined>,
 ) {
   const container = getUIContainer();
   await runActiveAction(container, async (lease) => {
     const actions = actionsAt(card, destination.zone);
     if (!actions.length) return;
-    const options = actions.map((action, response) => ({
-      response,
-      info:
-        action.interactType === SUMMON
-          ? "攻击表示 · 通常召唤"
-          : action.interactType === MSET
-          ? "里侧守备表示 · 盖放"
-          : action.interactType === SP_SUMMON
-          ? "特殊召唤 · 选择合法表示形式"
-          : action.interactType === SSET
-          ? "盖放"
-          : actions.filter((item) => item.interactType === ACTIVATE).length > 1
-          ? getCardStr(card.meta, (action.activateIndex ?? 0) & 0xf) ?? "发动"
-          : "发动",
-    }));
+    const multipleEffects =
+      actions.filter(({ interactType }) => interactType === ACTIVATE).length >
+      1;
+    const options = actions.flatMap((action): DropOption[] => {
+      switch (action.interactType) {
+        case SUMMON:
+          return [{ action, label: "NS", description: "攻击表示 · 通常召唤" }];
+        case MSET:
+          return [{ action, label: "SET", description: "里侧守备表示 · 盖放" }];
+        case SSET:
+          return [{ action, label: "SET", description: "盖放" }];
+        case SP_SUMMON:
+          return [
+            {
+              action,
+              label: "SS/ATK",
+              description: "攻击表示 · 特殊召唤",
+              position: ygopro.CardPosition.FACEUP_ATTACK,
+            },
+            {
+              action,
+              label: "SS/DEF",
+              description: "守备表示 · 特殊召唤",
+              position: ygopro.CardPosition.FACEUP_DEFENSE,
+            },
+          ];
+        case ACTIVATE: {
+          const detail = multipleEffects
+            ? getCardStr(card.meta, (action.activateIndex ?? 0) & 0xf) ??
+              `效果 ${actions.indexOf(action) + 1}`
+            : undefined;
+          return [
+            {
+              action,
+              label: "EFFECT",
+              description: detail ?? "发动效果",
+              detail,
+            },
+          ];
+        }
+        default:
+          return [];
+      }
+    });
     const choice = await choose(
       options,
       lease.signal,
       card.meta.text.name ?? String(card.code),
     );
-    if (choice === undefined || !lease.valid()) return;
-    const action = actions[choice];
-    if (!action || !card.idleInteractivities.includes(action)) return;
+    if (!choice || !lease.valid()) return;
+    const { action, position } = choice;
+    if (!card.idleInteractivities.includes(action)) return;
     return {
       response: action.response,
       responseSource: action.responseSource,
+      positionPreference:
+        position === undefined ? undefined : { code: card.code, position },
       placeZone: destination.zone === GRAVE ? undefined : destination.zone,
       placeSequence:
         destination.zone === GRAVE ? undefined : destination.sequence,
@@ -224,6 +272,15 @@ export function HandDrag() {
         )
       );
     };
+    const openMenu = (card: Card, destination: Destination) => {
+      const anchor = { ...point };
+      void dropCard(card, destination, (options, signal, name) => {
+        if (drag) drag.menuOpened = true;
+        return chooseNearDrop(options, signal, anchor, name, (cancel) => {
+          cancelMenu = cancel;
+        });
+      });
+    };
     const paint = () => {
       frame = 0;
       if (drag?.menuOpened) return;
@@ -257,17 +314,7 @@ export function HandDrag() {
           !eligible(target, drag.card)
         )
           return;
-        const anchor = { ...point };
-        void dropCard(
-          drag.card,
-          destinationOf(target),
-          (options, signal, name) => {
-            if (drag) drag.menuOpened = true;
-            return chooseNearDrop(options, signal, anchor, name, (cancel) => {
-              cancelMenu = cancel;
-            });
-          },
-        );
+        openMenu(drag.card, destinationOf(target));
       }, HOLD_DELAY_MS);
     };
     const down = (event: PointerEvent) => {
@@ -367,7 +414,7 @@ export function HandDrag() {
         card &&
         destination;
       clear();
-      if (accepted) void dropCard(card!, destination!);
+      if (accepted) openMenu(card, destination);
     };
     const click = (event: MouseEvent) => {
       if (

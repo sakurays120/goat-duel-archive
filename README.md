@@ -1,4 +1,4 @@
-# GOAT 网页决斗平台
+# GOAT web
 
 在电脑和手机浏览器中进行 GOAT 2005.04 对战。客户端与配套裁定服务器一起交付，可由管理员在自己的 Linux 云服务器构建运行，不依赖开发电脑或临时隧道。
 
@@ -11,8 +11,9 @@
 ## 当前功能
 
 - GOAT 固定卡池与禁限表校验，TCG／MR1／8000 LP，建房约战、三局两胜、换备和观战。
-- 手机竖屏大手牌，中央阶段／Auto／日志／更多四个入口，点卡后按需查看详情。
-- 默认自动选择合法放置位置，可在设置关闭；连锁、对象、祭品及表示形式继续由玩家决定。
+- 手机竖屏大手牌，中央阶段／Auto／日志／更多四个入口，支持 200 毫秒拖牌滑选和边缘吸附。
+- 拖牌确认后优先使用指定卡位。普通点击操作可自动选择合法位置，也可在设置关闭自动放置。
+- 战斗阶段支持跟手攻击箭头、100 毫秒 ATK／Dir. ATK 滑选，以及服务端校验后的目标提交。
 - 底部卡片列表、对战日志及同一页面断线恢复。
 - 外置服务器配置，预压缩卡库与网页资源。卡图由浏览器直接请求外部 CDN。
 
@@ -48,7 +49,7 @@ GOAT 初始 HTML 提供场地色 #fff8e8 和浅色主题声明，对局页面在
 
 ## 当前发布
 
-截至 2026 年 12 月 9 日，上述交互与动画恢复已合入 main 并更新手机站，部署对应提交为 645c63d。手机站通过 Tailscale 提供私网访问，设备需要具备对应网络的访问权限。[打开手机站](https://goat-mobile.tail0f1f91.ts.net/)
+截至 2026 年 12 月 9 日，连续拖牌、攻击箭头、直接攻击与动画恢复已合入 main 并更新手机站。最新功能部署对应提交为 [ed72aff](https://github.com/sakurays120/goat-duel-archive/commit/ed72aff1d710a4eece5fc415fc91492892c404bf)，README 后续整理以 Git 历史为准。手机站通过 Tailscale 提供私网访问，设备需要具备对应网络的访问权限。[打开手机站](https://goat-mobile.tail0f1f91.ts.net/)
 
 本仓库采用手动发布。仅更新网页时，先构建并预压缩资源，上传带提交号的版本目录，校验摘要，再将新资源加入现有静态目录，最后原子替换首页。保留旧资源和旧首页用于回滚，沿用部署实例的 goat-config.json。最近静态更新已检查 HTTPS 首页、入口资源、资源接口及 WSS 的 101 握手，并核对网页容器启动时间。
 
@@ -95,6 +96,7 @@ bash deployment/goat-admin/install.sh https://goat.your-domain.com proxy
 - Chromium 390px、320px 触控布局中的连续滑选、边缘吸附、取消、目标卡位和拖拽攻击结算。
 - WebKit 竖屏中的排序、连锁、旋转、模拟键盘、聊天与恢复。
 - 魔法卡菜单顺序 EFFECT／SET，以及开辟的使者的攻击／守备特殊召唤与墓地素材选择。
+- 攻击箭头保持怪兽原位、显示在中央工具栏上方。真实 Core 对局验证取对象攻击、双选项菜单，以及越过魔陷区直接攻击后对方怪兽仍留在场上。
 - 动画生命周期 10 项测试、客户端类型检查、修改文件 lint 和 GOAT 构建。
 
 本地 WebKit 测试覆盖网页行为。iPhone 系统栏着色、连续手势、移动网络切换和长局体验仍需真机验收。全量 lint 曾记录 4 项既有格式错误，最近修改采用定向检查。历史测试总数属于对应验收轮次，本轮未重跑全部套件。
@@ -103,12 +105,14 @@ bash deployment/goat-admin/install.sh https://goat.your-domain.com proxy
 
 ## 开发与归档
 
+项目名称为 **GOAT web**，GitHub 仓库为 [sakurays120/goat-duel-archive](https://github.com/sakurays120/goat-duel-archive)。
+
 - [本地开发](srvprotiantiweb/docs/goat-local-development.md) · [验收清单](srvprotiantiweb/docs/goat-acceptance.md) · [本次 UI 验收](srvprotiantiweb/docs/goat-compact-ui.md)
 - `srvprotiantiweb/` 为客户端，`Nostalgia-duel-server/` 为配套服务和固定资源；许可证保留在各组件目录。
 - `ARCHIVE_MANIFEST.json` 记录初始交付源码 SHA256；`SHA256SUMS` 用于初始交付完整性交叉检查。后续源码变更以 Git 提交为准，重新制作交付包时需重新生成摘要。
 - 初始存档标签 `archive-2026-11-26` 保留；本仓库没有自动部署。旧临时手机演示服务已离线。
 
-## 不使用 Docker：宝塔／Node.js + Nginx（完整方案）
+## 使用宝塔／Node.js + Nginx
 
 适合已经安装 Node.js 和 Nginx、希望复用宝塔的管理员。Docker 是可选项，不是必需条件。
 

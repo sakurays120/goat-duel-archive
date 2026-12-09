@@ -201,7 +201,37 @@ try {
       .boundingBox();
     assert.ok(
       menu && nearRow && menu.height <= 60 && menu.y + menu.height <= nearRow.y,
-      "main-phase controls stay in one row without covering the near monster row",
+      `main-phase controls stay in one row without covering the near monster row (${JSON.stringify(
+        { menu, nearRow },
+      )})`,
+    );
+    const controls = await Promise.all(
+      ["duel-chain-setting", "duel-history", "duel-more"].map((id) =>
+        a.getByTestId(id).boundingBox(),
+      ),
+    );
+    assert.ok(
+      controls.every(
+        ({ width, height }) =>
+          Math.abs(width - controls[0].width) < 0.1 &&
+          height === controls[0].height,
+      ),
+    );
+    const banishZones = await a
+      .locator('[data-testid="duel-zone"][data-zone="REMOVED"]')
+      .all();
+    assert.equal(banishZones.length, 2);
+    for (const zone of banishZones) {
+      const rect = await zone.boundingBox();
+      const gap =
+        rect.x < menu.x
+          ? menu.x - rect.x - rect.width
+          : rect.x - menu.x - menu.width;
+      assert.ok(gap >= 5, "toolbar leaves space beside both Ban. zones");
+    }
+    await expect(a.locator('meta[name="theme-color"]')).toHaveAttribute(
+      "content",
+      "#fff8e8",
     );
     await a.getByTestId("duel-phase-select").tap();
     const shuffle = a.getByTestId("duel-shuffle-hand");
@@ -226,7 +256,94 @@ try {
     );
     await a.screenshot({ path: folder + "/opening.png", fullPage: true });
   }
-  await play(a, openingMonster, "HAND", sorting ? "mset" : "summon");
+  if (portrait && engine === "chromium" && !sorting) {
+    const touch = await a.context().newCDPSession(a);
+    const menu = a.getByTestId("duel-drop-menu");
+    const handCard = card(a, openingMonster, "HAND");
+    const controller = await a
+      .getByTestId("duel-board-viewport")
+      .getAttribute("data-view-controller");
+    const zones = a.locator(
+      `[data-testid="duel-zone"][data-zone="MZONE"][data-controller="${controller}"]`,
+    );
+    const center = async (locator) => {
+      const { x, y, width, height } = await locator.boundingBox();
+      return { x: x + width / 2, y: y + height / 2 };
+    };
+    const next = await center(zones.first());
+    const target = await center(zones.last());
+    const send = (type, ...touchPoints) =>
+      touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const dragTo = async (point) => {
+      const start = await handCard.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        for (let x = rect.left + 4; x < rect.right - 4; x += 4) {
+          const y = rect.top + rect.height / 2;
+          if (element.contains(document.elementFromPoint(x, y)))
+            return { x, y };
+        }
+        throw Error("Opening hand card has no touchable point");
+      });
+      await send("touchStart", start);
+      await send("touchMove", { x: start.x, y: start.y - 22 });
+      await send("touchMove", point);
+    };
+    const responseCount = () => a.evaluate(() => window.__goatSent.length);
+    const before = await responseCount();
+    await dragTo(next);
+    await send("touchEnd");
+    await expect(menu).toBeHidden();
+    assert.equal(
+      await responseCount(),
+      before,
+      "quick release sends no response",
+    );
+
+    await dragTo(next);
+    await a.waitForTimeout(300);
+    await expect(menu).toBeHidden();
+    await send("touchMove", target);
+    await a.waitForTimeout(260);
+    await expect(menu).toBeHidden();
+    await expect(menu).toBeVisible();
+    await send("touchEnd");
+    await expect(menu).toBeVisible();
+    const bounds = await menu.boundingBox();
+    assert.ok(
+      bounds.x >= 0 &&
+        bounds.y >= 0 &&
+        bounds.x + bounds.width <= portraitSize.width &&
+        bounds.y + bounds.height <= portraitSize.height,
+      "menu stays inside the viewport near the edge",
+    );
+    await a.screenshot({ path: folder + "/drop-menu.png" });
+    await a.touchscreen.tap(5, 5);
+    await expect(menu).toBeHidden();
+    assert.equal(await responseCount(), before, "dismissal sends no response");
+
+    await dragTo(target);
+    await expect(menu).toBeVisible();
+    await send("touchEnd");
+    const buttons = menu.getByRole("button");
+    assert.deepEqual(await buttons.allTextContents(), ["NS", "SET"]);
+    for (const button of await buttons.all()) {
+      const target = await button.boundingBox();
+      assert.ok(target.width >= 44 && target.height >= 44);
+    }
+    await menu.getByRole("button", { name: /^NS/ }).tap();
+    const sequence = await zones.last().getAttribute("data-sequence");
+    await expect(card(a, openingMonster, "MZONE")).toBeVisible();
+    await expect(
+      a.locator(
+        `[data-testid="duel-card"][data-card-code="${openingMonster}"][data-card-zone="MZONE"][data-card-sequence="${sequence}"]`,
+      ),
+    ).toBeVisible();
+    actions.push(
+      "touch drag waits at the target, resets on target change, dismisses outside and summons at the chosen slot",
+    );
+  } else {
+    await play(a, openingMonster, "HAND", sorting ? "mset" : "summon");
+  }
   await expect(card(a, openingMonster, "MZONE")).toBeVisible();
   await phase(a, "end");
   await expect(card(b, fixture.counter, "HAND")).toBeVisible({

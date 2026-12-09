@@ -7,12 +7,21 @@ import { getUIContainer } from "@/container/compat";
 import { cardStore, InteractType, isMe, matStore } from "@/stores";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
-import { displayActiveOptionModal, runActiveAction } from "./Message";
+import { runActiveAction } from "./Message";
 import { interactTypeToString } from "./utils";
 
+const HOLD_DELAY_MS = 500;
 const { HAND, MZONE, SZONE, GRAVE } = ygopro.CardZone;
 const { SUMMON, SP_SUMMON, MSET, SSET, ACTIVATE } = InteractType;
 type Card = (typeof cardStore.inner)[number];
+type DragAction = Card["idleInteractivities"][number];
+interface DropOption {
+  action: DragAction;
+  label: string;
+  description: string;
+  detail?: string;
+  position?: ygopro.CardPosition;
+}
 interface Destination {
   controller: number;
   zone: ygopro.CardZone;
@@ -31,38 +40,150 @@ function actionsAt(card: Card, zone: ygopro.CardZone) {
   );
 }
 
-async function dropCard(card: Card, destination: Destination) {
+function chooseNearDrop(
+  options: DropOption[],
+  signal: AbortSignal,
+  point: { x: number; y: number },
+  name: string,
+  setCancel: (cancel: (() => void) | undefined) => void,
+): Promise<DropOption | undefined> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve(undefined);
+      return;
+    }
+    const overlay = document.createElement("div");
+    overlay.className = "duel-drop-overlay";
+    const menu = document.createElement("div");
+    menu.className = "duel-drop-menu";
+    menu.dataset.testid = "duel-drop-menu";
+    menu.setAttribute("role", "group");
+    menu.setAttribute("aria-label", name);
+    const cancel = () => finish();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopImmediatePropagation();
+        cancel();
+      }
+    };
+    function finish(choice?: DropOption) {
+      signal.removeEventListener("abort", cancel);
+      document.removeEventListener("keydown", onKey, true);
+      setCancel(undefined);
+      overlay.remove();
+      resolve(choice);
+    }
+    for (const option of options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = option.label;
+      button.title = option.description;
+      button.setAttribute(
+        "aria-label",
+        `${option.label} · ${option.description}`,
+      );
+      if (option.detail) {
+        const detail = document.createElement("small");
+        detail.textContent = option.detail;
+        button.append(detail);
+      }
+      button.addEventListener("click", () => finish(option));
+      menu.append(button);
+    }
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) cancel();
+    });
+    overlay.append(menu);
+    document.body.append(overlay);
+    const bounds = overlay.getBoundingClientRect();
+    const { width, height } = menu.getBoundingClientRect();
+    const x = point.x - bounds.left;
+    const y = point.y - bounds.top;
+    const above = y - height - 14;
+    menu.style.left = `${Math.max(
+      8,
+      Math.min(x - width / 2, bounds.width - width - 8),
+    )}px`;
+    menu.style.top = `${Math.max(
+      8,
+      Math.min(above >= 8 ? above : y + 14, bounds.height - height - 8),
+    )}px`;
+    setCancel(cancel);
+    signal.addEventListener("abort", cancel, { once: true });
+    document.addEventListener("keydown", onKey, true);
+  });
+}
+
+async function dropCard(
+  card: Card,
+  destination: Destination,
+  choose: (
+    options: DropOption[],
+    signal: AbortSignal,
+    name: string,
+  ) => Promise<DropOption | undefined>,
+) {
   const container = getUIContainer();
   await runActiveAction(container, async (lease) => {
     const actions = actionsAt(card, destination.zone);
     if (!actions.length) return;
-    const options = actions.map((action, response) => ({
-      response,
-      info:
-        action.interactType === SUMMON
-          ? "攻击表示 · 通常召唤"
-          : action.interactType === MSET
-          ? "里侧守备表示 · 盖放"
-          : action.interactType === SP_SUMMON
-          ? "特殊召唤 · 选择合法表示形式"
-          : action.interactType === SSET
-          ? "盖放"
-          : actions.filter((item) => item.interactType === ACTIVATE).length > 1
-          ? getCardStr(card.meta, (action.activateIndex ?? 0) & 0xf) ?? "发动"
-          : "发动",
-    }));
-    const choice = await displayActiveOptionModal(
-      card.meta.text.name ?? String(card.code),
+    const multipleEffects =
+      actions.filter(({ interactType }) => interactType === ACTIVATE).length >
+      1;
+    const options = actions.flatMap((action): DropOption[] => {
+      switch (action.interactType) {
+        case SUMMON:
+          return [{ action, label: "NS", description: "攻击表示 · 通常召唤" }];
+        case MSET:
+          return [{ action, label: "SET", description: "里侧守备表示 · 盖放" }];
+        case SSET:
+          return [{ action, label: "SET", description: "盖放" }];
+        case SP_SUMMON:
+          return [
+            {
+              action,
+              label: "SS/ATK",
+              description: "攻击表示 · 特殊召唤",
+              position: ygopro.CardPosition.FACEUP_ATTACK,
+            },
+            {
+              action,
+              label: "SS/DEF",
+              description: "守备表示 · 特殊召唤",
+              position: ygopro.CardPosition.FACEUP_DEFENSE,
+            },
+          ];
+        case ACTIVATE: {
+          const detail = multipleEffects
+            ? getCardStr(card.meta, (action.activateIndex ?? 0) & 0xf) ??
+              `效果 ${actions.indexOf(action) + 1}`
+            : undefined;
+          return [
+            {
+              action,
+              label: "EFFECT",
+              description: detail ?? "发动效果",
+              detail,
+            },
+          ];
+        }
+        default:
+          return [];
+      }
+    });
+    const choice = await choose(
       options,
       lease.signal,
-      true,
+      card.meta.text.name ?? String(card.code),
     );
-    if (choice === undefined || !lease.valid()) return;
-    const action = actions[choice];
-    if (!action || !card.idleInteractivities.includes(action)) return;
+    if (!choice || !lease.valid()) return;
+    const { action, position } = choice;
+    if (!card.idleInteractivities.includes(action)) return;
     return {
       response: action.response,
       responseSource: action.responseSource,
+      positionPreference:
+        position === undefined ? undefined : { code: card.code, position },
       placeZone: destination.zone === GRAVE ? undefined : destination.zone,
       placeSequence:
         destination.zone === GRAVE ? undefined : destination.sequence,
@@ -79,6 +200,8 @@ export function HandDrag() {
     let drag:
       | {
           id: number;
+          touch: boolean;
+          menuOpened?: boolean;
           card: Card;
           element: HTMLElement;
           x: number;
@@ -93,8 +216,11 @@ export function HandDrag() {
     let frame = 0;
     let point = { x: 0, y: 0 };
     let hovered: HTMLElement | undefined;
+    let holdTimer: number | undefined;
+    let cancelMenu: (() => void) | undefined;
     const highlighted = new Set<HTMLElement>();
     const clear = () => {
+      window.clearTimeout(holdTimer);
       cancelAnimationFrame(frame);
       frame = 0;
       drag?.ghost?.remove();
@@ -146,8 +272,18 @@ export function HandDrag() {
         )
       );
     };
+    const openMenu = (card: Card, destination: Destination) => {
+      const anchor = { ...point };
+      void dropCard(card, destination, (options, signal, name) => {
+        if (drag) drag.menuOpened = true;
+        return chooseNearDrop(options, signal, anchor, name, (cancel) => {
+          cancelMenu = cancel;
+        });
+      });
+    };
     const paint = () => {
       frame = 0;
+      if (drag?.menuOpened) return;
       if (!valid() || !drag?.ghost) {
         clear();
         return;
@@ -155,18 +291,34 @@ export function HandDrag() {
       drag.ghost.style.transform = `translate3d(${point.x - 28}px, ${
         point.y - 78
       }px, 0)`;
-      hovered?.removeAttribute("data-drag-over");
-      hovered =
+      const target =
         document
           .elementsFromPoint(point.x, point.y)
           .map((element) =>
             element.closest<HTMLElement>('[data-testid="duel-zone"]'),
           )
           .find((element) => element && highlighted.has(element)) ?? undefined;
-      hovered?.setAttribute("data-drag-over", "true");
+      if (target === hovered) return;
+      window.clearTimeout(holdTimer);
+      hovered?.removeAttribute("data-drag-over");
+      hovered = target;
+      if (!target) return;
+      target.setAttribute("data-drag-over", "true");
+      if (!drag.touch) return;
+      holdTimer = window.setTimeout(() => {
+        if (
+          !drag ||
+          !valid() ||
+          hovered !== target ||
+          !target.isConnected ||
+          !eligible(target, drag.card)
+        )
+          return;
+        openMenu(drag.card, destinationOf(target));
+      }, HOLD_DELAY_MS);
     };
     const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0 || drag) return;
+      if (!event.isPrimary || event.button !== 0 || drag || cancelMenu) return;
       if (
         Array.from(document.querySelectorAll(".ant-modal-wrap")).some(
           (element) => element.getClientRects().length > 0,
@@ -190,6 +342,7 @@ export function HandDrag() {
         return;
       drag = {
         id: event.pointerId,
+        touch: event.pointerType !== "mouse",
         card,
         element,
         x: event.clientX,
@@ -200,7 +353,7 @@ export function HandDrag() {
       };
     };
     const move = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag || event.pointerId !== drag.id || drag.menuOpened) return;
       if (!valid()) {
         clear();
         return;
@@ -250,12 +403,18 @@ export function HandDrag() {
         paint();
         suppressClickUntil = Date.now() + 400;
       }
+      if (event.type === "pointercancel") cancelMenu?.();
       const card = drag?.card;
       const destination = hovered && destinationOf(hovered);
       const accepted =
-        event.type === "pointerup" && valid() && active && card && destination;
+        event.type === "pointerup" &&
+        !drag?.touch &&
+        valid() &&
+        active &&
+        card &&
+        destination;
       clear();
-      if (accepted) void dropCard(card!, destination!);
+      if (accepted) openMenu(card, destination);
     };
     const click = (event: MouseEvent) => {
       if (
@@ -268,7 +427,10 @@ export function HandDrag() {
         event.stopImmediatePropagation();
       }
     };
-    const cancel = () => clear();
+    const cancel = () => {
+      cancelMenu?.();
+      clear();
+    };
     document.addEventListener("pointerdown", down);
     document.addEventListener("pointermove", move, { passive: false });
     document.addEventListener("pointerup", end);
@@ -278,7 +440,7 @@ export function HandDrag() {
     window.addEventListener("resize", cancel);
     document.addEventListener("visibilitychange", cancel);
     return () => {
-      clear();
+      cancel();
       document.removeEventListener("pointerdown", down);
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", end);

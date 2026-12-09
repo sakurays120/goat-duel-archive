@@ -6,8 +6,14 @@ const server = await createServer({
   logLevel: "error",
 });
 try {
-  const { automaticPlace, setPlacementIntent, takePlacementIntent, takePreferredPlace } =
-    await server.ssrLoadModule("/src/service/duel/autoPlace.ts");
+  const {
+    automaticPlace,
+    setPlacementIntent,
+    takePlacementIntent,
+    takePreferredPlace,
+    setPositionPreference,
+    takePreferredPosition,
+  } = await server.ssrLoadModule("/src/service/duel/autoPlace.ts");
   const { normalizeSetting } = await server.ssrLoadModule(
     "/src/stores/settingStore/config.ts",
   );
@@ -49,6 +55,20 @@ try {
   setPlacementIntent(c, 2, 3);
   setPlacementIntent(c);
   assert.equal(takePreferredPlace(c), undefined);
+  const summon = { code: 72989439, position: 4 };
+  setPositionPreference(c, summon);
+  assert.equal(takePreferredPosition(c, summon.code, [1, 4]), 4);
+  assert.equal(takePreferredPosition(c, summon.code, [1, 4]), undefined);
+  setPositionPreference(c, summon);
+  assert.equal(takePreferredPosition(c, summon.code, [1]), undefined);
+  setPositionPreference(c, summon);
+  assert.equal(takePreferredPosition(c, 1234, [1, 4]), undefined);
+  setPositionPreference(c, summon);
+  setPositionPreference(c);
+  assert.equal(takePreferredPosition(c, summon.code, [1, 4]), undefined);
+  setPositionPreference(c, summon);
+  c.conn = {};
+  assert.equal(takePreferredPosition(c, summon.code, [1, 4]), undefined);
   console.log(
     "PASS automatic placement: consent, allowed zones, single response, connection isolation and explicit manual preference",
   );

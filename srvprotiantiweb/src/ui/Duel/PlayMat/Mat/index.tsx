@@ -7,6 +7,7 @@ import { duelPresentationReady } from "@/service/duel/presentation";
 import { cardStore, matStore, roomStore } from "@/stores";
 import { useI18N } from "@/ui/I18N";
 import { CardInformationLayer } from "@/ui/Shared/CardInformation";
+import { zoneRect } from "@/ui/Shared/DuelBoard/geometry";
 import boardArea from "@/ui/Shared/DuelShell/boardArea.module.scss";
 import { goatPortraitLayout } from "@/variant/goatPortraitLayout";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
@@ -41,33 +42,31 @@ export const Mat: React.FC = () => {
         height: element.clientHeight,
         flipped,
       });
-      if (matConfig.portrait)
-        element.style.setProperty(
-          "--goat-phase-top",
-          `${
-            goatPortraitLayout(element.clientWidth, element.clientHeight)
-              .phaseTop
-          }px`,
+      if (matConfig.portrait) {
+        const { geometry, phaseTop, scale } = goatPortraitLayout(
+          element.clientWidth,
+          element.clientHeight,
         );
-      if (matConfig.portrait)
+        const banish = zoneRect(geometry, {
+          zone: "removed",
+          near: true,
+          sequence: 0,
+        });
+        const controlsTop = element.getBoundingClientRect().top + phaseTop;
+        element.style.setProperty("--goat-phase-top", `${phaseTop}px`);
         document.body.style.setProperty(
           "--goat-feedback-top",
-          `${
-            element.getBoundingClientRect().top +
-            goatPortraitLayout(element.clientWidth, element.clientHeight)
-              .phaseTop +
-            64
-          }px`,
+          `${controlsTop + 64}px`,
         );
-      if (matConfig.portrait)
         document.body.style.setProperty(
           "--goat-controls-top",
-          `${
-            element.getBoundingClientRect().top +
-            goatPortraitLayout(element.clientWidth, element.clientHeight)
-              .phaseTop
-          }px`,
+          `${controlsTop}px`,
         );
+        document.body.style.setProperty(
+          "--goat-controls-width",
+          `${(banish.x * 2 - banish.width) * scale - 12}px`,
+        );
+      }
       const scale = Math.min(
         1.2,
         element.clientWidth / matConfig.BOARD_WIDTH,
@@ -89,6 +88,9 @@ export const Mat: React.FC = () => {
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      document.body.style.removeProperty("--goat-controls-width");
+      document.body.style.removeProperty("--goat-controls-top");
+      document.body.style.removeProperty("--goat-feedback-top");
     };
   }, [hostInfo?.duelRule, flipped]);
   return (

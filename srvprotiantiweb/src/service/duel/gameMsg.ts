@@ -14,6 +14,7 @@ import { beginActionRequest, invalidateActionRequest } from "./actionRequest";
 import onAnnounce from "./announce";
 import onMsgAttack from "./attack";
 import onMsgAttackDisable from "./attackDisable";
+import { setPositionPreference } from "./autoPlace";
 import onMsgBecomeTarget from "./becomeTarget";
 import onMsgCardHint from "./cardHint";
 import { updateCardRelation } from "./cardRelation";
@@ -127,8 +128,10 @@ export default async function handleGameMsg(
       ["start", "reload_field", "new_turn", "new_phase", "win"].includes(
         msg.gameMsg,
       )
-    )
+    ) {
       invalidateActionRequest(container);
+      setPositionPreference(container);
+    }
   }
   if (msg instanceof CardHintGameMessage) {
     onMsgCardHint(container, msg.cardHint);
@@ -202,7 +205,7 @@ export default async function handleGameMsg(
       break;
     }
     case "select_position": {
-      await onMsgSelectPosition(msg.select_position);
+      await onMsgSelectPosition(container, msg.select_position);
 
       break;
     }

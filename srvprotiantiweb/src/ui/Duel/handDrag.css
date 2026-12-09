@@ -4,6 +4,15 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+[data-goat-portrait="true"]
+  [data-testid="duel-card"][data-card-zone="HAND"]:is(
+    [data-card-idle-actions*="SUMMON"],
+    [data-card-idle-actions*="MSET"],
+    [data-card-idle-actions*="SSET"],
+    [data-card-idle-actions*="ACTIVATE"]
+  ) {
+  touch-action: none;
+}
 [data-testid="duel-card"][data-card-zone="HAND"] img {
   -webkit-user-drag: none;
 }
@@ -25,6 +34,10 @@
   overflow: hidden;
   will-change: transform;
 }
+.duel-hand-ghost-pending {
+  z-index: 998;
+}
+
 .duel-hand-ghost img {
   width: 100%;
   height: 100%;
@@ -67,12 +80,12 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
   position: absolute;
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 6px;
   width: max-content;
   max-width: min(230px, calc(100% - 16px));
   max-height: calc(100% - 16px);
   overflow: auto;
-  padding: 3px;
+  padding: 4px;
   border: 1px solid #cad6d9;
   border-radius: 10px;
   background: #fffdf5;
@@ -80,8 +93,8 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
 }
 
 .duel-drop-menu button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 52px;
+  min-height: 52px;
   max-width: 100%;
   padding: 4px 8px;
   border: 1px solid #d2dfdf;
@@ -95,8 +108,10 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
   overflow-wrap: anywhere;
 }
 
-.duel-drop-menu button:active {
-  background: #ddecec;
+.duel-drop-menu button:active,
+.duel-drop-menu button[data-slide-active="true"] {
+  border-color: #4d9a71;
+  background: #cef0da;
 }
 
 .duel-drop-menu button:has(small) {

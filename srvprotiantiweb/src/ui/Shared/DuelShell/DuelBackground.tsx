@@ -14,6 +14,7 @@ export const DuelBackground = ({ near }: { near: boolean }) => {
   }, [host]);
   return createPortal(
     <div
+      data-testid="duel-background"
       className={classNames(styles.background, {
         [styles.opponent]: !near,
       })}

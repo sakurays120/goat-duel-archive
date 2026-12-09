@@ -11,7 +11,7 @@ html {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  --duel-field-color: #fff8e8;
+  --duel-field-color: var(--goat-canvas-color, #fff8e8);
   --neos-adaptive-scale: 1;
   --neos-adaptive-width: 100vw;
   --neos-adaptive-height: 100vh;
@@ -34,7 +34,11 @@ html {
 body {
   color-scheme: dark;
   color: rgba(255, 255, 255, 0.87);
-  background: #0f131e;
+  @if $neos-goat-build {
+    background: transparent;
+  } @else {
+    background: #0f131e;
+  }
   display: block;
   margin: 0;
   min-width: 0;
@@ -136,8 +140,13 @@ img {
   align-items: center;
 }
 
-html.goat-duel-theme,
-html.goat-duel-theme body {
-  background-color: var(--duel-field-color);
-  color-scheme: light;
+@if $neos-goat-build {
+  // Keep the browser canvas stable as the dark lobby swaps to the light mat.
+  html:not(.goat-duel-theme) #root {
+    background-color: #0f131e;
+  }
+
+  html.goat-duel-theme body {
+    color-scheme: light;
+  }
 }

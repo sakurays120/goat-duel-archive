@@ -7,21 +7,40 @@ import sassDts from "vite-plugin-sass-dts";
 import path from "path";
 import arraybuffer from "vite-plugin-arraybuffer";
 
+const isGoatBuild = process.env.VITE_RULE_ENVIRONMENT === "goat";
+const goatCanvasColor = "#fff8e8";
+
 // https://vitejs.dev/config/
 export default defineConfig({
   worker: { format: "es" },
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: `$neos-goat-build: ${
-          process.env.VITE_RULE_ENVIRONMENT === "goat" ? "true" : "false"
-        };`,
+        additionalData: `$neos-goat-build: ${isGoatBuild};`,
       },
     },
   },
   optimizeDeps: { entries: ["index.html"] },
   base: process.env.VITE_BASE_PATH || "/",
   plugins: [
+    isGoatBuild && {
+      name: "goat-page-canvas",
+      transformIndexHtml: {
+        order: "pre",
+        handler: () => [
+          {
+            tag: "meta",
+            attrs: { name: "theme-color", content: goatCanvasColor },
+            injectTo: "head",
+          },
+          {
+            tag: "style",
+            children: `html{--goat-canvas-color:${goatCanvasColor};background-color:var(--goat-canvas-color);color-scheme:light}`,
+            injectTo: "head",
+          },
+        ],
+      },
+    },
     react(),
     svgr(),
     ydkLoader(),

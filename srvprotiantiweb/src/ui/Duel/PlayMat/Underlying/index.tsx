@@ -11,15 +11,8 @@ export const Underlying: React.FC = () => {
   useEffect(() => {
     if (!isGoatEnvironment) return;
     const root = document.documentElement;
-    const theme = document.createElement("meta");
-    theme.name = "theme-color";
-    theme.content = getComputedStyle(root)
-      .getPropertyValue("--duel-field-color")
-      .trim();
     root.classList.add("goat-duel-theme");
-    document.head.append(theme);
     return () => {
-      theme.remove();
       root.classList.remove("goat-duel-theme");
     };
   }, []);

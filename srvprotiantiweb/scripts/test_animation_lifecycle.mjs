@@ -202,10 +202,17 @@ test("all spring controllers finish before the step releases", async () => {
 test("foreground deadline snaps a stalled step and removes its listeners", async (t) => {
   const { api, connection } = fixture();
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const task = asyncStart(api)({ x: 42, config: { duration: 100 } });
+  let completed = false;
+  const task = asyncStart(api)({ x: 42, config: { duration: 100 } }).then(() => {
+    completed = true;
+  });
   await flush();
-  t.mock.timers.tick(3000);
+  t.mock.timers.tick(349);
+  await flush();
+  assert.equal(completed, false);
+  t.mock.timers.tick(1);
   await task;
+  assert.equal(completed, true);
   assert.deepEqual(api.sets, [{ x: 42 }]);
   assert.equal(getEventListeners(document, "visibilitychange").length, 0);
   assert.equal(getEventListeners(connection.signal, "abort").length, 0);

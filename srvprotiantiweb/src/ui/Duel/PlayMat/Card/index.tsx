@@ -722,6 +722,7 @@ export const Card: React.FC<{
     <>
       {attackOptions && (
         <AttackArrow
+          lifted
           from={zoneRect(matConfig, onlineSpot(location)!)}
           to={
             attackOptions.directAttack

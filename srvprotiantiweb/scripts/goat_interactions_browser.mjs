@@ -807,6 +807,21 @@ try {
   actions.push(
     "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
   );
+  await a.evaluate(() => {
+    window.__liftedAttackObserved = false;
+    const observer = new MutationObserver(() => {
+      const arrow = document.querySelector(".duel-attack-arrow-lifted");
+      const toolbar = document.querySelector('[data-testid="duel-menu"]');
+      if (arrow && toolbar) {
+        window.__liftedAttackObserved =
+          arrow.parentElement === document.body &&
+          Number(getComputedStyle(arrow).zIndex) >
+            Number(getComputedStyle(toolbar).zIndex);
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   if (portrait && engine === "chromium" && !sorting) {
     const button = a.getByTestId("duel-phase-select");
     await expect(button).toBeEnabled();
@@ -858,19 +873,16 @@ try {
     await send("touchStart", start);
     await send("touchMove", { x: start.x, y: start.y - 22 });
     await send("touchMove", await center(defender));
-    const button = a
-      .getByTestId("duel-drop-menu")
-      .getByRole("button", { name: /^ATK/ });
-    await expect(button).toBeVisible();
+    await expect(a.locator('[data-drag-over="true"]')).toBeVisible();
+    await expect(a.getByTestId("duel-drop-menu")).toBeHidden();
     await expect(a.getByTestId("duel-attack-drag-arrow")).toBeVisible();
     await expect(a.locator(".duel-hand-ghost")).toHaveCount(0);
     await expect(attacker).not.toHaveAttribute("data-hand-dragging");
     await a.screenshot({ path: folder + "/attack-arrow.png" });
-    await send("touchMove", await center(button));
-    await expect(button).toHaveAttribute("data-slide-active", "true");
     await send("touchEnd");
-    await expect(button).toBeHidden();
-    actions.push("touch drag confirms ATK over the opponent's monster");
+    actions.push(
+      "touch release attacks the highlighted opponent monster without an option menu",
+    );
   } else {
     await play(a, fixture.attacker, "MZONE", "attack", false);
   }
@@ -920,6 +932,11 @@ try {
     }
     await new Promise((done) => setTimeout(done, 80));
   }
+  assert.equal(
+    await a.evaluate(() => window.__liftedAttackObserved),
+    true,
+    "actual attack arrow is portaled above the central toolbar",
+  );
   actions.push(`declined ${declined} optional battle chain windows`);
   for (const [page, who] of [
     [a, "op"],

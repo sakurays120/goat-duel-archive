@@ -418,10 +418,16 @@ export function HandDrag() {
       conn.ws.addEventListener("close", finish, { once: true });
       gesture.finishPreview = pendingPreview = finish;
     };
-    const openMenu = (card: Card, destination: Destination) => {
+    const openMenu = (
+      card: Card,
+      destination: Destination,
+      releaseAttack = false,
+    ) => {
       const anchor = { ...point };
       const gesture = drag;
       void dropCard(card, destination, (options, signal, name) => {
+        if (releaseAttack)
+          return Promise.resolve(options.length === 1 ? options[0] : undefined);
         if (gesture) gesture.menuOpened = true;
         return chooseNearDrop(options, signal, anchor, name, (nextMenu) => {
           menu = nextMenu;
@@ -524,6 +530,11 @@ export function HandDrag() {
               destination.zone === MZONE ? opponentAt(destination) : undefined;
             destination.attackTargetUuid = opponent?.uuid;
             destination.directAttack = !opponent;
+            const optionalDirect = drag.card.idleInteractivities.some(
+              (action) =>
+                action.interactType === ATTACK && action.directAttackAble,
+            );
+            if (!opponent || !optionalDirect) return;
           }
           openMenu(drag.card, destination);
         },
@@ -658,6 +669,25 @@ export function HandDrag() {
       }
       const card = drag?.card;
       const destination = hovered && destinationOf(hovered);
+      if (drag?.sourceZone === MZONE) {
+        const accepted =
+          event.type === "pointerup" &&
+          valid() &&
+          active &&
+          card &&
+          destination &&
+          hovered &&
+          eligible(hovered, card);
+        if (accepted) {
+          const opponent =
+            destination.zone === MZONE ? opponentAt(destination) : undefined;
+          destination.attackTargetUuid = opponent?.uuid;
+          destination.directAttack = !opponent;
+        }
+        clear();
+        if (accepted) openMenu(card, destination, true);
+        return;
+      }
       const accepted =
         event.type === "pointerup" &&
         !drag?.touch &&

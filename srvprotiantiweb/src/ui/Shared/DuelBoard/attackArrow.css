@@ -45,3 +45,17 @@
   stroke-width: 5;
   paint-order: stroke fill;
 }
+
+.duel-attack-arrow-lifted {
+  position: fixed;
+  z-index: 1505;
+  transform: none;
+}
+.duel-attack-arrow-lifted line { stroke-width: 4px; }
+.duel-attack-arrow-lifted .duel-attack-outline { stroke-width: 7px; }
+.duel-attack-arrow-lifted .duel-attack-source { r: 4px; stroke-width: 1.5px; }
+.duel-attack-arrow-lifted .duel-attack-tip { scale: 0.6; transform-box: fill-box; transform-origin: center; }
+.duel-attack-arrow-lifted .duel-attack-target { r: 16px; stroke-width: 2px; }
+
+.duel-attack-arrow-lifted[data-direct="true"] line { stroke-width: 6px; }
+.duel-attack-arrow-lifted[data-direct="true"] .duel-attack-outline { stroke-width: 9px; }

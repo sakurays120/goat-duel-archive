@@ -1,5 +1,8 @@
 import "./attackArrow.css";
 
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
 import type { BoardGeometry } from "./geometry";
 import type { SceneAction, Spot } from "./scene";
 
@@ -21,16 +24,42 @@ export function AttackArrow({
   direct = false,
   label,
   className = "",
+  lifted = false,
 }: {
   from: Point;
   to: Point;
   direct?: boolean;
   label: string;
   className?: string;
+  lifted?: boolean;
 }) {
+  const anchor = useRef<SVGSVGElement>(null);
+  const [screen, setScreen] = useState<{ from: Point; to: Point }>();
+  useLayoutEffect(() => {
+    if (!lifted) return;
+    const update = () => {
+      const matrix = anchor.current?.getScreenCTM();
+      if (!matrix) return;
+      const start = new DOMPoint(from.x, from.y).matrixTransform(matrix);
+      const end = new DOMPoint(to.x, to.y).matrixTransform(matrix);
+      setScreen({
+        from: { x: start.x, y: start.y },
+        to: { x: end.x, y: end.y },
+      });
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("neos:duel-layout", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("neos:duel-layout", update);
+    };
+  }, [lifted, from.x, from.y, to.x, to.y]);
   const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
-  return (
+  const arrow = (
     <svg
+      ref={anchor}
+      style={lifted ? { visibility: "hidden" } : undefined}
       className={`duel-attack-arrow ${className}`}
       data-testid="attack-arrow"
       data-direct={direct}
@@ -56,6 +85,23 @@ export function AttackArrow({
       />
       <circle className="duel-attack-source" cx={from.x} cy={from.y} r="10" />
     </svg>
+  );
+  if (!lifted) return arrow;
+  return (
+    <>
+      {arrow}
+      {screen &&
+        createPortal(
+          <AttackArrow
+            from={screen.from}
+            to={screen.to}
+            direct={direct}
+            label={label}
+            className="duel-attack-arrow-lifted"
+          />,
+          document.body,
+        )}
+    </>
   );
 }
 

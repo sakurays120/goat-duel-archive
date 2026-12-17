@@ -966,6 +966,8 @@ try {
         await expect(ladderA.getByTestId("duel-phase-select")).toBeEnabled({ timeout: 20000 });
         await ladderA.getByTestId("duel-phase-select").click();
         await ladderA.getByTestId("duel-phase-end").click();
+        if (await ladderA.locator(".phase-drum-button").count())
+          await ladderA.getByTestId("duel-phase-confirm").click();
         await expect.poll(
           () => continuingSpectator.locator('[data-testid="duel-card"][data-card-zone="HAND"]').count(),
           { timeout: 30000 },

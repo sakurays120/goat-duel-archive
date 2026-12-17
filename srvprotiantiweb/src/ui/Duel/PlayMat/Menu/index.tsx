@@ -2,7 +2,6 @@ import {
   ArrowRightOutlined,
   CheckOutlined,
   CloseCircleFilled,
-  DownOutlined,
   FileSearchOutlined,
   MessageFilled,
   MoreOutlined,
@@ -61,6 +60,7 @@ import { seatOfView } from "@/variant/observerSeat";
 import { previewMessages } from "@/variant/previewMessages";
 
 import { PhaseBar } from "../../PhaseBar";
+import { PhaseWheel } from "./PhaseWheel";
 import PhaseType = ygopro.StocGameMessage.MsgNewPhase.PhaseType;
 import { useTranslation } from "react-i18next";
 
@@ -455,9 +455,12 @@ export const Menu = ({ docked = false }: { docked?: boolean }) => {
   }
 
   if (isGoatEnvironment && !docked) {
-    const legalPhases = phaseSwitchItems.filter(
-      (item) => item && !("disabled" in item && item.disabled),
-    );
+    const choices = phaseBind.flatMap(([phase, label, , show]) => {
+      const target = onlinePhaseKey(phase);
+      return show && target && phaseAction(availability, target)
+        ? [{ target, label, id: phaseTestId(phase) }]
+        : [];
+    });
     const moreItems = [
       {
         key: "chat",
@@ -507,26 +510,28 @@ export const Menu = ({ docked = false }: { docked?: boolean }) => {
         <div className={styles.turnStatus} role="status">
           {observing ? "观战中" : ownTurn ? "你的回合" : "等待对手"}
         </div>
-        <DropdownWithTitle
-          menu={{ items: legalPhases }}
-          disabled={globalDisable || !legalPhases.length}
-        >
-          <Button
-            className={styles.phaseCircle}
-            disabled={globalDisable || !legalPhases.length}
-            data-testid="duel-phase-select"
-            data-current-phase={phaseTestId(currentPhase)}
-            aria-label={duelPhaseLabel(language, currentPhase, battleTiming)}
-          >
-            <small>
-              G{game.number} · T{turnCount}
-            </small>
-            <strong>
-              {onlinePhaseKey(currentPhase)?.toUpperCase() ?? "—"}
-            </strong>
-            <DownOutlined />
-          </Button>
-        </DropdownWithTitle>
+        <PhaseWheel
+          key={[
+            game.number,
+            turnCount,
+            currentPhase,
+            command,
+            ownTurn,
+            ...choices.map((c) => c.id),
+          ].join("-")}
+          current={availability.current ?? "—"}
+          name={duelPhaseLabel(language, currentPhase, battleTiming)}
+          phaseId={phaseTestId(currentPhase)}
+          turn={`G${game.number} · T${turnCount}`}
+          choices={choices}
+          extra={phaseSwitchItems.filter(
+            (item) => item?.key === "shuffle-hand",
+          )}
+          className={styles.phaseCircle}
+          confirm={i18n("Confirm")}
+          cancel={i18n("Cancel")}
+          enter={enterPhase}
+        />
         {observing ? (
           <Button
             data-testid="duel-switch-view"

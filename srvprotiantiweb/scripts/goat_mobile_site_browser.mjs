@@ -361,6 +361,8 @@ try {
   console.log("PASS actual summon and place selection");
   await actor.getByTestId("duel-phase-select")[inputMethod]();
   await actor.getByTestId("duel-phase-end")[inputMethod]();
+  if (await actor.locator(".phase-drum-button").count())
+    await actor.getByTestId("duel-phase-confirm")[inputMethod]();
   const nextActor = actor === a ? b : a;
   await nextActor.getByTestId("duel-more")[inputMethod]();
   await nextActor

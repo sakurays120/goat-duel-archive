@@ -176,6 +176,8 @@ try {
     process.stdout.write(`phase ${name}\n`);
     await page.getByTestId("duel-phase-select")[press]();
     await page.getByTestId(`duel-phase-${name}`)[press]();
+    if (await page.locator(".phase-drum-button").count())
+      await page.getByTestId("duel-phase-confirm")[press]();
   };
   const cancelChain = async (page) => {
     await expect(modal(page)).toBeVisible({ timeout: 15000 });
@@ -805,7 +807,42 @@ try {
   actions.push(
     "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
   );
-  await phase(a, "battle");
+  if (portrait && engine === "chromium" && !sorting) {
+    const button = a.getByTestId("duel-phase-select");
+    await expect(button).toBeEnabled();
+    const rect = await button.boundingBox();
+    const x = rect.x + rect.width / 2,
+      y = rect.y + rect.height / 2;
+    const session = await a.context().newCDPSession(a);
+    const touch = (type, dy) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: dy === undefined ? [] : [{ x, y: y + dy }],
+      });
+    const before = await a.evaluate(() => window.__goatSent.length);
+    const selected = a.locator('.phase-drum [data-center="true"]');
+    await touch("touchStart", 0);
+    await touch("touchMove", 45);
+    await expect(selected).toHaveText("EP");
+    await touch("touchMove", 0);
+    await touch("touchEnd");
+    await expect(a.getByTestId("duel-phase-confirm")).toBeHidden();
+    await touch("touchStart", 0);
+    await touch("touchMove", -12);
+    await touch("touchMove", -125);
+    await expect(selected).toHaveText("BP");
+    await a.waitForTimeout(180);
+    await a.screenshot({ path: folder + "/phase-wheel.png" });
+    await touch("touchEnd");
+    const confirm = a.getByTestId("duel-phase-confirm");
+    await expect(confirm).toBeVisible();
+    assert.equal(await a.evaluate(() => window.__goatSent.length), before);
+    await confirm.tap();
+    await session.detach();
+    actions.push(
+      "phase wheel cancels on return, stops at BP and waits for confirmation",
+    );
+  } else await phase(a, "battle");
   if (portrait && engine === "chromium" && !sorting) {
     const touch = await a.context().newCDPSession(a);
     const attacker = card(a, fixture.attacker, "MZONE");

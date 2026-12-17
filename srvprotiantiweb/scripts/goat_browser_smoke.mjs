@@ -267,6 +267,8 @@ try {
   await playMonster(first, "summon");
   await first.getByTestId("duel-phase-select")[inputMethod]();
   await first.getByTestId("duel-phase-end")[inputMethod]();
+  if (await first.locator(".phase-drum-button").count())
+    await first.getByTestId("duel-phase-confirm")[inputMethod]();
   await expect.poll(() => hand(second).count(), { timeout: 20000 }).toBe(6);
   await playMonster(second, "mset");
   await first.screenshot({

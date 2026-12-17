@@ -165,7 +165,7 @@ export const DeckCard: React.FC<{
             onLoad={() => setLoadedCode(value.id)}
             onError={() => setLoadedCode(null)}
           />
-          {limitCnt !== undefined && (
+          {(limitCnt === 0 || limitCnt === 1 || limitCnt === 2) && (
             <img
               className={styles.cardlimit}
               src={`${assetsPath}/Limit0${limitCnt}.png`}

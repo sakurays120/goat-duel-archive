@@ -168,7 +168,17 @@
     white-space: nowrap;
   }
   :global(.ant-dropdown-menu) {
-    background-color: #333;
+    @if $neos-goat-build {
+      background-color: #fffdf5;
+      color: #344655;
+      border: 1px solid #b8cdcd;
+      :global(.ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled)) {
+        color: #344655;
+        &:hover, &:active { background-color: #e1efeb; }
+      }
+    } @else {
+      background-color: #333;
+    }
   }
   text-align: center;
 }

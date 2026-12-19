@@ -197,12 +197,18 @@ export const deckStore = proxy({
     }
     // Seed once for existing libraries too; later deletions stay deleted.
     let seeded = false;
+    let controlSeeded = !isGoatEnvironment;
     if (deckStore.persistenceAvailable) {
       try {
+        if (isGoatEnvironment)
+          controlSeeded = !!(await get<boolean>(
+            "goat-control-v1",
+            getPresetIdb(),
+          ));
         seeded = !!(await get<boolean>(PRESET_VERSION, getPresetIdb()));
       } catch {}
     }
-    if (!seeded || !deckStore.decks.length) {
+    if (!seeded || !controlSeeded || !deckStore.decks.length) {
       const PRESET_DECKS: Record<string, { default: Omit<IDeck, "deckName"> }> =
         isGoatEnvironment
           ? import.meta.glob("/neos-assets/structure-decks/goat-sample-*.ydk", {
@@ -211,7 +217,13 @@ export const deckStore = proxy({
           : import.meta.glob("/neos-assets/structure-decks/1103-sample-*.ydk", {
               eager: true,
             });
+      const empty = !deckStore.decks.length;
       for (const key in PRESET_DECKS) {
+        if (
+          !empty &&
+          (key.endsWith("/goat-sample-Control.ydk") ? controlSeeded : seeded)
+        )
+          continue;
         const deck = PRESET_DECKS[key].default;
         const deckName =
           key.split("/").pop()?.split(".").slice(0, -1).join(".") ??
@@ -232,6 +244,8 @@ export const deckStore = proxy({
       }
       if (deckStore.persistenceAvailable) {
         try {
+          if (isGoatEnvironment)
+            await set("goat-control-v1", true, getPresetIdb());
           await set(PRESET_VERSION, true, getPresetIdb());
         } catch {}
       }

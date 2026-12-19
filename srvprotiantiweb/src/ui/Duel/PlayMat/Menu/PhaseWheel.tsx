@@ -16,6 +16,7 @@ interface Gesture {
   y: number;
   step: number;
   moved: boolean;
+  notch: number;
 }
 
 export function PhaseWheel({
@@ -45,8 +46,10 @@ export function PhaseWheel({
   const suppressClick = useRef(false);
   const [step, setStep] = useState<number | null>(null);
   const [pending, setPending] = useState<Choice>();
-  // Two exits at most. Swipe up for the next phase, down for the other exit.
-  const rows = [choices[1]?.target, current, choices[0]?.target];
+  const rows = ["mp1", "bp", "mp2", "ep"];
+  const selected = step ? choices[step - 1]?.target : current;
+  const center = rows.indexOf(selected);
+  const preview = rows.indexOf(pending?.target ?? "");
   const items: MenuProps["items"] = choices.map((choice) => ({
     key: choice.id,
     "data-testid": "duel-phase-" + choice.id,
@@ -84,6 +87,7 @@ export function PhaseWheel({
               y: e.clientY,
               step: 0,
               moved: false,
+              notch: 0,
             };
           }}
           onPointerMove={(e) => {
@@ -94,13 +98,15 @@ export function PhaseWheel({
             if (!g.moved && Math.abs(dy) < 7 && !outside) return;
             g.moved = true;
             suppressClick.current = true;
-            const next = outside
-              ? 0
-              : dy >= (g.step === 1 ? 13 : 24)
-              ? 1
-              : dy <= -(g.step === -1 ? 13 : 24) && choices[1]
-              ? -1
-              : 0;
+            // Advance only one notch per movement, even after a long flick.
+            let next = g.step;
+            if (outside || dy < 13) next = 0;
+            else if (!g.step && dy >= 24) {
+              next = 1;
+              g.notch = dy;
+            } else if (g.step === 1 && choices[1] && dy >= g.notch + 40) {
+              next = 2;
+            } else if (g.step === 2 && dy < g.notch + 24) next = 1;
             g.step = next;
             setStep(next);
           }}
@@ -116,7 +122,7 @@ export function PhaseWheel({
             gesture.current = undefined;
             setStep(null);
             if (g.step && Math.abs(g.x - e.clientX) <= 48)
-              setPending(choices[g.step === 1 ? 0 : 1]);
+              setPending(choices[g.step - 1]);
           }}
           onClickCapture={(e) => {
             if (suppressClick.current && e.detail) {
@@ -150,17 +156,21 @@ export function PhaseWheel({
             >
               {rows.map(
                 (row, i) =>
-                  row && (
+                  Math.abs(i - center) <= 1 && (
                     <span
                       key={row}
+                      data-disabled={
+                        row !== current &&
+                        !choices.some((c) => c.target === row)
+                      }
                       data-ep={row === "ep"}
-                      data-center={i === step + 1}
+                      data-center={i === center}
                       style={{
                         transform:
                           "translateY(" +
-                          (i - step - 1) * 40 +
+                          (i - center) * 40 +
                           "px) rotateX(" +
-                          (i - step - 1) * 39 +
+                          (i - center) * 39 +
                           "deg)",
                       }}
                     >
@@ -182,12 +192,10 @@ export function PhaseWheel({
         title={
           <>
             <span aria-hidden="true" className="phase-preview" data-end={ep}>
-              <span>{current.toUpperCase()}</span>
+              <span>{rows[preview - 1]?.toUpperCase()}</span>
               <strong>{pending?.target.toUpperCase()}</strong>
-              <span>
-                {choices
-                  .find((choice) => choice.target !== pending?.target)
-                  ?.target.toUpperCase()}
+              <span data-ep={rows[preview + 1] === "ep"}>
+                {rows[preview + 1]?.toUpperCase()}
               </span>
             </span>
             <span style={{ color: ep ? "#ad500d" : undefined }}>

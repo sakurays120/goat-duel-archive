@@ -6,6 +6,7 @@ import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import {
   automaticPlace,
+  sheepTokenPlace,
   takePlacementIntent,
   takePreferredPlace,
 } from "./autoPlace";
@@ -31,6 +32,13 @@ export default async (container: Container, selectPlace: MsgSelectPlace) => {
         place.sequence === preferred.sequence,
     );
   const automatic =
+    (isGoatEnvironment &&
+      sheepTokenPlace(
+        context.matStore.hint.code,
+        selectPlace.count,
+        selectPlace.player,
+        candidates,
+      )) ||
     requested ||
     (isGoatEnvironment && settingStore.autoPlace
       ? automaticPlace(

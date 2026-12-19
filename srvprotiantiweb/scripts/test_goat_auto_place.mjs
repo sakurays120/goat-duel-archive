@@ -8,6 +8,7 @@ const server = await createServer({
 try {
   const {
     automaticPlace,
+    sheepTokenPlace,
     setPlacementIntent,
     takePlacementIntent,
     takePreferredPlace,
@@ -26,6 +27,19 @@ try {
   }));
   assert.equal(automaticPlace(1, 1, places, 2).sequence, 1);
   assert.equal(places[0].sequence, 3);
+  const free = [...places, { controller: 1, zone: 2, sequence: 0 }];
+  for (const [index, sequence] of [0, 1, 3, 4].entries()) {
+    const chosen = sheepTokenPlace(73915052 + index, 1, 1, free);
+    assert.equal(chosen.sequence, sequence);
+    free.splice(
+      free.findIndex((p) => p.sequence === sequence),
+      1,
+    );
+  }
+  assert.equal(sheepTokenPlace(73915051, 1, 1, places), undefined);
+  assert.equal(sheepTokenPlace(73915056, 1, 1, places), undefined);
+  assert.equal(sheepTokenPlace(73915052, 1, 0, places), undefined);
+  assert.equal(sheepTokenPlace(73915052, 2, 1, places), undefined);
   for (const args of [
     [2, 1, places, 2],
     [1, 0, places, 2],

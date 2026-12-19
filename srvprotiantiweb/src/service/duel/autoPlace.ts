@@ -1,4 +1,4 @@
-import { ygopro } from "@/api";
+import { ygopro } from "@/api/ocgcore/idl/ocgcore";
 import { type Container } from "@/container";
 
 // Only an explicitly submitted summon/set action permits automatic placement.
@@ -59,6 +59,17 @@ export function automaticPlace(
   )
     return;
   return [...places].sort((a, b) => a.sequence - b.sequence)[0];
+}
+
+/** Scapegoat asks once for each of its four differently coloured tokens. */
+export function sheepTokenPlace(
+  code: number | undefined,
+  count: number,
+  player: number,
+  places: Parameters<typeof automaticPlace>[2],
+) {
+  if (!code || code < 73915052 || code > 73915055) return;
+  return automaticPlace(count, player, places, ygopro.CardZone.MZONE);
 }
 
 export interface PositionPreference {

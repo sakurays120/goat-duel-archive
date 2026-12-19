@@ -311,6 +311,17 @@ export function HandDrag() {
     let menu: DropMenu | undefined;
     let pendingPreview: (() => void) | undefined;
     const highlighted = new Set<HTMLElement>();
+    // Slots are stationary during a gesture. Read layout once after highlighting.
+    const slots = new Map<HTMLElement, DOMRect>();
+    const slotBounds = (element: HTMLElement) => {
+      let rect = slots.get(element);
+      if (!rect) {
+        rect = element.getBoundingClientRect();
+        slots.set(element, rect);
+      }
+      return rect;
+    };
+    const invalidateSlots = () => slots.clear();
     const clear = (keepPreview = false) => {
       drag?.arrow?.remove();
       window.clearTimeout(holdTimer);
@@ -324,6 +335,7 @@ export function HandDrag() {
         element.removeAttribute("data-drag-candidate");
         element.removeAttribute("data-drag-over");
       });
+      slots.clear();
       highlighted.clear();
       hovered = undefined;
       drag = undefined;
@@ -391,6 +403,8 @@ export function HandDrag() {
       const { ghost, element, conn, card } = gesture;
       if (!ghost) return;
       ghost.classList.add("duel-hand-ghost-pending");
+      // Scale after the translation so the preview stays centered on its slot.
+      ghost.style.transform += " scale(var(--slot-scale, 1))";
       const finish = () => {
         stopCards();
         stopMat();
@@ -442,7 +456,7 @@ export function HandDrag() {
       let nearest: HTMLElement | undefined;
       let distance = SNAP_DISTANCE;
       for (const element of highlighted) {
-        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const { left, right, top, bottom } = slotBounds(element);
         const dx = Math.max(left - point.x, 0, point.x - right);
         const dy = Math.max(top - point.y, 0, point.y - bottom);
         const gap = Math.hypot(dx, dy);
@@ -455,7 +469,7 @@ export function HandDrag() {
       if (nearest || !drag?.touch) return nearest;
       if (drag.sourceZone === MZONE) {
         return [...highlighted].find((element) => {
-          const rect = element.getBoundingClientRect();
+          const rect = slotBounds(element);
           return (
             Number(element.dataset.zoneValue) === SZONE &&
             point.y < rect.top &&
@@ -468,7 +482,7 @@ export function HandDrag() {
       // The preview floats above the thumb. Its center can catch a card slot
       // even if the finger is still just below the row.
       return [...highlighted].find((element) => {
-        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const { left, right, top, bottom } = slotBounds(element);
         const previewY = point.y - 32;
         return (
           point.x >= left &&
@@ -497,7 +511,7 @@ export function HandDrag() {
       updateArrow();
       const target = targetAtPoint();
       if (drag.ghost) {
-        const rect = target?.getBoundingClientRect();
+        const rect = target ? slotBounds(target) : undefined;
         const x = point.x - 28;
         const y = point.y - 78;
         // Ease the preview toward the selected slot without moving the hit test.
@@ -523,7 +537,9 @@ export function HandDrag() {
             !eligible(target, drag.card)
           )
             return;
-          const bounds = target.getBoundingClientRect();
+          const bounds = slotBounds(target);
+          const scale = Math.min(1, bounds.width / 64, bounds.height / 94);
+          drag.ghost?.style.setProperty("--slot-scale", String(scale));
           drag.ghost?.style.setProperty(
             "transform",
             `translate3d(${bounds.x + bounds.width / 2 - 32}px, ${
@@ -588,7 +604,7 @@ export function HandDrag() {
     };
     const move = (event: PointerEvent) => {
       if (!drag || event.pointerId !== drag.id) return;
-      if (!valid()) {
+      if ((drag.menuOpened || (!drag.arrow && !drag.ghost)) && !valid()) {
         menu?.cancel();
         clear();
         return;
@@ -716,6 +732,7 @@ export function HandDrag() {
       clear();
     };
     document.addEventListener("pointerdown", down);
+    document.addEventListener("scroll", invalidateSlots, true);
     document.addEventListener("pointermove", move, { passive: false });
     document.addEventListener("pointerup", end);
     document.addEventListener("pointercancel", end);
@@ -727,6 +744,7 @@ export function HandDrag() {
     return () => {
       cancel();
       document.removeEventListener("pointerdown", down);
+      document.removeEventListener("scroll", invalidateSlots, true);
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", end);
       document.removeEventListener("pointercancel", end);

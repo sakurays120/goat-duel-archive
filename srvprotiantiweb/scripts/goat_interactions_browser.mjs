@@ -264,6 +264,17 @@ try {
       { timeout: 20000 },
     );
     await card(page, code, zone)[press]();
+    if (portrait && action === "sset" && zone === "HAND") {
+      const entry = page.locator('[data-testid="duel-action-sset"]:visible');
+      await expect(entry).toHaveCSS("color", "rgb(52, 70, 85)");
+      await expect(entry.locator("xpath=ancestor::ul[1]")).toHaveCSS(
+        "background-color",
+        "rgb(255, 253, 245)",
+      );
+      await entry.tap({ trial: true });
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: folder + "/hand-actions.png" });
+    }
     await page
       .locator(`[data-testid="duel-action-${action}"]:visible`)
       [press]();
@@ -522,7 +533,19 @@ try {
     await expect(menu).toBeHidden();
     await expect(ghost).toHaveClass(/duel-hand-ghost-pending/);
     await expect(handCard).toHaveAttribute("data-hand-dragging", "true");
-    assert.deepEqual(await ghost.boundingBox(), ghostPosition);
+    await expect
+      .poll(async () => (await ghost.boundingBox())?.width, { timeout: 650 })
+      .toBeLessThan(ghostPosition.width - 1);
+    const pendingBox = await ghost.boundingBox();
+    assert.ok(
+      Math.abs(
+        pendingBox.x +
+          pendingBox.width / 2 -
+          ghostPosition.x -
+          ghostPosition.width / 2,
+      ) < 1,
+    );
+    await a.screenshot({ path: folder + "/pending-drop.png" });
     assert.equal(
       await responseCount(),
       before + 1,
@@ -907,7 +930,15 @@ try {
       const arrow = document.querySelector(".duel-attack-arrow-lifted");
       const toolbar = document.querySelector('[data-testid="duel-menu"]');
       if (arrow && toolbar) {
+        const line = arrow.querySelector("line");
+        const tip = arrow.querySelector(".duel-attack-tip");
+        const shaftEnd = new DOMPoint(
+          line.x2.baseVal.value,
+          line.y2.baseVal.value,
+        ).matrixTransform(line.getScreenCTM());
+        const tipOrigin = new DOMPoint().matrixTransform(tip.getScreenCTM());
         window.__liftedAttackObserved =
+          Math.hypot(shaftEnd.x - tipOrigin.x, shaftEnd.y - tipOrigin.y) < 1 &&
           arrow.parentElement === document.body &&
           Number(getComputedStyle(arrow).zIndex) >
             Number(getComputedStyle(toolbar).zIndex);
@@ -931,7 +962,14 @@ try {
     const before = await a.evaluate(() => window.__goatSent.length);
     const selected = a.locator('.phase-drum [data-center="true"]');
     await touch("touchStart", 0);
-    await touch("touchMove", 45);
+    await touch("touchMove", -30);
+    await expect(selected).toHaveText("BP");
+    await expect(a.locator(".phase-drum > span")).toHaveText([
+      "MP1",
+      "BP",
+      "MP2",
+    ]);
+    await touch("touchMove", -78);
     await expect(selected).toHaveText("EP");
     await touch("touchMove", 0);
     await touch("touchEnd");

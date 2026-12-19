@@ -39,6 +39,27 @@
 }
 .duel-hand-ghost-pending {
   z-index: 998;
+  box-shadow: 0 0 0 2px #16776d;
+}
+.duel-hand-ghost-pending::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: #80ffdc;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .duel-hand-ghost-pending {
+    transition: transform 150ms ease-out;
+  }
+  .duel-hand-ghost-pending::after {
+    animation: goat-await-placement 850ms ease-in-out infinite alternate;
+  }
+}
+@keyframes goat-await-placement {
+  from { transform: translateX(-65%); }
+  to { transform: translateX(65%); }
 }
 
 .duel-hand-ghost img {

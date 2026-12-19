@@ -107,6 +107,8 @@ button.phase-drum-button {
 .phase-preview[data-end="true"] strong {
   background: #ba570d;
 }
-.phase-preview[data-end="false"] span:last-child {
+.phase-preview span[data-ep="true"] {
   color: #a64b08;
 }
+
+.phase-drum > [data-disabled="true"] { opacity: .48; }

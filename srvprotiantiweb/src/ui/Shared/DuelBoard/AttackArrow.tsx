@@ -25,6 +25,7 @@ export function AttackArrow({
   label,
   className = "",
   lifted = false,
+  tipScale = 1,
 }: {
   from: Point;
   to: Point;
@@ -32,6 +33,7 @@ export function AttackArrow({
   label: string;
   className?: string;
   lifted?: boolean;
+  tipScale?: number;
 }) {
   const anchor = useRef<SVGSVGElement>(null);
   const [screen, setScreen] = useState<{ from: Point; to: Point }>();
@@ -81,7 +83,7 @@ export function AttackArrow({
             ? "M 6 0 L -32 -22 L -24 0 L -32 22 Z"
             : "M 5 0 L -25 -17 L -19 0 L -25 17 Z"
         }
-        transform={`translate(${to.x} ${to.y}) rotate(${angle})`}
+        transform={`translate(${to.x} ${to.y}) rotate(${angle}) scale(${tipScale})`}
       />
       <circle className="duel-attack-source" cx={from.x} cy={from.y} r="10" />
     </svg>
@@ -97,6 +99,7 @@ export function AttackArrow({
             to={screen.to}
             direct={direct}
             label={label}
+            tipScale={0.6}
             className="duel-attack-arrow-lifted"
           />,
           document.body,

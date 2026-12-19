@@ -60,3 +60,9 @@
   .status strong { display: none; }
   .controls { flex: 0 0 auto; max-height: none; overflow: visible; }
 }
+
+@if $neos-goat-build {
+
+  .sidebar {background:var(--paper);color:var(--ink);border-color:var(--line);}
+  .status strong {color:var(--accent);}
+}

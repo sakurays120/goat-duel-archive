@@ -494,12 +494,18 @@ export function HandDrag() {
         clear();
         return;
       }
-      if (drag.ghost)
-        drag.ghost.style.transform = `translate3d(${point.x - 28}px, ${
-          point.y - 78
-        }px, 0)`;
       updateArrow();
       const target = targetAtPoint();
+      if (drag.ghost) {
+        const rect = target?.getBoundingClientRect();
+        const x = point.x - 28;
+        const y = point.y - 78;
+        // Ease the preview toward the selected slot without moving the hit test.
+        const snap = (delta: number) => Math.max(-8, Math.min(8, delta * 0.24));
+        const dx = rect ? snap(rect.left + rect.width / 2 - x - 32) : 0;
+        const dy = rect ? snap(rect.top + rect.height / 2 - y - 46) : 0;
+        drag.ghost.style.transform = `translate3d(${x + dx}px, ${y + dy}px, 0)`;
+      }
       if (target === hovered) return;
       window.clearTimeout(holdTimer);
       hovered?.removeAttribute("data-drag-over");

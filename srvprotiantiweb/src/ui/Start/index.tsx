@@ -1,6 +1,7 @@
 import { Button } from "antd";
 import { useNavigate } from "react-router-dom";
 
+import { useConfig } from "@/config";
 import { AudioActionType, changeScene } from "@/infra/audio";
 import { useI18N } from "@/ui/I18N";
 import { Background } from "@/ui/Shared";
@@ -19,6 +20,7 @@ export const loader = () => {
 
 export const Component = () => {
   const navigate = useNavigate();
+  const { assetsPath } = useConfig();
   const { language } = useI18N();
   const text = siteMessages(language);
   const websiteUrl = localizedWebsiteUrl(communityLinks.website, language);
@@ -28,6 +30,13 @@ export const Component = () => {
       <div className={styles.wrap}>
         <div className={styles.main}>
           <div className={styles.hero}>
+            {isGoatEnvironment && (
+              <div data-goat-fan="" aria-hidden="true">
+                {[0, 1, 2].map((n) => (
+                  <img key={n} alt="" src={assetsPath + "/card_back.jpg"} />
+                ))}
+              </div>
+            )}
             <h1>{text.title}</h1>
             <p>{text.subtitle}</p>
             <div className={styles.actions}>

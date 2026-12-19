@@ -6,6 +6,7 @@ import { useSnapshot } from "valtio";
 import { rpsFeedback } from "@/service/mora/feedback";
 import { clientRevisionMessages } from "@/variant/clientRevisionMessages";
 import { previewFormat } from "@/variant/previewMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { useI18N } from "./I18N";
 
@@ -32,7 +33,7 @@ export const RpsFeedback = () => {
     if (!resultSerial || !outcome) return;
     const words = clientRevisionMessages(language);
     message.open({
-      key: "rps-outcome",
+      key: isGoatEnvironment ? "rps-played" : "rps-outcome",
       duration: 6,
       type: outcome === "win" ? "success" : "info",
       content: { win: words.rpsWin, lose: words.rpsLose, tie: words.rpsTie }[

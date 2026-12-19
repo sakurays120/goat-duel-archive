@@ -52,7 +52,7 @@ export function PhaseWheel({
     "data-testid": "duel-phase-" + choice.id,
     "data-phase": choice.id,
     label: (
-      <span style={{ color: choice.target === "ep" ? "#d97315" : undefined }}>
+      <span style={{ color: choice.target === "ep" ? "#ad500d" : undefined }}>
         {choice.label}
       </span>
     ),
@@ -127,7 +127,7 @@ export function PhaseWheel({
           }}
         >
           <small>{turn}</small>
-          <strong style={{ color: current === "ep" ? "#d97315" : undefined }}>
+          <strong style={{ color: current === "ep" ? "#ad500d" : undefined }}>
             {current.toUpperCase()}
           </strong>
           <span aria-hidden="true" className="phase-grip">
@@ -175,12 +175,26 @@ export function PhaseWheel({
       <Modal
         open={!!pending}
         centered
-        width={300}
+        width={326}
+        className="phase-confirm"
+        styles={{ mask: { background: "rgba(25,48,51,.16)" } }}
+        closable={false}
         title={
-          <span style={{ color: ep ? "#d97315" : undefined }}>
-            {current.toUpperCase()} → {pending?.target.toUpperCase()} ·{" "}
-            {pending?.label}
-          </span>
+          <>
+            <span aria-hidden="true" className="phase-preview" data-end={ep}>
+              <span>{current.toUpperCase()}</span>
+              <strong>{pending?.target.toUpperCase()}</strong>
+              <span>
+                {choices
+                  .find((choice) => choice.target !== pending?.target)
+                  ?.target.toUpperCase()}
+              </span>
+            </span>
+            <span style={{ color: ep ? "#ad500d" : undefined }}>
+              {current.toUpperCase()} → {pending?.target.toUpperCase()} ·{" "}
+              {pending?.label}
+            </span>
+          </>
         }
         okText={confirm}
         cancelText={cancel}

@@ -3,6 +3,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   HolderOutlined,
+  PlusOutlined,
   QuestionCircleOutlined,
   RetweetOutlined,
   SwapOutlined,
@@ -18,6 +19,8 @@ import { proxy, useSnapshot } from "valtio";
 import { subscribeKey } from "valtio/utils";
 
 import { type CardMeta, fetchCard, forbidden } from "@/api";
+import { preloadCardImage } from "@/api/cardImageCache";
+import { getCardImgUrl } from "@/api/cards";
 import { isExtraDeckCard } from "@/common";
 import { useMobileInterface } from "@/hook";
 import { AudioActionType, changeScene } from "@/infra/audio";
@@ -85,6 +88,13 @@ export const loader: LoaderFunction = async () => {
     setSelectedDeck(preferred);
   }
 
+  // Warm only the opening rows. The editor shares these requests with the image cache.
+  if (isGoatEnvironment) {
+    for (const id of new Set(preferred.main.slice(0, 14))) {
+      if (id > 0)
+        void preloadCardImage(getCardImgUrl(id)).catch(() => undefined);
+    }
+  }
   // 更新场景
   changeScene(AudioActionType.BGM_DECK);
 
@@ -252,6 +262,7 @@ export const Component: React.FC = () => {
                 <div className={styles.deck} data-testid="deck-editor-panel">
                   <DeckEditor
                     deck={snapSelectedDeck as IDeck}
+                    onSearch={() => setMobileTab("search")}
                     onClear={editDeckStore.clear}
                     onReset={handleDeckEditorReset}
                     onSave={handleDeckEditorSave}
@@ -282,12 +293,13 @@ Component.displayName = "Build";
 /** 正在编辑的卡组 */
 export const DeckEditor: React.FC<{
   deck: IDeck;
+  onSearch?: () => void;
   onShuffle: () => void;
   onSort: () => void;
   onClear: () => void;
   onReset: () => void;
   onSave: () => void;
-}> = ({ deck, onClear, onReset, onSave, onShuffle, onSort }) => {
+}> = ({ deck, onSearch, onClear, onReset, onSave, onShuffle, onSort }) => {
   const navigate = useNavigate();
   const snapEditDeck = useSnapshot(editDeckStore);
   const { language } = useI18N();
@@ -296,6 +308,18 @@ export const DeckEditor: React.FC<{
   const [reorderMode, setReorderMode] = useState(false);
   const text = deckMessages(language);
   const preview = previewMessages(language);
+  const compactEditor = mobile && isGoatEnvironment && !!onSearch;
+  const counts = [1, 2, 4].map(
+    (mask) =>
+      snapEditDeck.main.filter((c) => ((c.data.type ?? 0) & mask) !== 0).length,
+  );
+  const kinds = (
+    {
+      cn: ["怪兽", "魔法", "陷阱"],
+      ja: ["モンスター", "魔法", "罠"],
+      ko: ["몬스터", "마법", "함정"],
+    } as Record<string, string[]>
+  )[language] ?? ["Monster", "Spell", "Trap"];
   const bannedCounts = new Map<number, number>();
   for (const card of [
     ...snapEditDeck.main,
@@ -482,15 +506,17 @@ export const DeckEditor: React.FC<{
           >
             {i18n("Reset")}
           </Button>
-          <Button
-            data-testid="deck-save"
-            type={snapEditDeck.edited ? "primary" : "text"}
-            size="small"
-            icon={<CheckOutlined />}
-            onClick={() => onSave()}
-          >
-            {i18n("Save")}
-          </Button>
+          {!compactEditor && (
+            <Button
+              data-testid="deck-save"
+              type={snapEditDeck.edited ? "primary" : "text"}
+              size="small"
+              icon={<CheckOutlined />}
+              onClick={() => onSave()}
+            >
+              {i18n("Save")}
+            </Button>
+          )}
           <Tooltip title={i18n("QuestionCircleTooltip")}>
             <QuestionCircleOutlined />
           </Tooltip>
@@ -507,6 +533,24 @@ export const DeckEditor: React.FC<{
           style={{ flexShrink: 0 }}
         />
       )}
+      {isGoatEnvironment && mobile && (
+        <div data-deck-jumps="">
+          {(["main", "extra", "side"] as const).map((zone) => (
+            <Button
+              key={zone}
+              onClick={() =>
+                document
+                  .querySelector(
+                    `[data-testid="deck-editor-panel"] [data-testid="deck-zone-${zone}"]`,
+                  )
+                  ?.scrollIntoView({ block: "start", inline: "nearest" })
+              }
+            >
+              {text[`${zone}Short`]} <b>{snapEditDeck[zone].length}</b>
+            </Button>
+          ))}
+        </div>
+      )}
       <ScrollableArea
         className={styles["deck-zone"]}
         hostClassName={styles.scrollHost}
@@ -515,6 +559,7 @@ export const DeckEditor: React.FC<{
           <DeckZone
             key={type}
             compact
+            pressMenu={compactEditor}
             type={type}
             cards={[...snapEditDeck[type]]}
             canAdd={editDeckStore.canAdd}
@@ -538,6 +583,28 @@ export const DeckEditor: React.FC<{
           />
         ))}
       </ScrollableArea>
+      {compactEditor && (
+        <footer data-deck-footer="">
+          <div>
+            {counts.map((count, i) => (
+              <span key={i}>
+                {kinds[i]} {count}
+              </span>
+            ))}
+          </div>
+          <Button icon={<PlusOutlined />} onClick={onSearch}>
+            {language === "cn" ? "添加卡片" : text.add}
+          </Button>
+          <Button
+            type="primary"
+            icon={<CheckOutlined />}
+            data-testid="deck-save"
+            onClick={onSave}
+          >
+            {i18n("Save")}
+          </Button>
+        </footer>
+      )}
     </div>
   );
 };

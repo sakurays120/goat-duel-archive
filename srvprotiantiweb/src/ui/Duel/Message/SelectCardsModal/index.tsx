@@ -31,6 +31,7 @@ import {
 } from "@/variant/fieldSelection";
 import { mobileMessages } from "@/variant/mobileMessages";
 import { rememberedCode } from "@/variant/rememberedCard";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { groupBy } from "../../utils";
 import { closeCardModal, showCardModal } from "../CardModal";
@@ -78,7 +79,7 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
   const mobile = useMobileInterface();
   const { language } = useI18N();
   const boardCards = useSnapshot(cardStore).inner;
-  useSnapshot(matStore);
+  const mat = useSnapshot(matStore);
   const viewPlayer = isMe(0) ? 0 : 1;
   const fieldWords = fieldSelectionMessages(language);
   const grouped = groupBy(selectables, (option) => option.location?.zone!);
@@ -209,6 +210,23 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
       ? 0
       : option.meta.id;
   };
+  // Show the cost only for an unambiguous, visible Solemn Judgment response.
+  const lp = mat.initInfo.me.life;
+  const chainPicker =
+    isGoatEnvironment &&
+    mobile &&
+    isChain &&
+    !!selectables.length &&
+    min === 1 &&
+    max === 1 &&
+    !mustSelects.length;
+  const instant = chainPicker && selectables.length === 1;
+  const judgment =
+    isGoatEnvironment &&
+    isChain &&
+    selectables.length === 1 &&
+    displayCode(selectables[0]) === 41420027 &&
+    lp > 0;
   // A hidden option this client has already seen keeps its back; the name
   // beside it saves remembering it.
   const remembered = (option: Snapshot<Option>) => {
@@ -299,6 +317,11 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
   };
 
   const submit = () => {
+    if (instant) {
+      closeCardModal();
+      onSubmit([selectables[0]]);
+      return;
+    }
     closeCardModal();
     onSubmit([...mustSelects, ...result.map(([_, v]) => v).flat()]);
   };
@@ -342,34 +365,64 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
             if (isOpen && spatial && spot)
               focusFieldSelection(fieldSpotKey(spot));
           }}
-          onDoubleClick={() => onQuickSelect(card as Option)}
+          onDoubleClick={
+            chainPicker ? undefined : () => onQuickSelect(card as Option)
+          }
         >
-          <CheckCard
-            cover={
-              <div className={styles.fieldCover}>
-                <YgoCard
-                  code={code}
-                  targeted={targeted}
-                  disabled={card.disabled}
-                  className={styles.fieldImage}
-                />
-                {selected(card) && (
-                  <CheckOutlined className={styles.fieldCheck} />
-                )}
-              </div>
-            }
-            className={classnames(styles["check-card"], {
-              [styles.opponent]:
-                !spatial &&
-                card.location?.controller !== undefined &&
-                !isMe(card.location.controller),
-            })}
-            value={card}
-            onClick={() => {
-              if (!mobile && code > 0)
-                showCardModal({ ...card, meta: card.meta } as Option);
-            }}
-          />
+          {instant ? (
+            <button
+              type="button"
+              data-chain-art=""
+              aria-label={mobileMessages(language).viewCard}
+              disabled={!code}
+              onClick={() => showCardModal(card)}
+            >
+              <YgoCard
+                code={code}
+                targeted={targeted}
+                disabled={card.disabled}
+                className={styles.fieldImage}
+              />
+            </button>
+          ) : (
+            <CheckCard
+              cover={
+                <div className={styles.fieldCover}>
+                  <YgoCard
+                    code={code}
+                    targeted={targeted}
+                    disabled={card.disabled}
+                    className={styles.fieldImage}
+                  />
+                  {selected(card) && (
+                    <CheckOutlined className={styles.fieldCheck} />
+                  )}
+                </div>
+              }
+              className={classnames(styles["check-card"], {
+                [styles.opponent]:
+                  !spatial &&
+                  card.location?.controller !== undefined &&
+                  !isMe(card.location.controller),
+              })}
+              value={card}
+              onClick={() => {
+                if (!mobile && code > 0)
+                  showCardModal({ ...card, meta: card.meta } as Option);
+              }}
+            />
+          )}
+          {chainPicker && (
+            <div data-chain-description="">
+              <strong>{code ? card.meta.text.name : label(card)}</strong>
+              {code > 0 && card.effectDesc && <div>{card.effectDesc}</div>}
+              {judgment && (
+                <b data-testid="duel-chain-cost">
+                  LP {lp} → {Math.ceil(lp / 2)}
+                </b>
+              )}
+            </div>
+          )}
           {remembered(card) && (
             <span
               className={styles.optionLocation}
@@ -378,7 +431,7 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
               {remembered(card)}
             </span>
           )}
-          {!position && label(card) && (
+          {!instant && !position && label(card) && (
             <span
               className={styles.optionLocation}
               data-testid="duel-selection-location"
@@ -414,7 +467,7 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
               </Button>
             </>
           )}
-          {mobile && (!spatial || !position || code > 0) && (
+          {mobile && !instant && (!spatial || !position || code > 0) && (
             <Button
               className={styles.preview}
               data-testid="duel-select-card-preview"
@@ -497,7 +550,7 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
             <Button
               type="primary"
               data-testid="duel-select-mini-submit"
-              disabled={!submitable}
+              disabled={!instant && !submitable}
               onClick={submit}
             >
               {submitText}
@@ -527,15 +580,17 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
           </>
         ) : (
           <>
-            <Button
-              data-testid="duel-select-card-reset"
-              onClick={() => {
-                closeCardModal();
-                setResult(grouped.map(([zone]) => [zone, []]));
-              }}
-            >
-              {duelInteractionMessages(language).reset}
-            </Button>
+            {!instant && (
+              <Button
+                data-testid="duel-select-card-reset"
+                onClick={() => {
+                  closeCardModal();
+                  setResult(grouped.map(([zone]) => [zone, []]));
+                }}
+              >
+                {duelInteractionMessages(language).reset}
+              </Button>
+            )}
             {cancelable && (
               <Button
                 data-testid="duel-select-card-cancel"
@@ -544,7 +599,9 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
                   onCancel();
                 }}
               >
-                {cancelText}
+                {isGoatEnvironment && isChain && language === "cn"
+                  ? "不连锁"
+                  : cancelText}
               </Button>
             )}
             {finishable && (
@@ -562,10 +619,10 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
             <Button
               data-testid="duel-select-card-submit"
               type="primary"
-              disabled={!submitable}
+              disabled={!instant && !submitable}
               onClick={submit}
             >
-              {submitText}
+              {chainPicker && language === "cn" ? "发动" : submitText}
             </Button>
           </>
         )
@@ -577,11 +634,18 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
         data-select-max={max}
         data-select-single={single}
         data-select-is-chain={isChain}
+        data-chain-single={instant}
+        data-chain-picker={chainPicker}
         data-select-cancelable={cancelable}
         data-select-finishable={finishable}
         direction="vertical"
         style={{ width: "100%", overflow: "hidden" }}
       >
+        {judgment && !chainPicker && (
+          <div data-testid="duel-chain-cost">
+            {selectables[0].meta.text.name} · LP {lp} → {Math.ceil(lp / 2)}
+          </div>
+        )}
         {emptyChain && (
           <p>
             {fetchStrings(Region.System, 201)}
@@ -589,7 +653,7 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
             {fetchStrings(Region.System, 202)}
           </p>
         )}
-        {!spatial && (
+        {!spatial && !chainPicker && (
           <Selector
             zoneOptions={zoneOptions}
             selectedZone={selectedZone}
@@ -602,7 +666,7 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
               className={spatial ? styles.spatialGroup : styles["check-group"]}
               multiple
               value={
-                (spatial
+                (spatial || chainPicker
                   ? chosen
                   : result.find(([zone]) => zone === selectedZone)?.[1] ??
                     []) as any
@@ -611,10 +675,12 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
                 setResult((previous) =>
                   previous.map(([zone, values]) => [
                     zone,
-                    spatial
-                      ? res.filter(
-                          (option: Option) => option.location?.zone === zone,
-                        )
+                    spatial || chainPicker
+                      ? res
+                          .slice(chainPicker ? -1 : 0)
+                          .filter(
+                            (option: Option) => option.location?.zone === zone,
+                          )
                       : zone === selectedZone
                       ? res
                       : values,
@@ -630,6 +696,8 @@ export const SelectCardsModal: React.FC<SelectCardsModalProps> = ({
                   language={language}
                   renderOption={renderOption}
                 />
+              ) : chainPicker ? (
+                selectables.map(renderOption)
               ) : (
                 grouped
                   .filter(([zone]) => zone === selectedZone)

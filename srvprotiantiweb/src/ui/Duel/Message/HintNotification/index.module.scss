@@ -62,3 +62,17 @@
 @media (orientation: portrait) and (max-width:1024px) {
   :global(body:has([data-goat-portrait="true"])) .feedback {top:var(--goat-feedback-top,86px);}
 }
+
+@if $neos-goat-build {
+
+  .summary, .feedback :global(.ant-message-notice-content),
+  .chatFeedback :global(.ant-notification-notice) {
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  }
+  .chatFeedback :global(.ant-notification-notice-message),
+  .chatFeedback :global(.ant-notification-notice-close) { color:var(--ink); }
+  @media (orientation:portrait) {
+    .feedback :global(.ant-message) { top:0 !important; }
+    .summary { top: var(--feedback-y); }
+  }
+}

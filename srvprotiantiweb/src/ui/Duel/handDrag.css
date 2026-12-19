@@ -113,7 +113,8 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
 .duel-drop-menu button:active,
 .duel-drop-menu button[data-slide-active="true"] {
   border-color: #4d9a71;
-  background: #cef0da;
+  background: var(--accent, #cef0da);
+  color: var(--paper, #344655);
 }
 
 .duel-drop-menu button:has(small) {
@@ -149,4 +150,9 @@ body:has([data-goat-portrait="true"]) .ant-modal .ant-btn-default {
   background: #f6ce73;
   clip-path: polygon(0 0, 100% 50%, 0 100%, 30% 50%);
   transform: translateY(-50%);
+}
+
+body:has(.duel-attack-drag-arrow) [data-testid="duel-zone"][data-drag-over="true"] {
+  background:#ffedba;outline-color:#c78b1d;border-color:#c78b1d !important;
+  box-shadow:0 0 12px #eaa53082 !important;
 }

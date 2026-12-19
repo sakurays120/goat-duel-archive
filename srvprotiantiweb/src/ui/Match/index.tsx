@@ -331,10 +331,10 @@ export const JoinRoomForm = ({
           maxWidth: 480,
           width: "calc(100% - 32px)",
           height: "auto",
-          padding: 24,
+          padding: isGoatEnvironment ? 18 : 24,
           display: "grid",
           gap: 18,
-          background: "#1b2130e8",
+          background: "var(--paper, #1b2130e8)",
           borderRadius: 12,
         }}
       >

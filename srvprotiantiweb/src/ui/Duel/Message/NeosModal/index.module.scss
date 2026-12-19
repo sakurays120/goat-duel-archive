@@ -67,3 +67,18 @@
 .wrap {
   pointer-events: none;
 }
+
+@if $neos-goat-build {
+
+  @media (orientation:portrait) {
+    .modal:not(.mini):has([data-chain-single="true"]) {
+      position:relative;
+      width:min(350px, calc(100vw - 26px)) !important;
+      :global(.ant-modal-content) {padding:16px;}
+      :global(.ant-modal-header) {padding-right:32px;}
+      :global(.ant-modal-footer) {display:flex;gap:6px;flex-wrap:wrap;}
+      :global(.ant-modal-footer button) {flex:1;margin:0;padding-inline:6px;}
+    }
+  }
+
+}

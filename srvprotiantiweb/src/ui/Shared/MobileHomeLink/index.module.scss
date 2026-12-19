@@ -29,3 +29,8 @@
     }
   }
 }
+
+@if $neos-goat-build {
+
+  .home,.home:hover { color:var(--accent);background:#e6f0ec;border-color:var(--line); }
+}

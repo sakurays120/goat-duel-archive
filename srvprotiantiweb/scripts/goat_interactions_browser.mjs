@@ -159,9 +159,80 @@ try {
     await expect(page.locator('main[data-ready="true"]')).toBeVisible({
       timeout: 45000,
     });
+    if (portrait && !player) {
+      await page.screenshot({ path: folder + "/home.png" });
+      await page.evaluate(() => {
+        location.hash = "/build";
+      });
+      await page.getByTestId("deck-tab-deck")[press]();
+      const jumps = page.locator("[data-deck-jumps]");
+      await expect(jumps.getByRole("button")).toHaveCount(3);
+      await jumps.getByRole("button").last()[press]();
+      await expect(page.getByTestId("deck-zone-side")).toBeInViewport();
+      await jumps.getByRole("button").first()[press]();
+      await expect(page.getByTestId("deck-zone-main")).toBeInViewport();
+      if (!missingArt) {
+        await page
+          .waitForFunction(
+            () =>
+              [
+                ...document.querySelectorAll(
+                  '[data-testid="deck-zone-main"] img',
+                ),
+              ].filter((img) => img.naturalWidth > 0).length >= 28,
+            null,
+            { timeout: 6500 },
+          )
+          .catch(() => {});
+      }
+      await page.screenshot({ path: folder + "/deck.png" });
+      const first = page
+        .getByTestId("deck-zone-main")
+        .getByTestId("deck-card")
+        .first();
+      if (engine === "chromium") {
+        const session = await page.context().newCDPSession(page);
+        const rect = await first.boundingBox();
+        const point = {
+          x: rect.x + rect.width / 2,
+          y: rect.y + rect.height / 2,
+        };
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [point],
+        });
+        await expect(page.getByRole("menuitem").first()).toBeVisible({
+          timeout: 2000,
+        });
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await page.screenshot({ path: folder + "/deck-menu.png" });
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("menuitem").first()).toBeHidden();
+        await session.detach();
+      }
+      await page.getByTestId("deck-reorder-toggle").tap();
+      await expect(page.getByTestId("deck-zone-main")).toHaveAttribute(
+        "data-press-menu",
+        "false",
+      );
+      await page.getByTestId("deck-reorder-toggle").tap();
+      await page.locator("[data-deck-footer] button").first().tap();
+      await expect(page.getByTestId("deck-search-panel")).toBeVisible();
+      actions.push(
+        "compact editor navigation, reorder mode and add-card entry",
+      );
+      await page.evaluate(() => {
+        location.hash = "/";
+      });
+    }
     await page.getByRole("button", { name: "进入联机", exact: true })[press]();
     await page.locator("#player-nickname").fill(`GOAT Scenario ${player}`);
     await page.locator("#room-name").fill(room);
+    if (portrait && !player)
+      await page.screenshot({ path: folder + "/lobby.png" });
     await page.getByTestId("connect-submit")[press]();
     await expect(page.getByTestId("waitroom")).toBeVisible({ timeout: 20000 });
     await page.getByTestId("waitroom-ready-toggle")[press]();
@@ -202,6 +273,7 @@ try {
         .first()
         [press]();
   };
+  if (portrait) await a.screenshot({ path: folder + "/room.png" });
   await a.getByTestId("waitroom-start")[press]();
   await a.getByTestId("waitroom-mora-rock")[press]();
   await b.getByTestId("waitroom-mora-scissors")[press]();
@@ -327,7 +399,9 @@ try {
       const zone = a.locator(
         `[data-testid="duel-zone"][data-zone="SZONE"][data-controller="${controller}"][data-sequence="0"]`,
       );
-      await dragTo(await center(zone), card(a, fixture.equip, "HAND"));
+      const spell = card(a, fixture.equip, "HAND");
+      await expect(spell).toHaveAttribute("data-card-idle-actions", /ACTIVATE/);
+      await dragTo(await center(zone), spell);
       await expect(menu).toBeVisible();
       assert.deepEqual(await menu.getByRole("button").allTextContents(), [
         "EFFECT",
@@ -603,6 +677,16 @@ try {
     await cancelChain(b);
   } else {
     await play(a, fixture.secondMonster, "HAND", "summon");
+    if (portrait) {
+      await expect(b.getByTestId("duel-chain-cost")).toContainText(
+        "8000 → 4000",
+      );
+      await b
+        .locator('[data-testid="duel-select-card-cancel"]:visible')
+        .tap({ trial: true });
+      await b.waitForTimeout(260);
+      await b.screenshot({ path: folder + "/chain.png" });
+    }
     await cancelChain(b);
   }
   actions.push("decline optional counter-trap activation after summon");
@@ -778,11 +862,17 @@ try {
   actions.push("target choice, reset and single submission");
   await expect(modal(b)).toBeVisible();
   const beforeCounter = await b.evaluate(() => window.__goatSent.length);
-  await modal(b)
-    .locator(
-      `[data-testid="duel-select-card-option"][data-card-code="${fixture.counter}"] .ant-pro-checkcard`,
-    )
-    [press]();
+  if (portrait) {
+    await expect(modal(b).getByTestId("duel-select-card-reset")).toHaveCount(0);
+    await expect(
+      b.locator('[data-testid="duel-select-card-submit"]:visible'),
+    ).toBeEnabled();
+  } else
+    await modal(b)
+      .locator(
+        `[data-testid="duel-select-card-option"][data-card-code="${fixture.counter}"] .ant-pro-checkcard`,
+      )
+      [press]();
   // A touch double-tap may legally take the existing quick-select path.
   // Only confirm if the request has not already submitted; never tap a closing dialog.
   await b.waitForTimeout(150);
@@ -803,6 +893,10 @@ try {
     await expect(life(page, who)).toHaveAttribute("data-life", "4000", {
       timeout: 20000,
     });
+  if (portrait) {
+    await expect(b.locator('[data-life-delta="loss"]')).toContainText("-4000");
+    await b.screenshot({ path: folder + "/life-change.png" });
+  }
   await expect(card(a, fixture.equip, "GRAVE")).toBeVisible({ timeout: 20000 });
   actions.push(
     "Solemn Judgment chain, spell negation and 4000 LP cost synchronized",
@@ -852,6 +946,12 @@ try {
     const confirm = a.getByTestId("duel-phase-confirm");
     await expect(confirm).toBeVisible();
     assert.equal(await a.evaluate(() => window.__goatSent.length), before);
+    await expect(a.locator(".phase-confirm .ant-modal-content")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    await confirm.click({ trial: true });
+    await a.screenshot({ path: folder + "/phase-confirm.png" });
     await confirm.tap();
     await session.detach();
     actions.push(

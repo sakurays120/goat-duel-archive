@@ -426,3 +426,31 @@
     padding: 8px 10px;
   }
 }
+
+@if $neos-goat-build {
+
+  .sider, .player, .controller, .hostInfo {
+    background:var(--paper); border-color:var(--line); color:var(--ink);
+  }
+  .player.me { background:#e7f3ed; border-color:#8ebeb0; }
+  .player.ready { border-color:#519d7c; }
+  .player.empty { background:#f5f4e9; }
+  .ruleValues, .deckSelection label { color:var(--ink); }
+  .playerLabel, .deckSelection small, .status, .hint, .hostInfo small { color:var(--muted); }
+  .readyStatus {color:#176a51;font-weight:600;}
+  .warning {color:#984a0b;}
+  .readyButton:global(.ant-btn-primary) {
+    background:var(--accent);border-color:var(--accent);
+    &:hover { background:#10524f;border-color:#10524f; }
+  }
+  .startButton:disabled { color:#63777b;background:#e9efea;border-color:var(--line); }
+}
+
+@if $neos-goat-build {
+
+  .titleGroup {min-height:44px;}
+  .titleGroup h1 {font-weight:600;}
+  .titleGroup :global(.ant-select) {height:44px;}
+  .actionBar {border-top:1px solid var(--line);}
+  .sideButtons {gap:6px;}
+}

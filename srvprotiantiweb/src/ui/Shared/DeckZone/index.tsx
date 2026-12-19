@@ -6,7 +6,7 @@ import {
 } from "@ant-design/icons";
 import { App, Button, Dropdown } from "antd";
 import classNames from "classnames";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDrop } from "react-dnd";
 
 import { CardMeta } from "@/api";
@@ -48,6 +48,7 @@ export const DeckZone: React.FC<{
   onRemoveCard?: (card: CardMeta, type: Type, index?: number) => void;
   is408?: boolean;
   compact?: boolean;
+  pressMenu?: boolean;
 }> = ({
   type,
   cards,
@@ -64,10 +65,42 @@ export const DeckZone: React.FC<{
   onRemoveCard,
   is408,
   compact = false,
+  pressMenu = false,
 }) => {
   const { message } = App.useApp();
   const { language } = useI18N();
   const text = deckMessages(language);
+  const [menu, setMenu] = useState<number>();
+  const hold = useRef<{ timer: number; id: number; x: number; y: number }>();
+  const block = useRef(false);
+  const clearHold = () => {
+    window.clearTimeout(hold.current?.timer);
+    hold.current = undefined;
+  };
+  const enabled = pressMenu && !reorderMode;
+  const signature = cards.map((c) => c.id).join(",");
+  useEffect(() => {
+    setMenu(undefined);
+    return clearHold;
+  }, [enabled, signature]);
+  useEffect(() => {
+    if (menu === undefined) return;
+    const dismiss = (event: Event) => {
+      if (!(event.target as Element)?.closest?.(".ant-dropdown"))
+        setMenu(undefined);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(undefined);
+    };
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("scroll", dismiss, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("scroll", dismiss, true);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
   const [allowToDrop, setAllowToDrop] = useState(false);
   const [{ isOver }, dropRef] = useDrop<
     DeckCardDragItem,
@@ -102,6 +135,7 @@ export const DeckZone: React.FC<{
       data-testid={`deck-zone-${type}`}
       data-card-count={cards.length}
       data-compact-cards={compact}
+      data-press-menu={enabled}
       className={classNames(styles[type], {
         [styles.over]: isOver,
         [styles["not-allow-to-drop"]]: isOver && !allowToDrop,
@@ -110,7 +144,60 @@ export const DeckZone: React.FC<{
     >
       <div className={styles["card-continer"]}>
         {cards.map((card, i) => (
-          <div key={`${type}-${i}-${card.id}`} style={{ minWidth: 0 }}>
+          <div
+            key={`${type}-${i}-${card.id}`}
+            style={{ minWidth: 0, position: "relative" }}
+            {...(enabled
+              ? {
+                  onPointerDown: (e: React.PointerEvent) => {
+                    clearHold();
+                    if (!e.isPrimary || e.button !== 0) return;
+                    block.current = false;
+                    hold.current = {
+                      id: e.pointerId,
+                      x: e.clientX,
+                      y: e.clientY,
+                      timer: window.setTimeout(() => {
+                        block.current = true;
+                        setMenu(i);
+                      }, 400),
+                    };
+                  },
+                  onPointerMove: (e: React.PointerEvent) => {
+                    const g = hold.current;
+                    if (
+                      g &&
+                      g.id === e.pointerId &&
+                      Math.hypot(g.x - e.clientX, g.y - e.clientY) > 9
+                    )
+                      clearHold();
+                  },
+                  onPointerUp: clearHold,
+                  onPointerCancel: clearHold,
+                  onPointerLeave: clearHold,
+                  onClickCapture: (e: React.MouseEvent) => {
+                    if (
+                      block.current &&
+                      e.detail > 0 &&
+                      e.currentTarget.contains(e.target as Node)
+                    ) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      block.current = false;
+                    }
+                  },
+                  onKeyDownCapture: (e: React.KeyboardEvent) => {
+                    if (
+                      e.key === "ContextMenu" ||
+                      (e.shiftKey && e.key === "F10")
+                    ) {
+                      e.preventDefault();
+                      setMenu(i);
+                    }
+                  },
+                }
+              : {})}
+          >
             <DeckCard
               value={card}
               source={type}
@@ -179,9 +266,17 @@ export const DeckZone: React.FC<{
                     </Button>
                   ) : (
                     <Dropdown
-                      trigger={["click"]}
+                      trigger={enabled ? [] : ["click"]}
+                      {...(enabled
+                        ? {
+                            open: menu === i,
+                            onOpenChange: (open: boolean) =>
+                              setMenu(open ? i : undefined),
+                          }
+                        : {})}
                       destroyPopupOnHide
                       menu={{
+                        onClick: () => setMenu(undefined),
                         items: [
                           ...(onMoveCard
                             ? [
@@ -221,6 +316,8 @@ export const DeckZone: React.FC<{
                       <Button
                         className={styles["card-menu"]}
                         data-testid="deck-card-menu"
+                        tabIndex={enabled ? -1 : 0}
+                        aria-hidden={enabled}
                         aria-label={`${text.cardActions} ${card.text.name}`}
                         icon={<MoreOutlined />}
                         onClick={(event) => event.stopPropagation()}

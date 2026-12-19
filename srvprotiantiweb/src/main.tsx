@@ -39,6 +39,7 @@ import { theme } from "@/ui/theme";
 import { I18NProvider, useI18N } from "./ui/I18N";
 import { NeosRouter } from "./ui/NeosRouter";
 import { type Language } from "./variant";
+import { isGoatEnvironment } from "./variant/ruleEnvironment";
 
 const componentLocales = { cn: zhCN, en: enUS, ja: jaJP, ko: koKR };
 const componentIntl = {
@@ -55,7 +56,10 @@ const LocalizedApplication = () => {
       locale={componentLocales[language as Language]}
     >
       <App>
-        <ProConfigProvider dark intl={componentIntl[language as Language]}>
+        <ProConfigProvider
+          dark={!isGoatEnvironment}
+          intl={componentIntl[language as Language]}
+        >
           <NeosRouter />
         </ProConfigProvider>
       </App>

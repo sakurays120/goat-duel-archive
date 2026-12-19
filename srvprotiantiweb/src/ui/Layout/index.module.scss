@@ -179,3 +179,12 @@
     display: none;
   }
 }
+
+@if $neos-goat-build {
+
+  .navbar {
+    background:var(--paper);border-bottom:1px solid var(--line);
+    .link {color:var(--muted);}
+    .link:global(.active), .link:not(.disabled):hover {color:var(--accent); box-shadow:inset 0 -3px var(--accent);}
+  }
+}

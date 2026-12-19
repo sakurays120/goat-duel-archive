@@ -112,3 +112,9 @@
     .attline :global(.ant-tag) { white-space: normal; }
   }
 }
+
+@if $neos-goat-build {
+
+  .hint {background:#e7f3ed;border-color:var(--line);strong {color:var(--accent);}}
+  .remembered {background:#fff2dc;color:#884314;}
+}

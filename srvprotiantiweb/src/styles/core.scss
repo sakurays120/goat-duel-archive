@@ -141,9 +141,48 @@ img {
 }
 
 @if $neos-goat-build {
-  // Keep the browser canvas stable as the dark lobby swaps to the light mat.
+  body {
+    --paper: #fffef8;
+    --ink: #293f46;
+    --muted: #536b76;
+    --accent: #166b65;
+    --line: #ced9d6;
+    color-scheme: light;
+    color: var(--ink);
+    background-color: var(--duel-field-color);
+  }
   html:not(.goat-duel-theme) #root {
-    background-color: #0f131e;
+    background: radial-gradient(#eae4d3 .85px, transparent 1px) 0 0 / 18px 18px var(--duel-field-color);
+  }
+  .ant-modal .ant-modal-content, .ant-notification .ant-notification-notice {
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 26px #19383625;
+  }
+  @media (orientation: portrait) {
+    .goat-duel-theme {
+      --feedback-y: calc(max(6px, env(safe-area-inset-top)) + 79px);
+      .ant-notification-topRight, .ant-notification-topLeft {
+        top: var(--feedback-y) !important;
+        width: min(340px, 94vw);
+        right: 3vw;
+        left: auto;
+        pointer-events: none;
+      }
+      .ant-notification .ant-notification-notice {
+        padding: 7px 36px 7px 12px;
+        margin-bottom: 4px;
+        pointer-events: none;
+        .ant-notification-notice-close { pointer-events:auto; top:4px; right:5px; }
+        .ant-notification-notice-message, .ant-notification-notice-description {
+          font-size: 13px; line-height: 18px; margin-block: 0;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+      }
+      .ant-message { top: var(--feedback-y) !important; }
+      .ant-message .ant-message-notice { padding-block: 2px; }
+      .ant-message .ant-message-notice-content { padding: 4px 10px; font-size: 12px; }
+      .ant-modal .ant-modal-footer .ant-btn { min-height: 44px; }
+    }
   }
 
   html.goat-duel-theme body {

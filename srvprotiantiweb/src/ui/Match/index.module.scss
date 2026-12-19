@@ -88,3 +88,22 @@
 }
 .fillLadderRoom:hover { background: #4d3e1c; }
 .fillLadderRoom:focus-visible { outline: 2px solid #8bddff; outline-offset: 2px; }
+
+@if $neos-goat-build {
+
+  .container { border:1px solid var(--line); box-shadow:0 5px 18px #214c4510; }
+  .pageHeading h1 { color:var(--ink); font-size:24px; }
+  .roomRulesLink, .roomRulesLink:hover { color:var(--accent); }
+  .fillLadderRoom, .fillLadderRoom:hover { color:#90480e; background:#fff2dc; border-color:#d49859; }
+  .fieldHeading { font-weight:600; }
+}
+
+@if $neos-goat-build {
+
+  .container {
+    :global(.ant-input), :global(.ant-input-affix-wrapper), :global(.ant-btn) {min-height:44px;}
+    :global(.ant-input-affix-wrapper .ant-input) {min-height:0;}
+    p {color:var(--muted);font-size:13px;line-height:1.6;}
+    p[role="alert"] {color:#a5382a;}
+  }
+}

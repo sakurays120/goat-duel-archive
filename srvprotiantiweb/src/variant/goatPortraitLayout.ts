@@ -26,7 +26,7 @@ export function goatPortraitLayout(
       32 -
       16 -
       2 * gap -
-      Math.max(70, 168 / scale)) /
+      Math.max(70, 122 / scale)) /
       4,
     64,
     176,

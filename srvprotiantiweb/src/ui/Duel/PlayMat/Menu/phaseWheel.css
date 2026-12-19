@@ -60,3 +60,53 @@ button.phase-drum-button {
     transition: none;
   }
 }
+
+.phase-confirm .ant-modal-title {
+  text-align: center;
+}
+.phase-confirm .ant-modal-footer {
+  display: flex;
+  gap: 10px;
+}
+.phase-confirm .ant-modal-footer .ant-btn {
+  flex: 1;
+  margin: 0;
+  min-height: 44px;
+}
+
+.phase-confirm .ant-modal-content {
+  padding: 18px 14px 18px 100px;
+  min-height: 118px;
+}
+.phase-confirm .phase-preview {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  width: 76px;
+  height: 104px;
+  background: linear-gradient(#cadbd9, #f5faf7 30%, white 65%, #cadbd9);
+  border: 1px solid #97b8b3;
+  border-radius: 15px;
+  color: #526f78;
+  font: 700 15px Arial;
+}
+.phase-preview span {
+  height: 18px;
+  transform: perspective(70px) rotateX(32deg);
+}
+.phase-preview strong {
+  width: 66px;
+  color: white;
+  background: #166b65;
+  border-radius: 9px;
+  font: 700 20px/42px Arial;
+}
+.phase-preview[data-end="true"] strong {
+  background: #ba570d;
+}
+.phase-preview[data-end="false"] span:last-child {
+  color: #a64b08;
+}

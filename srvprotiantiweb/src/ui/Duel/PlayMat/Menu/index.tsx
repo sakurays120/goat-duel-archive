@@ -11,6 +11,7 @@ import {
   SettingOutlined,
   StepForwardFilled,
   SwapOutlined,
+  SyncOutlined,
 } from "@ant-design/icons";
 import {
   Button,
@@ -550,6 +551,7 @@ export const Menu = ({ docked = false }: { docked?: boolean }) => {
         ) : (
           <DropdownWithTitle menu={{ items: chainSettingItems }}>
             <Button
+              icon={<SyncOutlined />}
               data-testid="duel-chain-setting"
               data-chain-setting={chainSettingTestIds[chainSetting]}
               aria-label={

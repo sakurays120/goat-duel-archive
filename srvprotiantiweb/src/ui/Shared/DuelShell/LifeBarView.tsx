@@ -66,6 +66,19 @@ const LifeBarItem: React.FC<LifeBarPlayer & { isMe: boolean }> = ({
 }) => {
   const { hidePlayerIds } = useSnapshot(settingStore);
   const animatedLife = useAnimatedLifeNumber(life);
+  const previous = React.useRef({ life, controller });
+  const [delta, setDelta] = useState(0);
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = { life, controller };
+    if (last.controller !== controller || last.life < 0 || life < 0) {
+      setDelta(0);
+      return;
+    }
+    setDelta(life - last.life);
+    const timeout = window.setTimeout(() => setDelta(0), 950);
+    return () => window.clearTimeout(timeout);
+  }, [life, controller]);
   return (
     <div
       data-testid="duel-player-life"
@@ -95,6 +108,16 @@ const LifeBarItem: React.FC<LifeBarPlayer & { isMe: boolean }> = ({
           data-target-life={life}
         >
           {animatedLife}
+          {!!delta && (
+            <span
+              key={life}
+              data-life-delta={delta > 0 ? "gain" : "loss"}
+              aria-hidden="true"
+            >
+              {delta > 0 ? "+" : ""}
+              {delta}
+            </span>
+          )}
         </div>
         {extra && <div className={styles.extra}>{extra}</div>}
       </div>
@@ -107,6 +130,8 @@ const LifeBarItem: React.FC<LifeBarPlayer & { isMe: boolean }> = ({
           data-player={isMe ? "me" : "op"}
           data-timing={timing}
           data-seconds={timeLimit}
+          data-critical={timing && timeLimit <= 10}
+          data-urgent={timing && timeLimit <= 30}
         >
           <Progress
             type="circle"

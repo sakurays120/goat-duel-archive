@@ -88,6 +88,7 @@ export const ZoneCount = ({
 }) => (
   <span
     data-testid="zone-count-badge"
+    data-empty={count===0}
     className={classnames(styles.count, className)}
     style={
       {

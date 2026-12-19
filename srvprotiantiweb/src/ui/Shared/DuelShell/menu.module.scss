@@ -343,3 +343,27 @@
 .goatCompact > button:not(:disabled):active {
   background: #ddecec;
 }
+
+@if $neos-goat-build {
+
+  .goatCompact .phaseCircle {
+    padding: 0 1px;
+    background: #dfefea;
+    line-height: 1;
+    small { font-size: 10px; line-height: 12px; white-space: nowrap; }
+    strong { color: var(--accent); font-size: 17px; line-height: 20px; }
+  }
+  .goatCompact > button:not(.phaseCircle) {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 15px;
+    :global(.anticon) { font-size: 17px; margin: 0; }
+  }
+}
+
+@if $neos-goat-build {
+
+  .menu-container, .menu-container.sidebar .primary {background-color:var(--paper);color:var(--ink);}
+  .observer-wait {color:var(--muted);}
+}

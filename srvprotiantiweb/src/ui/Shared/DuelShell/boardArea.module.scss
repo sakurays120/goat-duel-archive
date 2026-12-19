@@ -38,9 +38,19 @@
   .viewport[data-goat-portrait="true"] {
     [data-testid="duel-zone"] {border:1px dashed #a8b8ba;border-radius:8px;box-shadow:none;}
     &[data-view-controller="0"] [data-controller="0"][data-testid="duel-zone"],
-    &[data-view-controller="1"] [data-controller="1"][data-testid="duel-zone"] {border-color:#327c91;}
+    &[data-view-controller="1"] [data-controller="1"][data-testid="duel-zone"] {border-color:#6394a5;}
     &[data-view-controller="0"] [data-controller="1"][data-testid="duel-zone"],
-    &[data-view-controller="1"] [data-controller="0"][data-testid="duel-zone"] {border-color:#825063;}
+    &[data-view-controller="1"] [data-controller="0"][data-testid="duel-zone"] {border-color:#aa7b84;}
     [data-testid="zone-count-badge"] {font-size:calc(10px / var(--duel-board-scale,1));padding:calc(2px / var(--duel-board-scale,1)) calc(4px / var(--duel-board-scale,1));}
+  }
+}
+
+@if $neos-goat-build {
+  .viewport[data-goat-portrait="true"] {
+    [data-zone="DECK"][data-card-count]:not([data-card-count="0"]),
+    [data-zone="EXTRA"][data-card-count]:not([data-card-count="0"]) {
+      box-shadow:inset 0 -5px #6c513921,inset 0 -9px #6c513912;
+    }
+    [data-testid="zone-count-badge"] {font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;}
   }
 }

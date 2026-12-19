@@ -13,6 +13,7 @@ import { useI18N } from "@/ui/I18N";
 import { useChat } from "@/ui/Shared";
 import { formatDuelResult } from "@/variant/duelResults";
 import { previewFormat, previewMessages } from "@/variant/previewMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import styles from "./index.module.scss";
 import { chatPresentation } from "./presentation";
@@ -49,7 +50,7 @@ export const HintNotification = () => {
     getContainer: () => feedback.current || document.body,
   });
   const [notiApi, notiContextHolder] = notification.useNotification({
-    maxCount: portrait ? NeosConfig.ui.hint.maxCount : 1,
+    maxCount: portrait && !isGoatEnvironment ? NeosConfig.ui.hint.maxCount : 1,
     duration: portrait ? 4.5 : 2,
     getContainer: () => chatFeedback.current || document.body,
   });

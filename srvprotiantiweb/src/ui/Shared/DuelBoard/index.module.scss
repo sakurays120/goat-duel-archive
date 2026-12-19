@@ -119,3 +119,10 @@
   transform: rotate(calc(var(--zone-label-rotate, 0deg) - var(--duel-view-rotation, 0deg)));
   pointer-events: none;
 }
+
+@if $neos-goat-build {
+
+  .count {background:#344e5e;border:1px solid #fffc;border-radius:7px;font-variant-numeric:tabular-nums;font-weight:600;box-shadow:0 2px 4px #20393e21;}
+  .count[data-empty="true"] {background:#ffffff96;color:#536e79;border-color:#708b9555;box-shadow:none;}
+
+}

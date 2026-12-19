@@ -17,14 +17,21 @@ import {
   isCurrentDeckImport,
 } from "@/variant/deckImportSession";
 import { deckMessages } from "@/variant/deckMessages";
+import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { useI18N } from "../I18N";
+import { initGoatRuntimeResources } from "../Layout/utils";
 import { Background } from "../Shared";
 
 const imports = new WeakMap<
   DeckImportSession,
   Promise<Awaited<ReturnType<typeof importDeckContent>>>
 >();
+
+export const loader = async () => {
+  if (isGoatEnvironment) await initGoatRuntimeResources();
+  return null;
+};
 
 export function Component() {
   const location = useLocation();

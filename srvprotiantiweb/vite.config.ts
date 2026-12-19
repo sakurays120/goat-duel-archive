@@ -7,6 +7,13 @@ import sassDts from "vite-plugin-sass-dts";
 import path from "path";
 import arraybuffer from "vite-plugin-arraybuffer";
 
+import {
+  GOAT_LANDING_FAVICON,
+  goatLandingMarkup,
+  goatLandingScript,
+  goatLandingStyle,
+} from "./scripts/goat_landing.mjs";
+
 const isGoatBuild = process.env.VITE_RULE_ENVIRONMENT === "goat";
 const goatCanvasColor = "#fff8e8";
 
@@ -27,23 +34,43 @@ export default defineConfig({
       name: "goat-page-canvas",
       transformIndexHtml: {
         order: "pre",
-        handler: () => [
-          {
-            tag: "meta",
-            attrs: { name: "theme-color", content: goatCanvasColor },
-            injectTo: "head",
-          },
-          {
-            tag: "meta",
-            attrs: { name: "color-scheme", content: "light" },
-            injectTo: "head",
-          },
-          {
-            tag: "style",
-            children: `html{--goat-canvas-color:${goatCanvasColor};background-color:var(--goat-canvas-color);color-scheme:light}`,
-            injectTo: "head",
-          },
-        ],
+        handler: (html: string) => ({
+          html: html
+            .replace(
+              "<title>706 YGOPRO 1103</title>",
+              "<title>GOAT 网页决斗</title>",
+            )
+            .replace(
+              /<link rel="icon"[^>]*>/,
+              () => `<link rel="icon" href="${GOAT_LANDING_FAVICON}" />`,
+            )
+            .replace(
+              '<div id="root"></div>',
+              () => `<div id="root"></div>\n${goatLandingMarkup()}`,
+            ),
+          tags: [
+            {
+              tag: "meta",
+              attrs: { name: "theme-color", content: goatCanvasColor },
+              injectTo: "head",
+            },
+            {
+              tag: "meta",
+              attrs: { name: "color-scheme", content: "light" },
+              injectTo: "head",
+            },
+            {
+              tag: "style",
+              children: `html{--goat-canvas-color:${goatCanvasColor};background-color:var(--goat-canvas-color);color-scheme:light}${goatLandingStyle()}`,
+              injectTo: "head",
+            },
+            {
+              tag: "script",
+              children: goatLandingScript(),
+              injectTo: "body",
+            },
+          ],
+        }),
       },
     },
     react(),

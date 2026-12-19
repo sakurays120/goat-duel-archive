@@ -355,6 +355,6 @@ flowchart LR
 
 GOAT 原生恢复协议在 variant/goatReconnect.ts 管理内存令牌，socket层选择0xfd恢复握手，connectionResume层仍等待权威场面完成；不复用普通宿主的G1认证上传。详见session-recovery.md。在线排序在ctos适配层把界面顺序转换为核心要求的目标位置映射。
 
-GOAT入口由bootstrap先读取同目录goat-config.json并进行结构／固定资源／协议校验，再动态加载应用；1103入口不请求该配置。实例与图源从variant/goatRuntime读取，页面内深度冻结；connectSrvpro仍冻结原始身份、端点及恢复窗口。运行时配置候选见goat-runtime-configuration.md。GOAT竖屏LP分置与手牌数量仅作用于在线GOAT，棋盘和动画继续共享现有坐标计算。
+GOAT入口的index.html内联一份无外部资源的静态首页壳（scripts/goat_landing.mjs，含文案、样式、语言切换与按钮）；浏览器先绘制并响应首页，bootstrap在首帧之后才后台读取同目录goat-config.json、校验后动态加载应用。1103入口不注入该壳、不请求该配置，仍按原入口加载。GOAT的Layout根loader只初始化本地卡组；React首页挂载250毫秒后空闲启动initGoatRuntimeResources（SQLite卡库、WASM、禁限表、strings），/match挂载和/build、/import路由会立即触发同一共享Promise，connectSrvpro在真正连接前再等待其完成。资源失败仍写入runtimeResourceState并交给路由ErrorBoundary。详见goat-first-load.md。实例与图源从variant/goatRuntime读取，页面内深度冻结；connectSrvpro仍冻结原始身份、端点及恢复窗口。运行时配置候选见goat-runtime-configuration.md。GOAT竖屏LP分置与手牌数量仅作用于在线GOAT，棋盘和动画继续共享现有坐标计算。
 
 GOAT参考图竖屏布局由variant/goatPortraitLayout提供仅在线GOAT使用的几何扩展；zoneRect、cardPose共同消费同一份排布，所以背景区域、卡片移动及选择坐标保持一致。近方手牌大、远方手牌小；观察视角翻转时交换原坐标中的近远布局。横屏恢复时显式移除portrait扩展，防止残留。卡背URL在cards适配层按document.baseURI解析为绝对地址，以适用于CSS自定义属性与相对子目录部署。

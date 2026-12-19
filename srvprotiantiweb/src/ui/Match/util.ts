@@ -50,6 +50,8 @@ import {
 } from "@/variant/ruleEnvironment";
 import { requestSpectatorSeat } from "@/variant/spectatorSession";
 
+import { initGoatRuntimeResources } from "../Layout/utils";
+
 let activeConnection: WebSocketStream | undefined;
 interface Join {
   ip: string;
@@ -383,7 +385,8 @@ export const connectSrvpro = async (params: Join, signal?: AbortSignal) => {
     assertGoatServerResources(serverResources, instance.serverLockSha256);
   }
   signal?.throwIfAborted();
-  // 初始化sqlite
+  // GOAT 首页和联机表单先渲染；真正连接时再等待后台资源完成。
+  if (isGoatEnvironment) await initGoatRuntimeResources();
   if (
     initStore.sqlite.progress !== 1 ||
     !initStore.i18n ||

@@ -1,3 +1,5 @@
+import { proxy } from "valtio";
+
 import {
   CookieKeys,
   forbidden,
@@ -60,6 +62,46 @@ export const initI18N = async () => {
     initStore.i18n = true;
   }
 };
+
+/** A failed background preload is rethrown by Layout into the route boundary. */
+export const runtimeResourceState = proxy<{ error: unknown }>({ error: null });
+let runtimeResourcesPromise: Promise<void> | undefined;
+
+/**
+ * Load the complete client resources (decks, SQLite card database, banlist and
+ * strings). The GOAT home page paints without any of them; routes that need
+ * them, or the idle warm-up after the app shell mounts, call this once.
+ */
+export function initGoatRuntimeResources(): Promise<void> {
+  if (
+    initStore.decks &&
+    initStore.sqlite.progress === 1 &&
+    initStore.forbidden &&
+    initStore.i18n
+  )
+    return Promise.resolve();
+  if (runtimeResourcesPromise) return runtimeResourcesPromise;
+  runtimeResourceState.error = null;
+  const pending = (async () => {
+    const results = await Promise.allSettled([
+      initDeck(),
+      initSqlite(),
+      initForbidden(),
+      initI18N(),
+    ]);
+    const failed = results.find((result) => result.status === "rejected");
+    if (failed?.status === "rejected") {
+      runtimeResourceState.error = failed.reason;
+      throw failed.reason;
+    }
+  })();
+  runtimeResourcesPromise = pending;
+  pending.catch(() => {
+    if (runtimeResourcesPromise === pending)
+      runtimeResourcesPromise = undefined;
+  });
+  return pending;
+}
 
 /** 加载超先行服配置 */
 /** sso登录跳转回来 */

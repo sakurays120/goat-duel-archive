@@ -16,6 +16,7 @@ import {
 import { useSnapshot } from "valtio";
 
 import { useAdaptiveViewportScale } from "@/hook";
+import { hideStaticGoatLanding } from "@/infra/goatLanding";
 import {
   freshPageUrl,
   repairPageAssets,
@@ -40,9 +41,23 @@ import {
 } from "../Match/util";
 import { openSettingPanel, SettingPanel } from "../Setting";
 import styles from "./index.module.scss";
-import { initDeck, initForbidden, initI18N, initSqlite } from "./utils";
+import {
+  initDeck,
+  initForbidden,
+  initGoatRuntimeResources,
+  initI18N,
+  initSqlite,
+  runtimeResourceState,
+} from "./utils";
 
 export const loader = async () => {
+  if (isGoatEnvironment) {
+    // The home page only needs the local deck list. The card database, WASM,
+    // banlist and core strings load after the app shell has painted.
+    await initDeck();
+    setCssProperties();
+    return null;
+  }
   const results = await Promise.allSettled([
     initDeck(),
     initSqlite(),
@@ -58,7 +73,10 @@ export const loader = async () => {
 export const ErrorBoundary = () => {
   const error = useRouteError();
   const text = siteMessages(getLanguage());
-  useEffect(() => disconnectSrvpro(), []);
+  useEffect(() => {
+    hideStaticGoatLanding();
+    disconnectSrvpro();
+  }, []);
   const [retrying, setRetrying] = useState(false);
   const [recoveryError, setRecoveryError] = useState("");
   const retry = async () => {
@@ -111,6 +129,7 @@ export const ErrorBoundary = () => {
 export const Component = () => {
   const { controlPanelSide } = useSnapshot(settingStore);
   useLayoutEffect(() => {
+    hideStaticGoatLanding();
     document.documentElement.dataset.controlSide = controlPanelSide;
   }, [controlPanelSide]);
   const { t } = useTranslation("ClientUI");
@@ -131,6 +150,8 @@ export const Component = () => {
   const hideHeader =
     ["/waitroom", "/duel", "/side"].includes(pathname) || replayPlaying;
   const connection = useSnapshot(connectionStore);
+  const runtimeResources = useSnapshot(runtimeResourceState);
+  const initState = useSnapshot(initStore);
   const { language } = useI18N();
   const text = siteMessages(language);
   const navigate = useNavigate();
@@ -141,6 +162,26 @@ export const Component = () => {
       navigate(route, { replace: true });
     }
   }, [connection.resumeRoute, navigate]);
+  useEffect(() => {
+    if (!isGoatEnvironment) return;
+    if (window.__goatOpenSettings) {
+      window.__goatOpenSettings = false;
+      const timer = window.setTimeout(() => openSettingPanel({}), 50);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+  useEffect(() => {
+    if (!isGoatEnvironment || pathname !== "/") return;
+    // Warm the heavy resources only after the real home page has mounted and
+    // the browser has had a chance to paint it. Navigating to a route that
+    // needs them triggers the same idempotent loader immediately.
+    const timer = window.setTimeout(() => {
+      void initGoatRuntimeResources().catch(() => undefined);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
+  if (runtimeResources.error) throw runtimeResources.error;
 
   return (
     <>
@@ -200,7 +241,7 @@ export const Component = () => {
       <main
         className={styles.main}
         data-environment={environmentId}
-        data-ready={initStore.sqlite.progress === 1}
+        data-ready={initState.sqlite.progress === 1}
       >
         {(connection.state === "disconnected" ||
           connection.state === "recovering") &&

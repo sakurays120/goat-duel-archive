@@ -38,6 +38,7 @@ export async function loadResource<T>(
   resource: string,
   read: (response: Response) => Promise<T>,
   refreshCache = false,
+  timeoutMs = 20000,
 ): Promise<T> {
   let failure: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -45,7 +46,7 @@ export async function loadResource<T>(
     if (!refreshCache && (attempt || url.searchParams.has("_resource_retry")))
       url.searchParams.set("_resource_retry", `${Date.now()}-${attempt}`);
     const abort = new AbortController();
-    const timeout = setTimeout(() => abort.abort(), 20000);
+    const timeout = setTimeout(() => abort.abort(), timeoutMs);
     try {
       const response = await fetch(url, {
         cache: refreshCache ? "reload" : attempt ? "no-store" : "no-cache",
@@ -130,44 +131,52 @@ export async function resourceBytes(
   magic: string | number[],
   progress?: (value: number) => void,
 ) {
-  return loadResource(url, async (response) => {
-    const size = Number(response.headers.get("content-length"));
-    let buffer: ArrayBuffer;
-    if (progress && response.body) {
-      const reader = response.body.getReader();
-      const chunks: Uint8Array[] = [];
-      let length = 0;
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          chunks.push(value);
-          length += value.byteLength;
-          if (Number.isFinite(size) && size > 0)
-            progress(Math.min(0.99, length / size));
+  // The card database and WASM are large enough to legitimately need more
+  // than 20 seconds on a slow mobile/tunnel link. They now load after the
+  // home page is usable, so do not discard a healthy in-flight download early.
+  return loadResource(
+    url,
+    async (response) => {
+      const size = Number(response.headers.get("content-length"));
+      let buffer: ArrayBuffer;
+      if (progress && response.body) {
+        const reader = response.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let length = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            length += value.byteLength;
+            if (Number.isFinite(size) && size > 0)
+              progress(Math.min(0.99, length / size));
+          }
+        } finally {
+          reader.releaseLock();
         }
-      } finally {
-        reader.releaseLock();
-      }
-      const bytes = new Uint8Array(length);
-      let offset = 0;
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      buffer = bytes.buffer;
-    } else buffer = await response.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    const header =
-      typeof magic === "string"
-        ? Array.from(magic, (char) => char.charCodeAt(0))
-        : magic;
-    if (header.some((value, index) => bytes[index] !== value))
-      throw new Error("Invalid file header (possibly an HTML error page)");
-    await verifyEnvironmentBytes(url, buffer);
-    progress?.(1);
-    return buffer;
-  });
+        const bytes = new Uint8Array(length);
+        let offset = 0;
+        for (const chunk of chunks) {
+          bytes.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        buffer = bytes.buffer;
+      } else buffer = await response.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      const header =
+        typeof magic === "string"
+          ? Array.from(magic, (char) => char.charCodeAt(0))
+          : magic;
+      if (header.some((value, index) => bytes[index] !== value))
+        throw new Error("Invalid file header (possibly an HTML error page)");
+      await verifyEnvironmentBytes(url, buffer);
+      progress?.(1);
+      return buffer;
+    },
+    false,
+    60000,
+  );
 }
 
 export function freshPageUrl(toOnline = false) {

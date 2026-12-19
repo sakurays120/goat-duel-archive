@@ -40,6 +40,7 @@ import {
 import { webEntryMessages } from "@/variant/webEntryMessages";
 import { localizedWebsiteUrl } from "@/variant/websiteLink";
 
+import { initGoatRuntimeResources } from "../Layout/utils";
 import styles from "./index.module.scss";
 import { connectSrvpro, disconnectSrvpro, finishSrvproReplays } from "./util";
 
@@ -52,6 +53,10 @@ export const loader = async () => {
 
 export const Component = () => {
   const { search } = useLocation();
+  useEffect(() => {
+    if (isGoatEnvironment)
+      void initGoatRuntimeResources().catch(() => undefined);
+  }, []);
   return (
     <>
       <ReplayReceipt />

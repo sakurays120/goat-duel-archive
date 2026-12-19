@@ -22,6 +22,8 @@ class Forbidden {
           whitelisted: text.split(/\r?\n/).includes("$whitelist"),
         };
       },
+      false,
+      45000,
     );
     this.whitelisted = whitelisted;
     this.time = time;

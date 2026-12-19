@@ -44,6 +44,7 @@ import { mobileMessages } from "@/variant/mobileMessages";
 import { previewMessages } from "@/variant/previewMessages";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
+import { initGoatRuntimeResources } from "../Layout/utils";
 import { CardDetail } from "./CardDetail";
 import { DeckDatabase } from "./DeckDatabase";
 import { DeckSelect } from "./DeckSelect";
@@ -58,6 +59,7 @@ import {
 } from "./utils";
 
 export const loader: LoaderFunction = async () => {
+  if (isGoatEnvironment) await initGoatRuntimeResources();
   // 必须先加载卡组，不然页面会崩溃
   if (!initStore.decks) {
     await new Promise<void>((rs) => {

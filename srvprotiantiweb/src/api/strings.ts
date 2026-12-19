@@ -23,6 +23,8 @@ export async function loadStrings(language: Language) {
         throw new Error("Invalid strings resource");
       return next;
     },
+    false,
+    45000,
   );
 }
 

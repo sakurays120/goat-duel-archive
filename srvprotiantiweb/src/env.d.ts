@@ -23,6 +23,13 @@ declare global {
       backgroundColor?: string,
     ) => (...args: Parameters<console.log>) => void;
   }
+
+  interface Window {
+    /** Set by the inline GOAT landing shell; consumed by bootstrap and Layout. */
+    __goatStart?: (route?: string) => void;
+    __goatRequests?: string[];
+    __goatOpenSettings?: boolean;
+  }
 }
 
 declare module "react-router-dom" {

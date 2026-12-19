@@ -14,7 +14,7 @@ export function precompressGoatAssets(directory) {
       if (stat.isDirectory()) walk(path);
       else if (
         stat.isFile() &&
-        [".cdb", ".js", ".css", ".wasm", ".json", ".txt"].includes(
+        [".cdb", ".js", ".css", ".wasm", ".json", ".txt", ".html"].includes(
           extname(path),
         ) &&
         stat.size >= 4096

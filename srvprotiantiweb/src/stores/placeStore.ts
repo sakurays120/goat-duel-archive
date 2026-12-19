@@ -1,8 +1,9 @@
 import { cloneDeep } from "lodash-es";
 import { proxy } from "valtio";
 
-import { ygopro } from "@/api";
-import { Context } from "@/container";
+import { CardZone } from "@/api/ocgcore/enums";
+import type { ygopro } from "@/api/ocgcore/idl/ocgcore";
+import type { Context } from "@/container/context";
 
 import type { Interactivity } from "./matStore/types";
 import { type NeosStore } from "./shared";
@@ -15,7 +16,7 @@ export type PlaceInteractivity =
     }>
   | undefined;
 
-const { MZONE, SZONE, HAND, GRAVE, REMOVED, EXTRA } = ygopro.CardZone;
+const { MZONE, SZONE, HAND, GRAVE, REMOVED, EXTRA } = CardZone;
 
 export interface BlockState {
   interactivity?: PlaceInteractivity; // 互动性

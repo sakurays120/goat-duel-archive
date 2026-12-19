@@ -114,7 +114,7 @@ docker compose --env-file deployment/goat-admin/.env \
 
 服务端和客户端各使用锁定依赖，基础镜像固定到镜像清单摘要。启动前核对固定 GOAT 资源；服务端没有宿主端口映射，只能从隔离网络经网页网关访问。网关只开放对局与只读资源路径，不转发任意管理 API。
 
-网页构建时生成 gzip 旁文件，原始资源字节及 SHA-256 不变。Caddy按浏览器能力直接传输预压缩文件，不在每次请求时压缩；客户端解压后仍执行原有资源校验。
+网页构建时生成 gzip 与 Brotli（`.br`，quality 11）旁文件，原始资源字节及 SHA-256 不变。Caddy 路由使用 `precompressed br gzip`，按浏览器能力直接传输预压缩文件，不在每次请求时压缩；客户端解压后仍执行原有资源校验。路由同时为带 hash 的 `/assets/*` 与版本化 `/environment/*` 设置一年 `immutable` 缓存，为首页设置 `no-cache`，配置与清单保持 `no-store`。
 
 本机验证范围及尚未验证项见 `deployment/goat-admin/CHECKS.md`。构建上下文中没有运行时私密配置；`.env`、证书和服务器原始日志不得上传 GitHub。首次容器构建、真实域名签发和目标云主机完整对局必须由管理员完成并记录，不能把配置可解析等同于云端部署通过。
 

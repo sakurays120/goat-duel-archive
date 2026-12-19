@@ -62,7 +62,14 @@ GOAT 初始 HTML 提供场地色 #fff8e8 和浅色主题声明，对局页面在
 
 2026 年 12 月 20 日版包含 GOAT web UI 2.0 大厅、房间、卡组编辑器、棋盘、连锁确认与阶段选择。手机站已通过 Tailscale Funnel 开放小规模公网内测，无需安装 Tailscale。[打开手机站](https://goat-mobile.tail0f1f91.ts.net/)
 
-本次更新把 GOAT 手机站首页改为无外部依赖的内联静态壳：首屏只请求约 16 KB 的 HTML（gzip 约 6.5 KB），标题、语言选择、进入联机、编辑卡组、致谢与版权声明立即可见可点，不再等待完整客户端。完整 React 主包在首帧后后台加载；卡库、WASM、禁限表和 strings 只在应用挂载后后台加载，或在进入联机／组卡时按需等待。加载期间按钮会显示进度并记住目标页面，卡库与 WASM 的单次超时放宽到 60 秒。线上部署后在该 Funnel 链路下实测，静态首页约 2.3 秒可见，完整 React 首页约 13.6 秒后台接管，卡库与 WASM 约 30 秒后台就绪；首屏期间已可滚动、切换语言和点击。实现与验证见 [GOAT 首屏与延迟加载](srvprotiantiweb/docs/goat-first-load.md)。
+本次更新把 GOAT 手机站首页改为无外部依赖的内联静态壳：首屏只请求约 16 KB 的 HTML（Brotli 约 5.1 KB / gzip 约 6.5 KB），标题、语言选择、进入联机、编辑卡组、致谢与版权声明立即可见可点，不再等待完整客户端。完整客户端改为按需拆分加载，并继续做传输压缩和缓存：
+
+- **Brotli 预压缩**：`main.js` 从旧 gzip 755 KB 降到 Brotli 约 261 KB（gzip 325 KB）；`cards.cdb` 从 gzip 1,095 KB 降到 Brotli 648 KB；`sql-wasm.wasm` 从 gzip 303 KB 降到 Brotli 263 KB。Caddy 按 `Accept-Encoding` 协商 Brotli／gzip，原始文件与 SHA-256 不变。
+- **拆分主包**：`main.js` 从 2.70 MB / 755 KB gzip 降到约 0.96 MB / 326 KB gzip；protobuf 对局协议移到独立的按需 chunk（约 558 KB / 74 KB Brotli），只在对局相关路径加载。SQLite/sql.js、回放捕获、Dnd/Spring 等不再进入首页主包，设置弹窗也改为首次点击时懒加载。
+- **首页装饰图**：React 首页的卡背扇形与静态壳一致改为纯 CSS 绘制，不再请求 222 KB 的 `card_back.jpg`。
+- **长缓存**：带 hash 的 `/assets/*` 与版本化 `/environment/*` 返回一年 `immutable`，`/neos-assets/*` 缓存 7 天；`index.html` 保持 `no-cache`，配置与清单保持 `no-store`，客户端资源读取优先复用有效缓存。
+
+完整 React 主包在首帧后后台加载；卡库、WASM、禁限表和 strings 只在应用挂载后后台加载，或在进入联机／组卡时按需等待。加载期间按钮会显示进度并记住目标页面，卡库与 WASM 的单次超时放宽到 60 秒。实现与验证见 [GOAT 首屏与延迟加载](srvprotiantiweb/docs/goat-first-load.md)。
 
 本仓库采用手动发布。仅更新网页时，先构建并预压缩资源，上传带提交号的版本目录，校验摘要，再将新资源加入现有静态目录，最后原子替换首页。保留旧资源和旧首页用于回滚，沿用部署实例的 goat-config.json。最近静态更新已检查 HTTPS 首页（含新的静态首屏与压缩入口）、入口资源、资源接口及 WSS 的 101 握手，并核对网页容器启动时间。
 

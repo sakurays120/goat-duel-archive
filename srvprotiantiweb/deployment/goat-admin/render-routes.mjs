@@ -17,6 +17,14 @@ writeFileSync(
 respond @badMethod 405
 @hidden path /.env* /.git* /admin* /api/rooms* /config* /leaderboards* /replays*
 respond @hidden 404
+@immutableAssets path /assets/* /environment/*
+header @immutableAssets Cache-Control "public, max-age=31536000, immutable"
+@staticArt path /neos-assets/*
+header @staticArt Cache-Control "public, max-age=604800"
+@noStoreStatic path /duel-config.js /assets-manifest.json /assets-manifest.json.gz /_headers
+header @noStoreStatic Cache-Control "no-store"
+@htmlDocument path / /index.html
+header @htmlDocument Cache-Control "no-cache"
 handle /goat-config.json {
  header Content-Type application/json
  header Cache-Control no-store
@@ -62,7 +70,7 @@ handle /healthz {
 handle {
  root * {$GOAT_STATIC_ROOT:/srv}
  file_server {
-  precompressed gzip
+  precompressed br gzip
  }
 }
 `,

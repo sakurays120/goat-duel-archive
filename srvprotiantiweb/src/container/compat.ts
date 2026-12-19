@@ -1,13 +1,11 @@
-import { WebSocketStream } from "@/infra";
-import {
-  cardStore,
-  chatStore,
-  historyStore,
-  matStore,
-  placeStore,
-  roomStore,
-  sideStore,
-} from "@/stores";
+import type { WebSocketStream } from "@/infra/stream";
+import { cardStore } from "@/stores/cardStore";
+import { chatStore } from "@/stores/chatStore";
+import { historyStore } from "@/stores/historyStore";
+import { matStore } from "@/stores/matStore/store";
+import { placeStore } from "@/stores/placeStore";
+import { roomStore } from "@/stores/roomStore";
+import { sideStore } from "@/stores/sideStore";
 
 import { CONTAINERS } from ".";
 import { Context } from "./context";

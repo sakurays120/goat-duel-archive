@@ -1,10 +1,8 @@
 // 等待房间页面的状态管理
 import { proxy } from "valtio";
 
-import { ygopro } from "@/api";
-import StocHsPlayerChange = ygopro.StocHsPlayerChange;
-import SelfType = ygopro.StocTypeChange.SelfType;
-import HandType = ygopro.HandType;
+import { SelfType } from "@/api/ocgcore/enums";
+import type { ygopro } from "@/api/ocgcore/idl/ocgcore";
 import type { HostInfo } from "@/variant/hostInfo";
 import { resetMatchGame } from "@/variant/matchGame";
 
@@ -12,8 +10,8 @@ import { type NeosStore } from "./shared";
 
 export interface Player {
   name: string; // 玩家的昵称
-  state: StocHsPlayerChange.State; // 玩家当前状态
-  moraResult?: HandType; // 玩家的猜拳结果
+  state: ygopro.StocHsPlayerChange.State; // 玩家当前状态
+  moraResult?: ygopro.HandType; // 玩家的猜拳结果
   isMe?: boolean;
   deckInfo?: DeckInfo;
 }
@@ -44,7 +42,7 @@ export class RoomStore implements NeosStore {
   ); // 进入房间的玩家列表
   observerCount: number = 0; // 观战者数量
   isHost: boolean = false; // 当前玩家是否是房主
-  selfType: SelfType = 0; // 当前玩家的类型
+  selfType: ygopro.StocTypeChange.SelfType = 0; // 当前玩家的类型
   stage: RoomStage = RoomStage.WAITING;
   errorMsg?: string = undefined; // 错误信息
   /** Spectator's preferred side (room seat team) across games of this room. */

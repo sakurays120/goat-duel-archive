@@ -1,23 +1,11 @@
-import { proxy } from "valtio";
-
 import { YgoProPacketFramer } from "@/api/ocgcore/ocgAdapter/packet";
 import { type HostInfo, parseHostInfo } from "@/variant/hostInfo";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
+import { replayCaptureStatus } from "./captureStatus";
 import { saveReplay } from "./library";
 
-export const replayCaptureStatus = proxy({
-  state: "idle" as
-    | "idle"
-    | "receiving"
-    | "saved"
-    | "temporary"
-    | "missing"
-    | "error",
-  saved: 0,
-  detail: "",
-  notice: "Waiting",
-});
+export { replayCaptureStatus };
 export class ReplayCapture {
   private static statusOwner = "";
   private framer = new YgoProPacketFramer();

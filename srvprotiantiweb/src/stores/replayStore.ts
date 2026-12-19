@@ -1,6 +1,6 @@
 import { proxy, ref } from "valtio";
 
-import { YgoProPacket } from "@/api/ocgcore/ocgAdapter/packet";
+import type { YgoProPacket } from "@/api/ocgcore/ocgAdapter/packet";
 
 import { type NeosStore } from "./shared";
 

@@ -7,13 +7,8 @@ import React, {
   useState,
 } from "react";
 
-import { fetchCard } from "@/api/cards";
-import { sendChat } from "@/api/ocgcore/ocgHelper";
-import { activateStrings, loadStrings } from "@/api/strings";
-import { getUIContainer } from "@/container/compat";
-import { activateCardDatabase, prepareCardDatabase } from "@/middleware/sqlite";
 import { cardStore } from "@/stores/cardStore";
-import { matStore } from "@/stores/matStore";
+import { matStore } from "@/stores/matStore/store";
 import { roomStore } from "@/stores/roomStore";
 import {
   getEnvironmentFile,
@@ -24,7 +19,6 @@ import {
   serverLanguageCommand,
   setLanguagePreference,
 } from "@/variant";
-import { formatDuelHint } from "@/variant/duelHintText";
 
 interface I18NContextType {
   language: string;
@@ -47,6 +41,19 @@ export const I18NProvider: React.FC<{ children: React.ReactNode }> = ({
       throw new Error("Unsupported language");
     const request = ++latestRequest.current;
     const selected = newLanguage as Language;
+    const [
+      { activateCardDatabase, prepareCardDatabase },
+      { activateStrings, loadStrings },
+      { getUIContainer },
+      { fetchCard },
+      { formatDuelHint },
+    ] = await Promise.all([
+      import("@/middleware/sqlite"),
+      import("@/api/strings"),
+      import("@/container/compat"),
+      import("@/api/cards"),
+      import("@/variant/duelHintText"),
+    ]);
     const results = await Promise.allSettled([
       prepareCardDatabase(getEnvironmentFile("cards.cdb", selected)),
       loadStrings(selected),
@@ -79,7 +86,9 @@ export const I18NProvider: React.FC<{ children: React.ReactNode }> = ({
     if (roomStore.joined) {
       const conn = getUIContainer().conn;
       if (conn.ws.readyState === WebSocket.OPEN)
-        sendChat(conn, serverLanguageCommand(selected));
+        void import("@/api/ocgcore/ocgHelper").then(({ sendChat }) =>
+          sendChat(conn, serverLanguageCommand(selected)),
+        );
     }
   };
 

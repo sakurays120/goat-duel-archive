@@ -1,8 +1,8 @@
 import { proxy } from "valtio";
 
-import { ygopro } from "@/api";
+import { PlayerType } from "@/api/ocgcore/enums";
 
-import { isMe, matStore } from "./matStore";
+import { isMe, matStore } from "./matStore/store";
 import { roomStore } from "./roomStore";
 import { type NeosStore } from "./shared";
 import { SideStage, sideStore } from "./sideStore";
@@ -33,10 +33,7 @@ function senderName(sender: number, isDuel: boolean) {
       // order; the roster follows room seats. A view flip changes neither.
       const teamBit = roomStore.hostInfo?.mode === 2 ? 2 : 1;
       let swapped = matStore.observerSwapped;
-      if (
-        matStore.selfType !==
-        ygopro.StocGameMessage.MsgStart.PlayerType.Observer
-      ) {
+      if (matStore.selfType !== PlayerType.Observer) {
         const selfSeat = roomStore.players.findIndex((player) => player?.isMe);
         if (selfSeat < 0) return;
         swapped = (selfSeat & teamBit) !== (isMe(0) ? 0 : teamBit);

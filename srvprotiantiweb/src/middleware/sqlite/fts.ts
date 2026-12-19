@@ -2,7 +2,7 @@
 import { isNil } from "lodash-es";
 import { Database } from "sql.js";
 
-import { CardData, CardMeta, CardText } from "@/api";
+import type { CardData, CardMeta, CardText } from "@/api/cards";
 
 import { constructCardMeta } from ".";
 const TYPE_MONSTER = 0x1;

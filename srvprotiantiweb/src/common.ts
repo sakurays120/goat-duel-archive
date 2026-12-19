@@ -1,6 +1,5 @@
-import { ygopro } from "@/api";
-import PhaseType = ygopro.StocGameMessage.MsgNewPhase.PhaseType;
-import { CardMeta } from "@/api";
+import type { CardMeta } from "@/api/cards";
+import { PhaseType } from "@/api/ocgcore/enums";
 //! 一些Neos中基础的数据结构
 
 // Position

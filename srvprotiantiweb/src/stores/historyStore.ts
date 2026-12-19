@@ -1,7 +1,7 @@
 import { proxy } from "valtio";
 
-import { ygopro } from "@/api";
-import { Context } from "@/container";
+import type { ygopro } from "@/api/ocgcore/idl/ocgcore";
+import type { Context } from "@/container/context";
 import { onlinePhaseKey, type PhaseKey } from "@/variant/duelPhases";
 import type { DuelResult } from "@/variant/duelResults";
 import { matchGame } from "@/variant/matchGame";

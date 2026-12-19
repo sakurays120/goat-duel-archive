@@ -2,7 +2,7 @@ import "./controlPanel.css";
 
 import { SettingOutlined } from "@ant-design/icons";
 import { Button } from "antd";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -22,8 +22,9 @@ import {
   repairPageAssets,
   ResourceLoadError,
 } from "@/infra/resource";
-import { replayCaptureStatus } from "@/replay/capture";
-import { initStore, RoomStage, roomStore } from "@/stores";
+import { replayCaptureStatus } from "@/replay/captureStatus";
+import { initStore } from "@/stores/initStore";
+import { RoomStage, roomStore } from "@/stores/roomStore";
 import { settingStore } from "@/stores/settingStore";
 import { RpsFeedback } from "@/ui/RpsFeedback";
 import { basePath, environmentId, getLanguage } from "@/variant";
@@ -34,12 +35,11 @@ import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 import { setCssProperties } from "../Duel/PlayMat/css";
 import { I18NSelector, useI18N } from "../I18N";
+import { rankedSession } from "../Match/rankedSession";
 import {
-  disconnectSrvpro,
-  isGoatRankedSession,
-  reconnectSrvpro,
-} from "../Match/util";
-import { openSettingPanel, SettingPanel } from "../Setting";
+  openSettingPanel,
+  type SettingProps,
+} from "../Setting/openSettingPanel";
 import styles from "./index.module.scss";
 import {
   initDeck,
@@ -49,6 +49,22 @@ import {
   initSqlite,
   runtimeResourceState,
 } from "./utils";
+
+const LazySettingPanel = lazy(() =>
+  import("../Setting").then((module) => ({ default: module.SettingPanel })),
+);
+
+const disconnectSrvpro = () => {
+  void import("../Match/util")
+    .then((module) => module.disconnectSrvpro())
+    .catch(() => undefined);
+};
+
+const reconnectSrvpro = () => {
+  void import("../Match/util")
+    .then((module) => module.reconnectSrvpro())
+    .catch(() => undefined);
+};
 
 export const loader = async () => {
   if (isGoatEnvironment) {
@@ -128,6 +144,10 @@ export const ErrorBoundary = () => {
 
 export const Component = () => {
   const { controlPanelSide } = useSnapshot(settingStore);
+  const [settingsRequest, setSettingsRequest] = useState<{
+    key: number;
+    props: SettingProps;
+  } | null>(null);
   useLayoutEffect(() => {
     hideStaticGoatLanding();
     document.documentElement.dataset.controlSide = controlPanelSide;
@@ -155,6 +175,15 @@ export const Component = () => {
   const { language } = useI18N();
   const text = siteMessages(language);
   const navigate = useNavigate();
+  useEffect(() => {
+    const onOpen = (event: Event) =>
+      setSettingsRequest({
+        key: Date.now(),
+        props: (event as CustomEvent<SettingProps>).detail ?? {},
+      });
+    window.addEventListener("neos:open-settings", onOpen);
+    return () => window.removeEventListener("neos:open-settings", onOpen);
+  }, []);
   useEffect(() => {
     if (connection.resumeRoute) {
       const route = connection.resumeRoute;
@@ -185,7 +214,14 @@ export const Component = () => {
 
   return (
     <>
-      <SettingPanel />
+      {settingsRequest && (
+        <Suspense fallback={null}>
+          <LazySettingPanel
+            key={settingsRequest.key}
+            initialProps={settingsRequest.props}
+          />
+        </Suspense>
+      )}
       <RpsFeedback />
       {navigation.state === "loading" &&
         navigation.location?.pathname === "/match" &&
@@ -268,11 +304,13 @@ export const Component = () => {
               <span>{connection.detail}</span>
               {connection.state === "disconnected" &&
                 !(
-                  isGoatRankedSession() && roomStore.stage === RoomStage.WAITING
+                  isGoatEnvironment &&
+                  rankedSession.active &&
+                  roomStore.stage === RoomStage.WAITING
                 ) && (
                   <Button
                     data-testid="resume-connection"
-                    onClick={() => void reconnectSrvpro()}
+                    onClick={reconnectSrvpro}
                   >
                     {text.retry}
                   </Button>

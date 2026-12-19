@@ -1,3 +1,9 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/environment/*
+  Cache-Control: public, max-age=31536000, immutable
+/neos-assets/*
+  Cache-Control: public, max-age=604800
 /duel-config.js
   Cache-Control: no-store
 /assets-manifest.json

@@ -2,7 +2,7 @@ import { isNil } from "lodash-es";
 
 import { loadResource, readResourceText } from "@/infra/resource";
 
-import { CardMeta } from "./cards";
+import type { CardMeta } from "./cards";
 
 class Forbidden {
   private data: Map<number, number> = new Map<number, number>();

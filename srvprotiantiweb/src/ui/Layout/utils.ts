@@ -1,15 +1,11 @@
 import { proxy } from "valtio";
 
-import {
-  CookieKeys,
-  forbidden,
-  getCookie,
-  initStrings,
-  setCookie,
-} from "@/api";
+import { CookieKeys, getCookie, setCookie } from "@/api/cookies";
+import { forbidden } from "@/api/forbiddens";
 import { useConfig } from "@/config";
-import sqliteMiddleWare, { sqliteCmd } from "@/middleware/sqlite";
-import { accountStore, deckStore, initStore, type User } from "@/stores";
+import { accountStore, type User } from "@/stores/accountStore";
+import { deckStore } from "@/stores/deckStore";
+import { initStore } from "@/stores/initStore";
 
 const { releaseResource } = useConfig();
 let sqliteLoading: Promise<void> | undefined;
@@ -24,6 +20,9 @@ export const initSqlite = async () => {
       (sqlite.progress = progress * 0.9);
     sqlite.progress = 0.01;
     try {
+      const { default: sqliteMiddleWare, sqliteCmd } = await import(
+        "@/middleware/sqlite"
+      );
       await sqliteMiddleWare({
         cmd: sqliteCmd.INIT,
         initInfo: { releaseDbUrl: releaseResource.cdb, progressCallback },
@@ -58,6 +57,7 @@ export const initForbidden = async () => {
 /** 加载I18N文案 */
 export const initI18N = async () => {
   if (!initStore.i18n) {
+    const { initStrings } = await import("@/api/strings");
     await initStrings();
     initStore.i18n = true;
   }

@@ -1,14 +1,12 @@
 // Context of a Duel, containing datas and states
 // that we need to interact with server and player
-import {
-  CardStore,
-  ChatStore,
-  HistoryStore,
-  MatStore,
-  PlaceStore,
-  RoomStore,
-  SideStore,
-} from "@/stores";
+import { CardStore } from "@/stores/cardStore";
+import { ChatStore } from "@/stores/chatStore";
+import { HistoryStore } from "@/stores/historyStore";
+import { MatStore } from "@/stores/matStore/store";
+import { PlaceStore } from "@/stores/placeStore";
+import { RoomStore } from "@/stores/roomStore";
+import { SideStore } from "@/stores/sideStore";
 
 interface ContextInitInfo {
   matStore?: MatStore;

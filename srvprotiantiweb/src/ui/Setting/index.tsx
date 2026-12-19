@@ -11,19 +11,11 @@ import { AnimationSetting } from "./Animation";
 import { AudioSetting } from "./Audio";
 import styles from "./index.module.scss";
 import { MessageSetting } from "./Messages";
+import { openSettingPanel, type SettingProps } from "./openSettingPanel";
 import { OperationSetting } from "./Operations";
 import { ReplaySetting } from "./Replay";
 
-export interface SettingProps {
-  defaultKey?:
-    | "audio"
-    | "language"
-    | "messages"
-    | "animation"
-    | "operations"
-    | "replay"
-    | "other";
-}
+export { openSettingPanel, type SettingProps };
 
 export const Setting = ({ defaultKey = "audio" }: SettingProps) => {
   const { language } = useI18N();
@@ -98,15 +90,13 @@ export const Setting = ({ defaultKey = "audio" }: SettingProps) => {
   );
 };
 
-export function openSettingPanel(props: SettingProps) {
-  window.dispatchEvent(
-    new CustomEvent("neos:open-settings", { detail: props }),
-  );
-}
-
 /** One modal inside the application providers, shared by navigation and duel. */
-export const SettingPanel = () => {
-  const [props, setProps] = useState<SettingProps>();
+export const SettingPanel = ({
+  initialProps,
+}: {
+  initialProps?: SettingProps;
+} = {}) => {
+  const [props, setProps] = useState<SettingProps | undefined>(initialProps);
   const { language } = useI18N();
   const text = mobileMessages(language);
   React.useEffect(() => {

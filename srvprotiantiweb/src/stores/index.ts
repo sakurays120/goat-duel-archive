@@ -21,7 +21,7 @@ import { deckStore } from "./deckStore";
 import { clearFieldSelection } from "./fieldSelectionStore";
 import { historyStore } from "./historyStore";
 import { initStore } from "./initStore";
-import { matStore } from "./matStore";
+import { matStore } from "./matStore/store";
 import { placeStore } from "./placeStore";
 import { replayStore } from "./replayStore";
 import { roomStore } from "./roomStore";

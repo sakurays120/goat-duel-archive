@@ -49,7 +49,7 @@ export async function loadResource<T>(
     const timeout = setTimeout(() => abort.abort(), timeoutMs);
     try {
       const response = await fetch(url, {
-        cache: refreshCache ? "reload" : attempt ? "no-store" : "no-cache",
+        cache: refreshCache ? "reload" : attempt ? "no-store" : "default",
         signal: abort.signal,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);

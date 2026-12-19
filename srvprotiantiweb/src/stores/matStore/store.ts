@@ -2,7 +2,7 @@
 import { proxy } from "valtio";
 import { subscribeKey } from "valtio/utils";
 
-import { ygopro } from "@/api";
+import { PhaseType, SelfType } from "@/api/ocgcore/enums";
 
 import { settingStore } from "../settingStore";
 import { type NeosStore } from "../shared";
@@ -67,13 +67,13 @@ const initialState: Omit<MatState, "reset"> = {
     },
   },
   initInfo,
-  selfType: ygopro.StocTypeChange.SelfType.UNKNOWN,
+  selfType: SelfType.UNKNOWN,
   observerSwapped: false,
   observerView: 0,
   hint: { code: -1 },
   currentPlayer: -1,
   phase: {
-    currentPhase: ygopro.StocGameMessage.MsgNewPhase.PhaseType.UNKNOWN,
+    currentPhase: PhaseType.UNKNOWN,
     enableBp: false, // 允许进入战斗阶段
     enableM2: false, // 允许进入M2阶段
     enableEp: false, // 允许回合结束
@@ -130,13 +130,13 @@ export class MatStore implements MatState, NeosStore {
     this.timeLimits.op = -1;
     this.initInfo.me = defaultInitInfo;
     this.initInfo.op = defaultInitInfo;
-    this.selfType = ygopro.StocTypeChange.SelfType.UNKNOWN;
+    this.selfType = SelfType.UNKNOWN;
     this.observerSwapped = false;
     this.observerView = 0;
     this.hint = { code: -1 };
     this.currentPlayer = -1;
     this.phase = {
-      currentPhase: ygopro.StocGameMessage.MsgNewPhase.PhaseType.UNKNOWN,
+      currentPhase: PhaseType.UNKNOWN,
       enableBp: false, // 允许进入战斗阶段
       enableM2: false, // 允许进入M2阶段
       enableEp: false, // 允许回合结束

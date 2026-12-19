@@ -138,11 +138,14 @@
     button {min-height:46px;}
   }
   [data-goat-fan] {
-    position:absolute;right:20px;top:6px;
-    img {width:42px;border-radius:3px;box-shadow:0 2px 6px #17282836;}
-    img:first-child, img:last-child {position:absolute;top:6px;}
-    img:first-child {left:-20px;transform:rotate(-16deg);}
-    img:last-child {right:-20px;transform:rotate(16deg);}
-    img:nth-child(2) {position:relative;z-index:1;}
+    position:absolute;right:20px;top:6px;width:42px;height:66px;pointer-events:none;
+    i {
+      position:absolute;left:0;top:0;display:block;width:42px;height:60px;
+      border:1px solid #2d1205;border-radius:3px;box-shadow:0 2px 6px #17282836;
+      background:radial-gradient(ellipse at center,#3a1607 0 17%,#c97a2b 18% 24%,#4e1d08 25% 32%,#d9913a 33% 40%,#3c1405 41% 52%,#a55319 53% 62%,#2b0e03 63% 100%);
+    }
+    i:first-child {left:-20px;top:6px;transform:rotate(-16deg);}
+    i:nth-child(2) {z-index:1;}
+    i:last-child {left:20px;top:6px;transform:rotate(16deg);}
   }
 }

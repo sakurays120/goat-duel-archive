@@ -51,6 +51,7 @@ import {
 import { requestSpectatorSeat } from "@/variant/spectatorSession";
 
 import { initGoatRuntimeResources } from "../Layout/utils";
+import { rankedSession } from "./rankedSession";
 
 let activeConnection: WebSocketStream | undefined;
 interface Join {
@@ -91,6 +92,7 @@ const delay = (ms: number) =>
 
 export const disconnectSrvpro = () => {
   session = undefined;
+  rankedSession.active = false;
   // Leaving on purpose. A reloaded page has no connection yet and keeps its
   // saved log until the host says whether this game can be rejoined.
   if (activeConnection) clearSavedHistory();
@@ -397,6 +399,7 @@ export const connectSrvpro = async (params: Join, signal?: AbortSignal) => {
 
   disconnectSrvpro();
   session = { join: { ...params } };
+  rankedSession.active = isGoatEnvironment && params.passWd === goatRankedRoom;
   setHistoryOwner(params);
   installForegroundRecovery();
   const conn = wire(params);

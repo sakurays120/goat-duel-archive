@@ -1,6 +1,7 @@
 import { proxy } from "valtio";
 
-import { CardMeta, ygopro } from "@/api";
+import type { CardMeta } from "@/api/cards";
+import type { ygopro } from "@/api/ocgcore/idl/ocgcore";
 import { STATUS_DISABLED, STATUS_FORBIDDEN } from "@/common";
 import type { CardLinks } from "@/variant/cardInformation";
 

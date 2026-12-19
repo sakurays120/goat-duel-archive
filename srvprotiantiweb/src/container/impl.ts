@@ -1,4 +1,4 @@
-import { WebSocketStream } from "@/infra";
+import type { WebSocketStream } from "@/infra/stream";
 
 import { Context } from "./context";
 

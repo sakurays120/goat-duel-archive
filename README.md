@@ -69,7 +69,7 @@ GOAT 初始 HTML 提供场地色 #fff8e8 和浅色主题声明，对局页面在
 - **首页装饰图**：React 首页的卡背扇形与静态壳一致改为纯 CSS 绘制，不再请求 222 KB 的 `card_back.jpg`。
 - **长缓存**：带 hash 的 `/assets/*` 与版本化 `/environment/*` 返回一年 `immutable`，`/neos-assets/*` 缓存 7 天；`index.html` 保持 `no-cache`，配置与清单保持 `no-store`，客户端资源读取优先复用有效缓存。
 
-完整 React 主包在首帧后后台加载；卡库、WASM、禁限表和 strings 只在应用挂载后后台加载，或在进入联机／组卡时按需等待。加载期间按钮会显示进度并记住目标页面，卡库与 WASM 的单次超时放宽到 60 秒。实现与验证见 [GOAT 首屏与延迟加载](srvprotiantiweb/docs/goat-first-load.md)。
+完整 React 主包在首帧后后台加载；卡库、WASM、禁限表和 strings 只在应用挂载后后台加载，或在进入联机／组卡时按需等待。加载期间按钮会显示进度并记住目标页面，卡库与 WASM 的单次超时放宽到 60 秒。第二轮优化上线后在同一 Funnel 链路、清缓存实测：静态首页约 2.1 秒可见，React 首页约 4.8 秒后台挂载，卡库与 WASM 约 16.2 秒后台就绪。实现与验证见 [GOAT 首屏与延迟加载](srvprotiantiweb/docs/goat-first-load.md)。
 
 本仓库采用手动发布。仅更新网页时，先构建并预压缩资源，上传带提交号的版本目录，校验摘要，再将新资源加入现有静态目录，最后原子替换首页。保留旧资源和旧首页用于回滚，沿用部署实例的 goat-config.json。最近静态更新已检查 HTTPS 首页（含新的静态首屏与压缩入口）、入口资源、资源接口及 WSS 的 101 握手，并核对网页容器启动时间。
 

@@ -28,7 +28,7 @@
 
 ## 第二轮加载优化（2026-12-20）
 
-- **gzip + Brotli 预压缩**：`scripts/precompress_goat_assets.mjs` 为所有可压缩资源同时生成 `.gz` 和 `.br`（Brotli quality 11）；路由模板改为 `file_server { precompressed br gzip }`。当前构建的 `main-*.js` 为 962 KB 原始 / 325 KB gzip / 261 KB Brotli，`cards.cdb` 为 4.38 MB / 1,095 KB gzip / 648 KB Brotli，`sql-wasm.wasm` 为 613 KB / 303 KB gzip / 263 KB Brotli，`index.html` 为 16.4 KB / 6.5 KB gzip / 5.1 KB Brotli。
+- **gzip + Brotli 预压缩**：`scripts/precompress_goat_assets.mjs` 为脚本支持的可压缩资源（`.js/.css/.html/.json/.wasm/.cdb/.txt`）同时生成 `.gz` 和 `.br`（Brotli quality 11）；路由模板改为 `file_server { precompressed br gzip }`。当前构建的 `main-*.js` 为 962 KB 原始 / 325 KB gzip / 261 KB Brotli，`cards.cdb` 为 4.38 MB / 1,095 KB gzip / 648 KB Brotli，`sql-wasm.wasm` 为 613 KB / 303 KB gzip / 263 KB Brotli，`index.html` 为 16.4 KB / 6.5 KB gzip / 5.1 KB Brotli。
 - **主包拆分**：主包由 2.70 MB 原始 / 755 KB gzip 降到 962 KB / 326 KB gzip。原先被 `Layout → Match/util → @/api` 及 store 运行时枚举拉入主包的 ocgcore 生成的 protobuf IDL（284 KB）和 google-protobuf（237 KB）现在在独立按需 chunk 中；`stores/*` 通过 `src/api/ocgcore/enums.ts` 的轻量常量保持原有枚举值，类型导入改为 `import type`。SQLite/sql.js、回放捕获/WebSocketStream 不再进入主包；I18N 动态导入语言资源；设置弹窗改为首次打开时才加载对应 chunk。
 - **首页零大图**：`Start` 首页卡背扇改由 CSS 模块绘制，网络 trace 确认首页不再请求 `card_back.jpg`，仅保留约 30 KB 的噪点背景图。
 - **长缓存**：Caddy 路由模板对 `/assets/*`、`/environment/*` 设置 `Cache-Control: public, max-age=31536000, immutable`，对 `/neos-assets/*` 设置 7 天缓存，对 `/duel-config.js`、`/assets-manifest.json` 设置 `no-store`，对 `/` 与 `/index.html` 设置 `no-cache`；`loadResource` 首轮使用默认 HTTP 缓存（有效缓存直接命中，过期才验证），重试仍强制 `no-store`。带 hash 的资源更新会换名，卡库仍通过版本目录与 SHA-256 校验。
@@ -43,6 +43,7 @@
 - 2026-12-20 发布到手机站后，本机无头 Chromium 390×844、新配置、清缓存访问正式 Funnel：HTML 以 gzip 6,489 字节返回并包含静态壳；静态首页约 2.3 秒可见且无阻塞子资源，约 13.6 秒 React 首页挂载，约 30.0 秒 `data-ready=true` 卡库与 WASM 后台就绪。与改造前同链路约 31.4 秒才出现 `#root` 首屏内容相比，首屏可见时间降到 3 秒内；真实手机、蜂窝网络、点击后的完整对局仍待真机验收。
 - 第二轮优化本地 Chromium 390×844 回归：React 首页不再请求 `card_back.jpg`，也不请求对局协议 chunk `ocgHelper-*.js`；`/match` 才按需请求协议与其它对局模块；`/build` 能正常加载卡库编辑器；设置弹窗首次点击懒加载、关闭后再次打开、静态壳齿轮意图、React 界面切换语言均通过；无 page error。
 - 第二轮 `npx tsc --noEmit`、相关 ESLint（0 错误）、`test_goat_precompress`、`test_goat_landing`、`test_client_settings`、`test_static_assets_config`、`test_goat_static_assets`、`test_goat_runtime`、`test_goat_fonts` 与 GOAT 资源/兼容性 9 项测试均通过；`npm run build:goat` 与预压缩通过。
+- 第二轮上线后（2026-12-20，提交 `b1f5479`）本机无头 Chromium 390×844、新配置、清缓存访问正式 Funnel：HTML 以 Brotli 5,078 字节返回；静态首页约 2.1 秒可见（首轮约 2.3 秒）；React 首页约 4.8 秒后台挂载（首轮约 13.6 秒）；`data-ready=true` 卡库与 WASM 约 16.2 秒后台就绪（首轮约 30.0 秒）。`main.js` 实际只传 261 KB Brotli，`cards.cdb` 648 KB、`sql-wasm.wasm` 263 KB；首页 trace 中没有 `card_back.jpg`、没有 `ocgHelper` 对局协议 chunk。最终响应头确认 `/assets/*`、`/environment/*` 为 `public, max-age=31536000, immutable`，`/neos-assets/*` 为 7 天，`index.html` 为 `no-cache`，`goat-config.json`、`duel-config.js`、`assets-manifest.json` 为 `no-store`；不支持 Brotli 的客户端回退 gzip（`main.js` 325 KB）。真实手机与蜂窝网络仍待真机验收。
 
 ## 发布注意
 

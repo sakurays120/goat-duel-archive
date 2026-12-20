@@ -68,6 +68,7 @@ GOAT 初始 HTML 提供场地色 #fff8e8 和浅色主题声明，对局页面在
 - **拆分主包**：`main.js` 从 2.70 MB / 755 KB gzip 降到约 0.96 MB / 326 KB gzip；protobuf 对局协议移到独立的按需 chunk（约 558 KB / 74 KB Brotli），只在对局相关路径加载。SQLite/sql.js、回放捕获、Dnd/Spring 等不再进入首页主包，设置弹窗也改为首次点击时懒加载。
 - **首页装饰图**：React 首页的卡背扇形与静态壳一致改为纯 CSS 绘制，不再请求 222 KB 的 `card_back.jpg`。
 - **长缓存**：带 hash 的 `/assets/*` 与版本化 `/environment/*` 返回一年 `immutable`，`/neos-assets/*` 缓存 7 天；`index.html` 保持 `no-cache`，配置与清单保持 `no-store`，客户端资源读取优先复用有效缓存。
+- **卡面亮度修复**：恢复所有正面卡牌的原始亮度，只有开启“己方里侧卡预览”时该预览层才应用 `brightness(.84)` 调暗。
 
 完整 React 主包在首帧后后台加载；卡库、WASM、禁限表和 strings 只在应用挂载后后台加载，或在进入联机／组卡时按需等待。加载期间按钮会显示进度并记住目标页面，卡库与 WASM 的单次超时放宽到 60 秒。第二轮优化上线后在同一 Funnel 链路、清缓存实测：静态首页约 2.1 秒可见，React 首页约 4.8 秒后台挂载，卡库与 WASM 约 16.2 秒后台就绪。实现与验证见 [GOAT 首屏与延迟加载](srvprotiantiweb/docs/goat-first-load.md)。
 

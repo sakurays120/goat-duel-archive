@@ -23,11 +23,6 @@
     transition: 0.2s scale;
     cursor: pointer;
     .cover,
-    .back.ownSet {
-      transform: translateZ(-0.5px) rotateY(180deg);
-      filter: brightness(.84);
-      [data-testid="card-peek-back"] { opacity: .35; }
-    }
     .back {
       width: 100% !important;
       height: 100%;
@@ -48,6 +43,13 @@
       z-index: 0;
       // Both visible faces sit at the same depth after a flip, so card z-index wins.
       transform: translateZ(-0.5px);
+    }
+    // Only the optional preview on our own face-down card is dimmed; face-up
+    // card fronts (.cover) keep their original brightness.
+    .back.ownSet {
+      transform: translateZ(-0.5px) rotateY(180deg);
+      filter: brightness(.84);
+      [data-testid="card-peek-back"] { opacity: .35; }
     }
   }
   .shadow {

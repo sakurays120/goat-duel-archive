@@ -36,7 +36,11 @@ export const moveToGround: MoveFunc = async (props) => {
 
   // 动画
   const isToken = options?.fromZone === TZONE;
-  if (isToken) {
+  if (options?.finishDrop) {
+    // The local drag already completed the flight. Flip and settle in place.
+    api.set({ x, y, height: height * 1.04, z: 1, zIndex, subZ: 0 });
+    options.finishDrop();
+  } else if (isToken) {
     // 如果是Token，直接先移动到那个位置，然后再放大
     api.set({
       x,
@@ -70,6 +74,8 @@ export const moveToGround: MoveFunc = async (props) => {
   )({
     height,
     z: 0,
+    ry,
+    rz,
     subZ: isToken ? 100 : 0,
     zIndex,
     config: {

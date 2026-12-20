@@ -47,6 +47,7 @@ class SettingStore implements NeosStore {
   animation: AnimationConfig = defaultSetting.animation;
 
   autoPlace = defaultSetting.autoPlace;
+  peekOwnSets = defaultSetting.peekOwnSets;
   chainSetting = defaultSetting.chainSetting;
   randomRpsMode = defaultSetting.randomRpsMode;
   serverMessageMode = defaultSetting.serverMessageMode;
@@ -91,6 +92,7 @@ class SettingStore implements NeosStore {
     this.audio = defaultSetting.audio;
     this.animation = defaultSetting.animation;
     this.autoPlace = defaultSetting.autoPlace;
+    this.peekOwnSets = defaultSetting.peekOwnSets;
     this.chainSetting = defaultSetting.chainSetting;
     this.randomRpsMode = defaultSetting.randomRpsMode;
     this.serverMessageMode = defaultSetting.serverMessageMode;
@@ -126,6 +128,7 @@ subscribe(settingStore, () => {
             "animation",
             "chainSetting",
             "autoPlace",
+            "peekOwnSets",
             "randomRpsMode",
             "serverMessageMode",
             "showZoneCounts",

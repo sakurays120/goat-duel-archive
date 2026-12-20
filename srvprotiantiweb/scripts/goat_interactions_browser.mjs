@@ -405,6 +405,38 @@ try {
       await send("touchMove", { x: start.x, y: start.y - 22 });
       await send("touchMove", point);
     };
+    const watchLanding = (source, slot) =>
+      source.evaluate((element, slot) => {
+        window.dropDistances = [];
+        const watch = () => {
+          if (!element.isConnected) return;
+          if (
+            !document.querySelector(".duel-hand-ghost") &&
+            element.dataset.cardZone !== "HAND"
+          ) {
+            const box = element.getBoundingClientRect();
+            window.dropDistances.push(
+              Math.hypot(
+                box.x + box.width / 2 - slot.x,
+                box.y + box.height / 2 - slot.y,
+              ),
+            );
+          }
+          if (window.dropDistances.length < 8) requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+      }, slot);
+    const verifyLanding = async () => {
+      await a.waitForFunction(() => window.dropDistances.length >= 8, null, {
+        timeout: 3500,
+      });
+      const distances = await a.evaluate(() => window.dropDistances);
+      console.log("Landing distances (px)", distances.map(Math.round));
+      assert.ok(
+        Math.max(...distances) < 15,
+        "the card must not fly from hand a second time",
+      );
+    };
     const responseCount = () => a.evaluate(() => window.__goatSent.length);
     checkSpellDragOrder = async () => {
       const zone = a.locator(
@@ -418,9 +450,15 @@ try {
         "EFFECT",
         "SET",
       ]);
+      await send(
+        "touchMove",
+        await center(menu.getByRole("button", { name: /^EFFECT/ })),
+      );
+      await watchLanding(spell, await center(zone));
       await send("touchEnd");
       await expect(menu).toBeHidden();
-      actions.push("spell drag shows EFFECT before SET");
+      await verifyLanding();
+      actions.push("spell drag shows EFFECT before SET and settles in place");
     };
     const before = await responseCount();
     await dragTo(next);
@@ -526,6 +564,7 @@ try {
       before,
       "sliding previews without submitting",
     );
+    await watchLanding(handCard, target);
     await a.evaluate(() => {
       window.__goatResponseDelay = 900;
     });
@@ -559,6 +598,7 @@ try {
       ),
     ).toBeVisible();
     await expect(ghost).toHaveCount(0);
+    await verifyLanding();
     actions.push(
       "touch drag waits at the target, resets on target change, cancels outside, and slides between options without lifting until the chosen slot is confirmed",
     );
@@ -573,6 +613,30 @@ try {
   await play(b, fixture.defender, "HAND", "summon");
   await play(b, fixture.counter, "HAND", "sset");
   await expect(card(b, fixture.counter, "SZONE")).toBeVisible();
+  if (portrait) {
+    const peek = card(b, fixture.counter, "SZONE").getByTestId(
+      "card-peek-back",
+    );
+    await expect(peek).toHaveCount(1);
+    await expect(a.getByTestId("card-peek-back")).toHaveCount(0);
+    await b.waitForTimeout(450);
+    await b.screenshot({ path: folder + "/own-set.png" });
+    await b.getByTestId("duel-more").tap();
+    await b.getByTestId("duel-settings").tap();
+    if (await b.getByTestId("settings-navigation").count())
+      await b
+        .getByTestId("settings-navigation")
+        .getByRole("button")
+        .first()
+        .tap();
+    const check = b.getByTestId("setting-peek-own-sets");
+    await expect(check).toBeChecked();
+    await check.tap();
+    await expect(peek).toHaveCount(0);
+    await check.tap();
+    await expect(peek).toHaveCount(1);
+    await b.getByTestId("settings-close").tap();
+  }
   await phase(b, "end");
   if (sorting) {
     await play(a, fixture.secondMonster, "MZONE", "pos_change", false);
@@ -714,8 +778,8 @@ try {
   }
   actions.push("decline optional counter-trap activation after summon");
   await expect(card(a, fixture.secondMonster, "MZONE")).toBeVisible();
-  await checkSpellDragOrder?.();
-  await play(a, fixture.equip, "HAND", "activate");
+  if (checkSpellDragOrder) await checkSpellDragOrder();
+  else await play(a, fixture.equip, "HAND", "activate");
   await expect(modal(a)).toBeVisible();
   if (portrait) {
     const beforeRotate = await a.evaluate(() => window.__goatSent.length);

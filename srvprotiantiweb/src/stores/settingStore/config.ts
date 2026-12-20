@@ -16,6 +16,7 @@ export interface SettingConfig {
   animation: AnimationConfig;
   confirmOperations: boolean;
   autoPlace: boolean;
+  peekOwnSets: boolean;
   chainSetting: ChainSetting;
   randomRpsMode: RandomRpsMode;
   serverMessageMode: ServerMessageMode;
@@ -62,6 +63,7 @@ export function normalizeSetting(value: unknown): SettingConfig {
     animation: { ...defaultAnimationConfig, ...config.animation },
     confirmOperations: config.confirmOperations === true,
     autoPlace: config.autoPlace !== false,
+    peekOwnSets: config.peekOwnSets !== false,
     showZoneCounts: config.showZoneCounts !== false,
     hidePlayerIds: config.hidePlayerIds === true,
     replaySpeed: replaySpeeds.includes(

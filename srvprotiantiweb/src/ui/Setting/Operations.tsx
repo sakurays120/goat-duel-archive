@@ -12,8 +12,13 @@ import { previewMessages } from "@/variant/previewMessages";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
 export const OperationSetting = () => {
-  const { confirmOperations, chainSetting, randomRpsMode, autoPlace } =
-    useSnapshot(settingStore);
+  const {
+    confirmOperations,
+    chainSetting,
+    randomRpsMode,
+    autoPlace,
+    peekOwnSets,
+  } = useSnapshot(settingStore);
   const { language } = useI18N();
   const text = duelInteractionMessages(language);
   const preview = previewMessages(language);
@@ -34,6 +39,19 @@ export const OperationSetting = () => {
           </Checkbox>
           <Typography.Paragraph type="secondary">
             召唤或盖放时自动选择合法空位；表示形式、祭品和效果对象仍需手动选择。
+          </Typography.Paragraph>
+          <Checkbox
+            data-testid="setting-peek-own-sets"
+            checked={peekOwnSets}
+            onChange={(event) => {
+              settingStore.peekOwnSets = event.target.checked;
+            }}
+            style={{ minHeight: 44, alignItems: "center" }}
+          >
+            我方盖卡半透明
+          </Checkbox>
+          <Typography.Paragraph type="secondary">
+            仅自己可见。盖放的怪兽、魔法和陷阱以暗色卡面显示。
           </Typography.Paragraph>
         </div>
       )}

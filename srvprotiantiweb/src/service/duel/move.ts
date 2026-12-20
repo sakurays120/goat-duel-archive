@@ -9,6 +9,7 @@ import { callCardMove } from "@/ui/Duel/PlayMat/Card";
 import { REASON_DESTROY, REASON_MATERIAL, TYPE_TOKEN } from "../../common";
 import { genCard } from "../utils";
 import { clearOnlineCardLinks } from "./cardRelation";
+import { claimDropPreview } from "./dropPreview";
 
 type MsgMove = ygopro.StocGameMessage.MsgMove;
 const { EMPTY, HAND, GRAVE, REMOVED, DECK, EXTRA, MZONE, SZONE, TZONE } =
@@ -213,6 +214,12 @@ export default async (container: Container, move: MsgMove) => {
   target.code = code;
   if (from.zone !== DECK || to.zone !== DECK) target.deckPublicCode = undefined;
   if (from.zone !== DECK || to.zone !== DECK) target.deckReversed = undefined;
+  const finishDrop =
+    from.zone === HAND &&
+    !to.is_overlay &&
+    (to.zone === MZONE || to.zone === SZONE)
+      ? claimDropPreview(target, to)
+      : undefined;
   target.location = to;
   if (fromEmpty) {
     context.cardStore.inner.push(target);
@@ -254,7 +261,9 @@ export default async (container: Container, move: MsgMove) => {
   const p =
     fromEmpty || target.overlayOrigin
       ? Promise.resolve()
-      : callCardMove(target.uuid, { fromZone: from.zone });
+      : callCardMove(target.uuid, { fromZone: from.zone, finishDrop }).finally(
+          finishDrop,
+        );
   // 如果from或者to是手卡，那么需要刷新除了这张卡之外，这个玩家的所有手卡
   if ([from.zone, to.zone].includes(HAND)) {
     const pHands = context.cardStore

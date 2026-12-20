@@ -26,6 +26,7 @@ import {
   onlineFieldSpot,
   toggleFieldSelection,
 } from "@/stores/fieldSelectionStore";
+import { settingStore } from "@/stores/settingStore";
 import { showCardModal as displayCardModal } from "@/ui/Duel/Message/CardModal";
 import { useI18N } from "@/ui/I18N";
 import { YgoCard } from "@/ui/Shared";
@@ -53,7 +54,7 @@ import {
   interactTypeToIcon,
   interactTypeToString,
 } from "../../utils";
-import { onlineSpot } from "../boardSpot";
+import { isFaceDownPosition, onlineSpot } from "../boardSpot";
 import { matConfig } from "../css";
 import { visibleDeckCode } from "../deckVisibility";
 import styles from "./index.module.scss";
@@ -507,6 +508,17 @@ export const Card: React.FC<{
       : snap.code === 0
       ? snap.meta.id
       : snap.code;
+  const { peekOwnSets } = useSnapshot(settingStore);
+  const { selfType } = useSnapshot(matStore);
+  const peekSet =
+    isGoatEnvironment &&
+    peekOwnSets &&
+    !!shownCode &&
+    selfType !== ygopro.StocGameMessage.MsgStart.PlayerType.Observer &&
+    isMe(location.controller) &&
+    !location.is_overlay &&
+    (location.zone === MZONE || location.zone === SZONE) &&
+    isFaceDownPosition(location.position);
   const disabled = isCardDisabled(snap as CardType);
   const remembered = rememberedCode(
     snap,
@@ -679,7 +691,12 @@ export const Card: React.FC<{
             disabled={disabled}
             targetFlash={snap.targetFlash}
           />
-          <YgoCard className={styles.back} isBack />
+          <YgoCard
+            className={classnames(styles.back, { [styles.ownSet]: peekSet })}
+            isBack={!peekSet}
+            peek={peekSet}
+            code={peekSet ? shownCode : 0}
+          />
           {!!remembered && (
             <span className={styles.rememberedMark} aria-hidden>
               <EyeOutlined />

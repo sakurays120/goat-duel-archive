@@ -7,6 +7,7 @@ declare const classNames: {
   readonly "mat-card": "mat-card";
   readonly "img-wrap": "img-wrap";
   readonly cover: "cover";
+  readonly ownSet: "ownSet";
   readonly back: "back";
   readonly focusing: "focusing";
   readonly shadow: "shadow";

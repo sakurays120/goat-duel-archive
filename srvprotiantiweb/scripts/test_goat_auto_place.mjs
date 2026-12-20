@@ -19,6 +19,8 @@ try {
     "/src/stores/settingStore/config.ts",
   );
   assert.equal(normalizeSetting({}).autoPlace, true);
+  assert.equal(normalizeSetting({}).peekOwnSets, true);
+  assert.equal(normalizeSetting({ peekOwnSets: false }).peekOwnSets, false);
   assert.equal(normalizeSetting({ autoPlace: false }).autoPlace, false);
   const places = [3, 1, 4].map((sequence) => ({
     controller: 1,

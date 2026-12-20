@@ -5,6 +5,7 @@ import { subscribe } from "valtio";
 
 import { getCardStr, ygopro } from "@/api";
 import { getUIContainer } from "@/container/compat";
+import { registerDropPreview } from "@/service/duel/dropPreview";
 import { cardStore, InteractType, isMe, matStore } from "@/stores";
 import { isGoatEnvironment } from "@/variant/ruleEnvironment";
 
@@ -401,11 +402,22 @@ export function HandDrag() {
     };
     const keepPreviewUntilResolved = (gesture: NonNullable<typeof drag>) => {
       const { ghost, element, conn, card } = gesture;
-      if (!ghost) return;
+      if (!ghost || !hovered) return;
+      let claimed = false;
+      const unregister = registerDropPreview(
+        card,
+        destinationOf(hovered),
+        () => {
+          claimed = true;
+          return finish;
+        },
+      );
       ghost.classList.add("duel-hand-ghost-pending");
       // Scale after the translation so the preview stays centered on its slot.
       ghost.style.transform += " scale(var(--slot-scale, 1))";
       const finish = () => {
+        if (!gesture.finishPreview) return;
+        unregister();
         stopCards();
         stopMat();
         conn.signal.removeEventListener("abort", finish);
@@ -421,8 +433,7 @@ export function HandDrag() {
           conn.signal.aborted ||
           conn.resuming ||
           !cardStore.inner.includes(card) ||
-          card.location.zone !== HAND ||
-          matStore.phase.command
+          (!claimed && (card.location.zone !== HAND || matStore.phase.command))
         )
           finish();
       };

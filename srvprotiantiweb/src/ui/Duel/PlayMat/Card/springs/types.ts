@@ -33,6 +33,7 @@ type OptionsToFunc<Options> = (props: {
 
 export interface MoveOptions {
   fromZone?: ygopro.CardZone;
+  finishDrop?: () => void;
 }
 export interface FocusOptions {
   holdMs?: number;
